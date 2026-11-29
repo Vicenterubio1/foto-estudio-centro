@@ -17,6 +17,23 @@
     .photo-preview-box {
       transition: transform 0.15s ease, filter 0.15s ease;
     }
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #invoicePrintArea, #invoicePrintArea * {
+        visibility: visible !important;
+      }
+      #invoicePrintArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -190,7 +207,7 @@
         <span id="footerLabCopyright">© Master Color</span>
         <span class="text-slate-300">•</span>
         <button type="button" onclick="openDeveloperPromoModal()" class="inline-flex items-center gap-1.5 text-slate-500 hover:text-sky-700 transition font-medium">
-          <span>Desarrollado por <strong id="developerBrandFooter" class="text-slate-700">Tu Emprendimiento Digital</strong></span>
+          <span>Desarrollado por <strong id="developerBrandFooter" class="text-slate-700">Vértice Apps</strong></span>
           <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80 text-[10px] font-semibold">¿Quieres esta app para tu laboratorio?</span>
         </button>
       </div>
@@ -206,8 +223,8 @@
         <button onclick="openCashierPanelView()" class="text-[11px] font-medium px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/80 transition">
           Caja
         </button>
-        <button onclick="openLabPanelView('orders')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/80 transition">
-          Laboratorio
+        <button onclick="openLabPanelView('production')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200/80 transition">
+          Laboratorio / ERP
         </button>
       </div>
     </div>
@@ -219,16 +236,16 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 mb-1">
-            Software para Laboratorios Fotográficos
+            Software ERP para Laboratorios Fotográficos
           </span>
-          <h3 id="devModalTitle" class="text-lg font-extrabold text-slate-900">Plataforma Integral de Pedidos a 300 DPI</h3>
-          <p id="devModalSubtitle" class="text-xs text-slate-500 mt-0.5">Desarrollado por <strong id="devBrandModalName" class="text-slate-800">Tu Emprendimiento Digital</strong></p>
+          <h3 id="devModalTitle" class="text-lg font-extrabold text-slate-900">Plataforma Integral de Pedidos, Producción y Facturación</h3>
+          <p id="devModalSubtitle" class="text-xs text-slate-500 mt-0.5">Desarrollado por <strong id="devBrandModalName" class="text-slate-800">Vértice Apps</strong></p>
         </div>
         <button onclick="closeDeveloperPromoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">✕</button>
       </div>
 
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        Moderniza tu estudio o laboratorio fotográfico eliminando las fotos comprimidas por chat y agilizando la producción desde la recepción hasta el minilab:
+        Moderniza tu estudio o laboratorio fotográfico eliminando las fotos comprimidas por chat y gestionando recepción, producción a 300 DPI y facturación en un solo lugar:
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -237,12 +254,12 @@
           <p class="text-slate-500 mt-0.5">Tus clientes suben fotos, recortan, agregan bordes y envían órdenes desde tienda o celular.</p>
         </div>
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <div class="font-bold text-slate-900">🖨️ Descarga ZIP a 300 DPI</div>
-          <p class="text-slate-500 mt-0.5">Archivos ordenados automáticamente por tamaño y papel listos para imprimir sin recortar.</p>
+          <div class="font-bold text-slate-900">🏭 Producción y ZIP 300 DPI</div>
+          <p class="text-slate-500 mt-0.5">Control de etapas de minilab y descarga lista por tamaño y papel sin recortar.</p>
         </div>
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-          <div class="font-bold text-slate-900">💳 Control Caja → Laboratorio</div>
-          <p class="text-slate-500 mt-0.5">Flujo verificado de pagos en mostrador o transferencia antes de pasar a impresión.</p>
+          <div class="font-bold text-slate-900">🧾 Facturación SAR e ISV</div>
+          <p class="text-slate-500 mt-0.5">Emisión directa de facturas con RTN, CAI, correlativo automático e impresión.</p>
         </div>
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
           <div class="font-bold text-slate-900">⭐ Tarifas Fotógrafo Pro</div>
@@ -253,9 +270,9 @@
       <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="text-[11px] font-semibold text-sky-800">¿Te interesa implementar este sistema en tu estudio o laboratorio?</div>
-          <div id="devContactEmailDisplay" class="text-sm font-extrabold text-sky-950 mt-0.5">ventas@tuemprendimiento.com</div>
+          <div id="devContactEmailDisplay" class="text-sm font-extrabold text-sky-950 mt-0.5">ventas@verticeapps.com</div>
         </div>
-        <a id="devContactMailtoBtn" href="mailto:ventas@tuemprendimiento.com?subject=Informaci%C3%B3n%20Sistema%20de%20Laboratorio%20Fotogr%C3%A1fico" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-xs transition">
+        <a id="devContactMailtoBtn" href="mailto:ventas@verticeapps.com?subject=Informaci%C3%B3n%20Sistema%20de%20Laboratorio%20Fotogr%C3%A1fico" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-xs transition">
           ✉️ Solicitar información
         </a>
       </div>
@@ -299,7 +316,6 @@
       </div>
 
       <div class="p-6 space-y-5">
-        <!-- Vista previa interactiva -->
         <div class="w-full h-80 rounded-2xl bg-slate-900/95 border border-slate-700 flex items-center justify-center overflow-hidden relative p-4 select-none">
           <div id="cropAspectFrame" onpointerdown="startCropDrag(event)" onpointermove="moveCropDrag(event)" onpointerup="endCropDrag(event)" onpointercancel="endCropDrag(event)" class="relative box-border bg-white shadow-2xl overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing transition-all duration-150" style="width: 300px; height: 200px;">
             <div id="cropTopCaptionOverlay" class="hidden absolute flex items-center justify-center text-center font-bold z-20 pointer-events-none leading-none whitespace-nowrap"></div>
@@ -314,7 +330,6 @@
           </button>
         </div>
 
-        <!-- Orientación y centrado -->
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs">
           <span class="font-semibold text-slate-600">Arrastra la fotografía en el marco para ajustar el encuadre</span>
           <button type="button" onclick="fitPhotoToFrame()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold">
@@ -322,7 +337,6 @@
           </button>
         </div>
 
-        <!-- Controles deslizantes -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label id="zoomLabel" for="cropZoomRange" class="block font-semibold text-slate-700 mb-1">Zoom 100% (arrastra la foto para mover)</label>
@@ -343,7 +357,6 @@
         <input id="cropBrightnessRange" type="hidden" value="100" />
         <input id="cropContrastRange" type="hidden" value="100" />
 
-        <!-- Rotación, espejo, bordes con color y textos -->
         <div class="space-y-3 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -370,7 +383,6 @@
             </div>
           </div>
 
-          <!-- Frases rápidas y texto libre -->
           <div class="space-y-2 pt-2 border-t border-slate-200">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-semibold text-slate-600 mr-1">Frases rápidas:</span>
@@ -442,8 +454,8 @@
     <div class="w-full max-w-4xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-auto">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">Caja — Verificación y Cobro de Órdenes</h3>
-          <p class="text-xs text-slate-300">Las órdenes pasan a Laboratorio únicamente después de confirmar el pago aquí</p>
+          <h3 class="text-base font-bold">Caja — Verificación, Cobro y Facturación Rápida</h3>
+          <p class="text-xs text-slate-300">Las órdenes pasan a Producción únicamente después de confirmar el pago aquí</p>
         </div>
         <button onclick="closeCashierPanelModal()" title="Cerrar y salir de sesión" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white">✕</button>
       </div>
@@ -484,13 +496,27 @@
     </div>
   </div>
 
-  <!-- Modal Laboratorio y Administración -->
+  <!-- Modal Vista Previa / Impresión de Factura SAR -->
+  <div id="invoiceReceiptModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h4 class="text-sm font-extrabold text-slate-900">Comprobante Fiscal / Factura</h4>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">🖨️ Imprimir</button>
+          <button type="button" onclick="document.getElementById('invoiceReceiptModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700">✕</button>
+        </div>
+      </div>
+      <div id="invoicePrintArea" class="p-4 rounded-2xl border border-slate-200 bg-white text-xs text-slate-800 space-y-3 font-mono"></div>
+    </div>
+  </div>
+
+  <!-- Modal Laboratorio, Producción, Facturación SAR y Administración -->
   <div id="labPanelModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-5xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-auto">
+    <div class="w-full max-w-6xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-auto">
       <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-base font-bold">Panel de Laboratorio y Producción</h3>
-          <p class="text-xs text-slate-300">Órdenes pagadas listas para descargar en ZIP a 300 DPI y administración del estudio</p>
+          <h3 class="text-base font-bold">ERP Laboratorio — Producción, Facturación SAR y Administración</h3>
+          <p class="text-xs text-slate-300">Control de planta a 300 DPI, facturación fiscal Honduras (ISV 15%) y parámetros del estudio</p>
         </div>
         <button onclick="closeLabPanelModal()" title="Cerrar y salir de sesión" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white">✕</button>
       </div>
@@ -498,24 +524,25 @@
       <div class="p-6 space-y-5">
         <!-- Autenticación operativa -->
         <div id="labAuthBox" class="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
-          <h4 class="text-sm font-bold text-slate-900">Contraseña Operativa de Laboratorio</h4>
+          <h4 class="text-sm font-bold text-slate-900">Contraseña Operativa de Laboratorio / ERP</h4>
           <div class="relative">
             <input id="labPinInput" type="password" placeholder="Ingresa la contraseña operativa" onkeydown="if(event.key==='Enter') verifyLabPin()" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm" />
             <button type="button" onclick="togglePasswordVisibility('labPinInput')" aria-label="Mostrar u ocultar contraseña" class="absolute inset-y-0 right-2.5 flex items-center text-slate-500 hover:text-slate-800 text-sm">👁️</button>
           </div>
           <p id="labPinError" class="hidden text-xs text-rose-600 font-medium"></p>
-          <button onclick="verifyLabPin()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Entrar a Laboratorio</button>
+          <button onclick="verifyLabPin()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Entrar a Laboratorio / ERP</button>
         </div>
 
         <!-- Área de trabajo autenticada -->
         <div id="labWorkspace" class="hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
             <div class="flex flex-wrap items-center gap-2">
-              <button id="tabBtnOrders" onclick="switchLabTab('orders')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Órdenes Pagadas</button>
+              <button id="tabBtnProduction" onclick="switchLabTab('production')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">🏭 Producción</button>
+              <button id="tabBtnBilling" onclick="switchLabTab('billing')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">🧾 Facturación SAR</button>
               <button id="tabBtnPhotographers" onclick="requestAdminTab('photographers')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">📷 Fotógrafos Pro</button>
               <button id="tabBtnPricing" onclick="requestAdminTab('pricing')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">💲 Productos y Tarifas</button>
-              <button id="tabBtnStudio" onclick="requestAdminTab('studio')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">⚙️ Estudio y Bancos</button>
-              <button id="tabBtnSecurity" onclick="requestAdminTab('security')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">🔐 Claves y Nube</button>
+              <button id="tabBtnStudio" onclick="requestAdminTab('studio')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">⚙️ Estudio y SAR</button>
+              <button id="tabBtnSecurity" onclick="requestAdminTab('security')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">🔐 Claves</button>
             </div>
 
             <div class="flex items-center gap-2">
@@ -529,7 +556,7 @@
           <!-- Solicitud de clave de Administrar -->
           <div id="adminPasswordPromptBox" class="hidden max-w-md mx-auto bg-indigo-50 border border-indigo-200 rounded-2xl p-5 space-y-3">
             <h4 class="text-sm font-bold text-indigo-950">Acceso Administrar</h4>
-            <p class="text-xs text-indigo-800">Ingresa la contraseña de administración para habilitar fotógrafos, tarifas, datos del estudio, cuentas bancarias y claves.</p>
+            <p class="text-xs text-indigo-800">Ingresa la contraseña de administración para habilitar fotógrafos, tarifas, datos del estudio, CAI SAR y claves.</p>
             <div class="relative">
               <input id="adminPinInput" type="password" placeholder="Contraseña de administración" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-indigo-300 bg-white text-sm" />
               <button type="button" onclick="togglePasswordVisibility('adminPinInput')" aria-label="Mostrar u ocultar contraseña" class="absolute inset-y-0 right-2.5 flex items-center text-slate-500 hover:text-slate-800 text-sm">👁️</button>
@@ -541,16 +568,113 @@
             </div>
           </div>
 
-          <!-- Pestaña 1: Órdenes Pagadas -->
-          <div id="labTabOrders" class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span id="labOrdersCountLabel" class="text-xs font-semibold text-slate-600">0 órdenes aprobadas por Caja</span>
+          <!-- MÓDULO 1: PRODUCCIÓN DE PLANTA / MINILAB -->
+          <div id="labTabProduction" class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-amber-700 font-semibold">⏳ En Cola</div>
+                <div id="prodStatQueue" class="text-xl font-extrabold text-amber-950 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
+                <div class="text-sky-700 font-semibold">🖨️ Imprimiendo</div>
+                <div id="prodStatPrinting" class="text-xl font-extrabold text-sky-950 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+                <div class="text-indigo-700 font-semibold">✂️ Corte / Acabado</div>
+                <div id="prodStatCutting" class="text-xl font-extrabold text-indigo-950 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-emerald-700 font-semibold">✅ Listos para Entrega</div>
+                <div id="prodStatReady" class="text-xl font-extrabold text-emerald-950 mt-0.5">0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" onclick="setProductionStageFilter('all')" id="prodFilterAll" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">Todas</button>
+                <button type="button" onclick="setProductionStageFilter('en_cola')" id="prodFilterQueue" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">En Cola</button>
+                <button type="button" onclick="setProductionStageFilter('imprimiendo')" id="prodFilterPrinting" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Imprimiendo</button>
+                <button type="button" onclick="setProductionStageFilter('corte_empaque')" id="prodFilterCutting" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Corte / Empaque</button>
+                <button type="button" onclick="setProductionStageFilter('listo_retiro')" id="prodFilterReady" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Listas</button>
+              </div>
               <button onclick="refreshOrdersFromCloud()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">Actualizar órdenes</button>
             </div>
-            <div id="labOrdersList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+            <div id="labOrdersList" class="space-y-3 max-h-[58vh] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Pestaña 2: Fotógrafos Pro -->
+          <!-- MÓDULO 2: FACTURACIÓN SAR HONDURAS -->
+          <div id="labTabBilling" class="hidden space-y-5">
+            <!-- Formulario de emisión de factura -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">Emitir Nueva Factura / Comprobante SAR</h4>
+                  <p id="billingSarStatusHint" class="text-[11px] text-slate-500">ISV 15% incluido sobre precios finales • Se registra automáticamente en Contabilidad</p>
+                </div>
+                <span id="nextInvoicePreviewBadge" class="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-sky-100 text-sky-900 border border-sky-200">
+                  Próxima: 000-001-01-00000001
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Orden vinculada (opcional)</label>
+                  <select id="billOrderSelect" onchange="prefillInvoiceFromOrder(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium">
+                    <option value="">— Factura manual directa —</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nombre / Razón Social *</label>
+                  <input id="billCustomerNameInput" type="text" placeholder="Consumidor Final o Empresa" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">RTN Cliente (14 dígitos)</label>
+                  <input id="billCustomerRtnInput" type="text" maxlength="16" placeholder="0000-0000-000000" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Método de pago</label>
+                  <select id="billPaymentMethodSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium">
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+                    <option value="Tarjeta POS">Tarjeta POS</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Descripción del servicio / detalle *</label>
+                  <input id="billDescriptionInput" type="text" placeholder="Ej. Impresión fotográfica 300 DPI" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Total cobrado (L, ISV inc.) *</label>
+                  <input id="billTotalAmountInput" type="number" step="0.01" min="0" oninput="recalcInvoiceBreakdown()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold" />
+                </div>
+                <div>
+                  <button type="button" onclick="issueSarInvoice()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-xs">
+                    🧾 Emitir e Imprimir Factura
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-600">
+                <span>Subtotal Gravado (Base): <strong id="billSubtotalPreview" class="text-slate-900">L 0.00</strong></span>
+                <span>ISV (15%): <strong id="billIsvPreview" class="text-slate-900">L 0.00</strong></span>
+                <span>Total Factura: <strong id="billGrandTotalPreview" class="text-sky-700">L 0.00</strong></span>
+              </div>
+            </div>
+
+            <!-- Historial de facturas emitidas -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Facturas Emitidas Recientes</h4>
+                <button type="button" onclick="loadInvoicesFromCloud()" class="px-3 py-1 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">Actualizar facturas</button>
+              </div>
+              <div id="invoicesHistoryList" class="space-y-2 max-h-[42vh] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Pestaña 3: Fotógrafos Pro -->
           <div id="labTabPhotographers" class="hidden space-y-4">
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <h4 class="text-sm font-bold text-slate-900">Registrar Nuevo Fotógrafo Pro</h4>
@@ -564,7 +688,7 @@
             <div id="proPhotographersList" class="space-y-2"></div>
           </div>
 
-          <!-- Pestaña 3: Productos y Tarifas -->
+          <!-- Pestaña 4: Productos y Tarifas -->
           <div id="labTabPricing" class="hidden space-y-4">
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <h4 class="text-sm font-bold text-slate-900">Agregar Nuevo Tamaño o Producto (300 DPI)</h4>
@@ -581,20 +705,51 @@
             <div id="pricingProductsList" class="space-y-2"></div>
           </div>
 
-          <!-- Pestaña 4: Estudio y Bancos -->
+          <!-- Pestaña 5: Estudio, Bancos y Configuración SAR Honduras -->
           <div id="labTabStudio" class="hidden space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del Laboratorio / Estudio</label>
                 <input id="studioNameInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">RTN del Estudio (Honduras)</label>
+                <input id="studioRtnInput" type="text" placeholder="0801-1990-123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Costo de envío a domicilio (L)</label>
                 <input id="shippingCostInput" type="number" step="0.01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Datos del laboratorio (Dirección, teléfono, WhatsApp u horario en el encabezado)</label>
-                <input id="studioInfoInput" type="text" placeholder="Ej. Barrio El Centro, 2da Ave • Tel/WhatsApp: 9988-7766 • Lun–Sáb 8:00 AM – 6:00 PM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Datos del laboratorio (Dirección, teléfono, WhatsApp u horario)</label>
+                <input id="studioInfoInput" type="text" placeholder="Ej. Barrio El Centro, 2da Ave • Tel/WhatsApp: 9988-7766" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <!-- Parámetros de Facturación SAR -->
+            <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-3">
+              <h4 class="text-sm font-bold text-sky-950">Parámetros de Facturación SAR (Honduras)</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Código CAI Autorizado</label>
+                  <input id="sarCaiInput" type="text" placeholder="Ej. 35BD6A-0195F4-B34E9B-8C1234-567890-1A" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Fecha Límite Emisión</label>
+                  <input id="sarLimitDateInput" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Correlativo Actual (#)</label>
+                  <input id="sarNextNumberInput" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Rango Autorizado Desde</label>
+                  <input id="sarRangeFromInput" type="text" placeholder="000-001-01-00000001" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Rango Autorizado Hasta</label>
+                  <input id="sarRangeToInput" type="text" placeholder="000-001-01-00000500" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+                </div>
               </div>
             </div>
 
@@ -609,11 +764,11 @@
               <div id="adminBankAccountsList" class="space-y-2 pt-1"></div>
             </div>
 
-            <button onclick="saveStudioSettings()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Guardar Configuración del Estudio</button>
+            <button onclick="saveStudioSettings()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Guardar Configuración y Parámetros SAR</button>
             <p id="studioCloudSyncStatus" class="text-xs font-semibold text-slate-600 mt-1"></p>
           </div>
 
-          <!-- Pestaña 5: Claves y Nube -->
+          <!-- Pestaña 6: Claves -->
           <div id="labTabSecurity" class="hidden space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -645,7 +800,7 @@
     const DEFAULT_LAB_BRAND_NAME = 'Master Color';
     const DEFAULT_LAB_INFO_LINE = 'Barrio El Centro, Siguatepeque';
     const DEVELOPER_BRAND_NAME = 'Vértice Apps';
-    const DEVELOPER_CONTACT_EMAIL = 'infoventatech@gmail.com';
+    const DEVELOPER_CONTACT_EMAIL = 'ventas@verticeapps.com';
     const DEFAULT_SUPABASE_URL = 'https://txmnqxxxulrowbpkkmmh.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_yRC66EjpAC9UrP7EgLVxAQ_Yt6Xm6mC';
     const DEFAULT_SUPABASE_SCHEMA = 'foto_estudio';
@@ -669,6 +824,14 @@
     };
 
     const PAPER_FINISHES = ['Brillante', 'Mate', 'Seda / Perlado'];
+
+    const PRODUCTION_STAGES = {
+      en_cola: { label: '⏳ En Cola', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300' },
+      imprimiendo: { label: '🖨️ Imprimiendo', badgeClass: 'bg-sky-100 text-sky-900 border-sky-300' },
+      corte_empaque: { label: '✂️ Corte / Acabado', badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+      listo_retiro: { label: '✅ Listo para Entrega', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+      entregado: { label: '📦 Entregado', badgeClass: 'bg-slate-200 text-slate-700 border-slate-300' }
+    };
 
     function loadJsonStorage(key, fallback) {
       try {
@@ -716,7 +879,6 @@
       studioConfig: `${CLIENT_STORAGE_NS}_studio_config_v2`
     };
 
-    // Limpiar cualquier almacenamiento local previo con datos sensibles o imágenes
     ['security_pins_v1', 'pro_photographers_v1', 'orders_store_v1', 'orders_store_v2'].forEach((legacySuffix) => {
       try { localStorage.removeItem(`${CLIENT_STORAGE_NS}_${legacySuffix}`); } catch (e) {}
     });
@@ -745,13 +907,24 @@
       ]
     });
 
-    // Sesión y órdenes en memoria únicamente (nunca se persisten imágenes en disco/localStorage)
+    // Sesión y datos ERP en memoria únicamente
     let sessionAuth = {
       staffPin: '',
       adminPin: ''
     };
+    let sarState = {
+      studioRtn: '',
+      cai: '',
+      rangeFrom: '000-001-01-00000001',
+      rangeTo: '000-001-01-00000500',
+      limitDate: '',
+      nextNumber: 1,
+      isvRate: 15
+    };
+    let invoicesStore = [];
     let proPhotographers = [];
     let ordersStore = [];
+    let productionStageFilter = 'all';
 
     let uploadedPhotos = [];
     let deliveryMode = 'store';
@@ -804,7 +977,7 @@
       if (brandEl) brandEl.textContent = DEVELOPER_BRAND_NAME;
       if (emailDisplay) emailDisplay.textContent = DEVELOPER_CONTACT_EMAIL;
       if (mailtoBtn) {
-        const subject = encodeURIComponent(`Información Sistema de Laboratorio Fotográfico (${studioConfig.labName || DEFAULT_LAB_BRAND_NAME})`);
+        const subject = encodeURIComponent(`Información Sistema ERP de Laboratorio Fotográfico (${studioConfig.labName || DEFAULT_LAB_BRAND_NAME})`);
         mailtoBtn.href = `mailto:${DEVELOPER_CONTACT_EMAIL}?subject=${subject}`;
       }
       document.getElementById('developerPromoModal')?.classList.remove('hidden');
@@ -1025,6 +1198,10 @@
       if (row.status === 'entregado') mappedLabStatus = 'delivered';
       else if (isCashierVerified) mappedLabStatus = 'ready_to_print';
 
+      const stage = row.status === 'entregado'
+        ? 'entregado'
+        : (PRODUCTION_STAGES[row.production_stage] ? row.production_stage : 'en_cola');
+
       return {
         id: row.id,
         orderCode: row.order_code || 'ORD-0000',
@@ -1040,6 +1217,8 @@
         receiptUrl: row.receipt_path && row.receipt_path !== 'PAGADO_EN_CAJA' ? row.receipt_path : '',
         paymentStatus: isCashierVerified ? 'paid' : 'pending_cashier',
         labStatus: mappedLabStatus,
+        productionStage: stage,
+        invoiceNumber: row.invoice_number || '',
         storageCleaned: !!row.storage_cleaned,
         items: parsedItems.map((it, idx) => ({
           id: it.id || `${row.id}-item-${idx}`,
@@ -1126,6 +1305,7 @@
           customer_address: order.deliveryAddress || null,
           payment_status: 'verifying',
           status: 'pendiente_caja',
+          production_stage: 'en_cola',
           subtotal: Number(order.subtotal || 0).toFixed(2),
           shipping_cost: Number(order.shipping || 0).toFixed(2),
           delivery_fee: Number(order.shipping || 0).toFixed(2),
@@ -1180,6 +1360,7 @@
           });
           renderCashierOrdersList();
           renderLabOrdersList();
+          populateBillingOrdersDropdown();
           if (!silent) showToast('Órdenes sincronizadas desde la nube.');
         }
       } catch (err) {
@@ -2201,6 +2382,8 @@
         receiptUrl: effectiveMode === 'store' ? '' : receiptDataUrl,
         paymentStatus: 'pending_cashier',
         labStatus: 'waiting_payment',
+        productionStage: 'en_cola',
+        invoiceNumber: '',
         storageCleaned: false,
         items: uploadedPhotos.map((p) => {
           const sz = printSizes[p.sizeKey] || Object.values(printSizes)[0];
@@ -2214,7 +2397,6 @@
         })
       };
 
-      // Mantener únicamente en memoria durante la sesión activa (sin persistir imágenes en disco)
       if (!isKioskModeActive) {
         ordersStore.unshift(newOrder);
       }
@@ -2228,7 +2410,7 @@
             ${
               effectiveMode === 'store'
                 ? 'Pasa ahora a <strong>Caja</strong> con tu nombre o código para pagar en mostrador y enviar tu orden a impresión.'
-                : 'Tu comprobante fue enviado a <strong>Caja</strong> para verificación. En cuanto se apruebe pasará al Laboratorio.'
+                : 'Tu comprobante fue enviado a <strong>Caja</strong> para verificación. En cuanto se apruebe pasará a Producción.'
             }
           </div>
         `;
@@ -2384,7 +2566,7 @@
     }
 
     // =========================================================================
-    // PANEL DE CAJA (VERIFICACIÓN EN SERVIDOR + ANTI-FUERZA BRUTA)
+    // PANEL DE CAJA (VERIFICACIÓN EN SERVIDOR + ACCESO A FACTURACIÓN)
     // =========================================================================
     function openCashierPanelView() {
       document.getElementById('cashierPinError')?.classList.add('hidden');
@@ -2471,6 +2653,7 @@
                   <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(order.orderCode)}</span>
                   <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800 font-semibold">${modeLabel}</span>
                   ${order.photographerName ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">⭐ ${escapeHtml(order.photographerName)}</span>` : ''}
+                  ${order.invoiceNumber ? `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-mono font-bold">🧾 ${escapeHtml(order.invoiceNumber)}</span>` : ''}
                 </div>
                 <div class="text-slate-700 font-medium">${escapeHtml(order.customerName)} • Tel: ${escapeHtml(order.customerPhone)}</div>
                 <div class="text-slate-500">
@@ -2486,14 +2669,32 @@
                 }
                 ${
                   isPaid
-                    ? `<span class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ Pagado y en Laboratorio</span>`
-                    : `<button type="button" onclick="confirmOrderPaymentInCashier('${escapeHtml(order.id)}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs">Confirmar Pago → Enviar a Lab</button>`
+                    ? `<span class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ En Producción</span>
+                       ${
+                         !order.invoiceNumber
+                           ? `<button type="button" onclick="openBillingForOrderFromCashier('${escapeHtml(order.id)}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">🧾 Facturar</button>`
+                           : ''
+                       }`
+                    : `<button type="button" onclick="confirmOrderPaymentInCashier('${escapeHtml(order.id)}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs">Confirmar Pago → Producción</button>`
                 }
               </div>
             </div>
           `;
         })
         .join('');
+    }
+
+    function openBillingForOrderFromCashier(orderId) {
+      document.getElementById('cashierPanelModal')?.classList.add('hidden');
+      isLabAuthenticated = true;
+      openLabPanelView('billing');
+      setTimeout(() => {
+        const sel = document.getElementById('billOrderSelect');
+        if (sel) {
+          sel.value = orderId;
+          prefillInvoiceFromOrder(orderId);
+        }
+      }, 150);
     }
 
     function previewOrderReceipt(orderId) {
@@ -2513,24 +2714,27 @@
         });
         order.paymentStatus = 'paid';
         order.labStatus = 'ready_to_print';
+        order.productionStage = 'en_cola';
         renderCashierOrdersList();
         renderLabOrdersList();
-        showToast(`Pago confirmado para ${order.orderCode}. Orden enviada a Laboratorio.`);
+        populateBillingOrdersDropdown();
+        showToast(`Pago confirmado para ${order.orderCode}. Orden enviada a Producción.`);
       } catch (err) {
         showToast(err.message || 'No se pudo confirmar el pago en el servidor.');
       }
     }
 
     // =========================================================================
-    // PANEL DE LABORATORIO, ZIP A 300 DPI Y ADMINISTRACIÓN
+    // PANEL DE LABORATORIO / ERP: PRODUCCIÓN, FACTURACIÓN SAR Y ADMINISTRACIÓN
     // =========================================================================
-    function openLabPanelView(initialTab = 'orders') {
+    function openLabPanelView(initialTab = 'production') {
       document.getElementById('labPinError')?.classList.add('hidden');
       document.getElementById('labPinInput').value = '';
       document.getElementById('labAuthBox')?.classList.toggle('hidden', isLabAuthenticated);
       document.getElementById('labWorkspace')?.classList.toggle('hidden', !isLabAuthenticated);
       document.getElementById('labPanelModal')?.classList.remove('hidden');
       if (isLabAuthenticated) {
+        loadSarConfigFromCloud();
         switchLabTab(initialTab);
       }
     }
@@ -2567,8 +2771,12 @@
         isLabAuthenticated = true;
         document.getElementById('labAuthBox')?.classList.add('hidden');
         document.getElementById('labWorkspace')?.classList.remove('hidden');
-        await refreshOrdersFromCloud(true);
-        switchLabTab('orders');
+        await Promise.all([
+          refreshOrdersFromCloud(true),
+          loadSarConfigFromCloud(),
+          loadInvoicesFromCloud(true)
+        ]);
+        switchLabTab('production');
       } catch (err) {
         if (errEl) {
           errEl.textContent = err.message || 'Error verificando credenciales en servidor.';
@@ -2579,7 +2787,7 @@
 
     function logoutLabSession() {
       closeLabPanelModal();
-      showToast('Sesión de Laboratorio cerrada.');
+      showToast('Sesión de Laboratorio / ERP cerrada.');
     }
 
     function openAdminUnlockPrompt() {
@@ -2624,7 +2832,7 @@
       isAdminUnlocked = false;
       sessionAuth.adminPin = '';
       updateAdminLockUI();
-      switchLabTab('orders');
+      switchLabTab('production');
       showToast('Opciones administrativas bloqueadas.');
     }
 
@@ -2644,15 +2852,18 @@
     }
 
     async function switchLabTab(tabName) {
+      const normalized = tabName === 'orders' ? 'production' : tabName;
       const tabs = {
-        orders: 'labTabOrders',
+        production: 'labTabProduction',
+        billing: 'labTabBilling',
         photographers: 'labTabPhotographers',
         pricing: 'labTabPricing',
         studio: 'labTabStudio',
         security: 'labTabSecurity'
       };
       const btns = {
-        orders: 'tabBtnOrders',
+        production: 'tabBtnProduction',
+        billing: 'tabBtnBilling',
         photographers: 'tabBtnPhotographers',
         pricing: 'tabBtnPricing',
         studio: 'tabBtnStudio',
@@ -2660,64 +2871,130 @@
       };
 
       Object.entries(tabs).forEach(([key, elId]) => {
-        document.getElementById(elId)?.classList.toggle('hidden', key !== tabName);
+        document.getElementById(elId)?.classList.toggle('hidden', key !== normalized);
       });
       Object.entries(btns).forEach(([key, btnId]) => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
         btn.className =
-          key === tabName
+          key === normalized
             ? 'px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold'
             : 'px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold';
       });
 
-      if (tabName === 'orders') renderLabOrdersList();
-      if (tabName === 'photographers') await loadAndRenderAdminPhotographers();
-      if (tabName === 'pricing') renderAdminPricingList();
-      if (tabName === 'studio') loadStudioFormInputs();
-      if (tabName === 'security') loadSecurityFormInputs();
+      if (normalized === 'production') renderLabOrdersList();
+      if (normalized === 'billing') {
+        populateBillingOrdersDropdown();
+        updateNextInvoicePreviewUI();
+        await loadInvoicesFromCloud(true);
+      }
+      if (normalized === 'photographers') await loadAndRenderAdminPhotographers();
+      if (normalized === 'pricing') renderAdminPricingList();
+      if (normalized === 'studio') loadStudioFormInputs();
+      if (normalized === 'security') loadSecurityFormInputs();
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO DE PRODUCCIÓN (ETAPAS DE PLANTA + ZIP 300 DPI)
+    // -------------------------------------------------------------------------
+    function setProductionStageFilter(stage) {
+      productionStageFilter = stage;
+      const map = {
+        all: 'prodFilterAll',
+        en_cola: 'prodFilterQueue',
+        imprimiendo: 'prodFilterPrinting',
+        corte_empaque: 'prodFilterCutting',
+        listo_retiro: 'prodFilterReady'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === stage
+          ? 'px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold';
+      });
+      renderLabOrdersList();
     }
 
     function renderLabOrdersList() {
       const listEl = document.getElementById('labOrdersList');
-      const countEl = document.getElementById('labOrdersCountLabel');
       if (!listEl) return;
 
       const paidOrders = ordersStore.filter((o) => o.paymentStatus === 'paid');
-      if (countEl) {
-        countEl.textContent = `${paidOrders.length} orden${paidOrders.length === 1 ? '' : 'es'} aprobada${paidOrders.length === 1 ? '' : 's'} por Caja`;
-      }
+      const countQueue = paidOrders.filter((o) => o.labStatus !== 'delivered' && (o.productionStage || 'en_cola') === 'en_cola').length;
+      const countPrinting = paidOrders.filter((o) => o.labStatus !== 'delivered' && o.productionStage === 'imprimiendo').length;
+      const countCutting = paidOrders.filter((o) => o.labStatus !== 'delivered' && o.productionStage === 'corte_empaque').length;
+      const countReady = paidOrders.filter((o) => o.labStatus !== 'delivered' && o.productionStage === 'listo_retiro').length;
 
-      if (paidOrders.length === 0) {
-        listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">No hay órdenes pagadas pendientes en Laboratorio.</div>';
+      const qEl = document.getElementById('prodStatQueue');
+      const pEl = document.getElementById('prodStatPrinting');
+      const cEl = document.getElementById('prodStatCutting');
+      const rEl = document.getElementById('prodStatReady');
+      if (qEl) qEl.textContent = String(countQueue);
+      if (pEl) pEl.textContent = String(countPrinting);
+      if (cEl) cEl.textContent = String(countCutting);
+      if (rEl) rEl.textContent = String(countReady);
+
+      const filtered = paidOrders.filter((o) => {
+        if (productionStageFilter === 'all') return true;
+        if (o.labStatus === 'delivered') return false;
+        return (o.productionStage || 'en_cola') === productionStageFilter;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">No hay órdenes en esta etapa de producción.</div>';
         return;
       }
 
-      listEl.innerHTML = paidOrders
+      listEl.innerHTML = filtered
         .map((order) => {
           const isDelivered = order.labStatus === 'delivered';
+          const stageKey = isDelivered ? 'entregado' : (order.productionStage || 'en_cola');
+          const stageMeta = PRODUCTION_STAGES[stageKey] || PRODUCTION_STAGES.en_cola;
           const totalCopies = order.items.reduce((acc, it) => acc + (Number(it.copies) || 1), 0);
+          const summarySizes = order.items
+            .map((it) => `${it.copies}× ${it.sizeKey} (${it.paper})`)
+            .join(' • ');
+
           return `
-            <div class="rounded-2xl border ${isDelivered ? 'border-slate-200 bg-slate-50' : 'border-sky-200 bg-sky-50/40'} p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="rounded-2xl border ${isDelivered ? 'border-slate-200 bg-slate-50' : 'border-sky-200 bg-white'} p-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 shadow-2xs">
               <div class="space-y-1 text-xs">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(order.orderCode)}</span>
-                  <span class="px-2 py-0.5 rounded-full ${isDelivered ? 'bg-slate-200 text-slate-700' : 'bg-sky-600 text-white'} font-bold">
-                    ${isDelivered ? 'Entregado (Imágenes Purgadas)' : 'Listo para Imprimir'}
+                  <span class="px-2.5 py-0.5 rounded-full border ${stageMeta.badgeClass} font-bold">
+                    ${stageMeta.label}
                   </span>
+                  ${
+                    order.invoiceNumber
+                      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono font-bold">🧾 ${escapeHtml(order.invoiceNumber)}</span>`
+                      : ''
+                  }
                 </div>
-                <div class="text-slate-700 font-semibold">${escapeHtml(order.customerName)} • ${escapeHtml(order.customerPhone)}</div>
-                <div class="text-slate-500">${order.items.length} archivo(s) • ${totalCopies} impresión(es) totales</div>
+                <div class="text-slate-700 font-semibold">${escapeHtml(order.customerName)} • ${escapeHtml(order.customerPhone)} • Total: L ${Number(order.total).toFixed(2)}</div>
+                <div class="text-slate-500">${totalCopies} impresión(es): ${escapeHtml(summarySizes)}</div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
                 ${
                   !isDelivered
-                    ? `<button type="button" onclick="downloadOrderZip300DPI('${escapeHtml(order.id)}')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">
-                        📦 Descargar ZIP (300 DPI)
+                    ? `
+                      <select onchange="updateOrderProductionStage('${escapeHtml(order.id)}', this.value)" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800">
+                        <option value="en_cola" ${stageKey === 'en_cola' ? 'selected' : ''}>⏳ En Cola</option>
+                        <option value="imprimiendo" ${stageKey === 'imprimiendo' ? 'selected' : ''}>🖨️ Imprimiendo</option>
+                        <option value="corte_empaque" ${stageKey === 'corte_empaque' ? 'selected' : ''}>✂️ Corte / Acabado</option>
+                        <option value="listo_retiro" ${stageKey === 'listo_retiro' ? 'selected' : ''}>✅ Listo para Entrega</option>
+                      </select>
+                      <button type="button" onclick="downloadOrderZip300DPI('${escapeHtml(order.id)}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs">
+                        📦 ZIP 300 DPI
                       </button>
-                      <button type="button" onclick="markOrderDeliveredAndClean('${escapeHtml(order.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✓ Entregado</button>`
-                    : `<span class="text-[11px] text-slate-500 font-medium">✓ Archivo finalizado y limpiado</span>`
+                      ${
+                        !order.invoiceNumber
+                          ? `<button type="button" onclick="jumpToInvoiceOrder('${escapeHtml(order.id)}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">🧾 Facturar</button>`
+                          : ''
+                      }
+                      <button type="button" onclick="markOrderDeliveredAndClean('${escapeHtml(order.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✓ Entregado</button>
+                    `
+                    : `<span class="text-[11px] text-slate-500 font-medium">✓ Finalizado y purgado</span>`
                 }
               </div>
             </div>
@@ -2726,6 +3003,305 @@
         .join('');
     }
 
+    async function updateOrderProductionStage(orderId, stage) {
+      const order = ordersStore.find((o) => o.id === orderId);
+      if (!order) return;
+      try {
+        await callSupabaseRpc('lab_update_production_stage', {
+          p_staff_pin: sessionAuth.staffPin,
+          p_order_id: orderId,
+          p_stage: stage
+        });
+        order.productionStage = stage;
+        renderLabOrdersList();
+        showToast(`Orden ${order.orderCode} actualizada a ${PRODUCTION_STAGES[stage]?.label || stage}.`);
+      } catch (err) {
+        showToast(err.message || 'No se pudo actualizar la etapa de producción.');
+      }
+    }
+
+    function jumpToInvoiceOrder(orderId) {
+      switchLabTab('billing');
+      setTimeout(() => {
+        const sel = document.getElementById('billOrderSelect');
+        if (sel) {
+          sel.value = orderId;
+          prefillInvoiceFromOrder(orderId);
+        }
+      }, 80);
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO DE FACTURACIÓN SAR HONDURAS (FASE 1)
+    // -------------------------------------------------------------------------
+    async function loadSarConfigFromCloud() {
+      if (!sessionAuth.staffPin) return;
+      try {
+        const res = await callSupabaseRpc('staff_get_sar_info', {
+          p_staff_pin: sessionAuth.staffPin
+        });
+        if (res && typeof res === 'object') {
+          sarState.studioRtn = res.studio_rtn || '';
+          const cfg = res.sar_config || {};
+          sarState.cai = cfg.cai || '';
+          sarState.rangeFrom = cfg.rangeFrom || '000-001-01-00000001';
+          sarState.rangeTo = cfg.rangeTo || '000-001-01-00000500';
+          sarState.limitDate = cfg.limitDate || '';
+          sarState.nextNumber = Number(cfg.nextNumber) || 1;
+          sarState.isvRate = Number(cfg.isvRate) || 15;
+          updateNextInvoicePreviewUI();
+        }
+      } catch (err) {
+        console.warn('Error cargando configuración SAR:', err);
+      }
+    }
+
+    function updateNextInvoicePreviewUI() {
+      const badge = document.getElementById('nextInvoicePreviewBadge');
+      const hint = document.getElementById('billingSarStatusHint');
+      const prefixMatch = (sarState.rangeFrom || '000-001-01-00000001').match(/^(.*-)[0-9]+$/);
+      const prefix = prefixMatch ? prefixMatch[1] : '000-001-01-';
+      const nextFormatted = `${prefix}${String(sarState.nextNumber || 1).padStart(8, '0')}`;
+      if (badge) badge.textContent = `Próxima: ${nextFormatted}`;
+      if (hint) {
+        hint.textContent = sarState.cai
+          ? `CAI activo: ${sarState.cai} • Límite: ${sarState.limitDate || 'Sin fecha'} • ISV ${sarState.isvRate}% incluido`
+          : 'Comprobante interno / SAR (Configura CAI y RTN en "Estudio y SAR" si emites factura fiscal)';
+      }
+    }
+
+    function populateBillingOrdersDropdown() {
+      const sel = document.getElementById('billOrderSelect');
+      if (!sel) return;
+      const paidUnbilled = ordersStore.filter((o) => o.paymentStatus === 'paid' && !o.invoiceNumber);
+      sel.innerHTML = `<option value="">— Factura manual directa —</option>` +
+        paidUnbilled
+          .map(
+            (o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)})</option>`
+          )
+          .join('');
+    }
+
+    function prefillInvoiceFromOrder(orderId) {
+      if (!orderId) {
+        document.getElementById('billCustomerNameInput').value = '';
+        document.getElementById('billCustomerRtnInput').value = '';
+        document.getElementById('billDescriptionInput').value = '';
+        document.getElementById('billTotalAmountInput').value = '';
+        recalcInvoiceBreakdown();
+        return;
+      }
+      const order = ordersStore.find((o) => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('billCustomerNameInput').value = order.customerName || '';
+      document.getElementById('billCustomerRtnInput').value = '';
+      const desc = order.items.map((it) => `${it.copies}x ${it.sizeLabel} (${it.paper})`).join(', ');
+      document.getElementById('billDescriptionInput').value = desc || `Orden de impresión ${order.orderCode}`;
+      document.getElementById('billTotalAmountInput').value = Number(order.total || 0).toFixed(2);
+      recalcInvoiceBreakdown();
+    }
+
+    function recalcInvoiceBreakdown() {
+      const total = parseFloat(document.getElementById('billTotalAmountInput')?.value) || 0;
+      const rate = (Number(sarState.isvRate) || 15) / 100;
+      const subtotal = total > 0 ? total / (1 + rate) : 0;
+      const isv = total - subtotal;
+
+      const sEl = document.getElementById('billSubtotalPreview');
+      const iEl = document.getElementById('billIsvPreview');
+      const tEl = document.getElementById('billGrandTotalPreview');
+      if (sEl) sEl.textContent = `L ${subtotal.toFixed(2)}`;
+      if (iEl) iEl.textContent = `L ${isv.toFixed(2)}`;
+      if (tEl) tEl.textContent = `L ${total.toFixed(2)}`;
+    }
+
+    async function issueSarInvoice() {
+      const orderId = document.getElementById('billOrderSelect')?.value || '';
+      const linkedOrder = orderId ? ordersStore.find((o) => o.id === orderId) : null;
+      const customerName = (document.getElementById('billCustomerNameInput')?.value || '').trim() || 'Consumidor Final';
+      const customerRtn = (document.getElementById('billCustomerRtnInput')?.value || '').trim() || 'Consumidor Final';
+      const paymentMethod = document.getElementById('billPaymentMethodSelect')?.value || 'Efectivo';
+      const description = (document.getElementById('billDescriptionInput')?.value || '').trim();
+      const total = parseFloat(document.getElementById('billTotalAmountInput')?.value) || 0;
+
+      if (!description || total <= 0) {
+        showToast('Ingresa la descripción y un monto total mayor a L 0.00.');
+        return;
+      }
+
+      const rate = (Number(sarState.isvRate) || 15) / 100;
+      const subtotalGravado = Number((total / (1 + rate)).toFixed(2));
+      const isvAmount = Number((total - subtotalGravado).toFixed(2));
+
+      const invoiceItems = linkedOrder
+        ? linkedOrder.items.map((it) => ({
+            description: `${it.sizeLabel} (${it.paper})`,
+            quantity: Number(it.copies) || 1,
+            unitPrice: Number(it.unitPrice) || 0,
+            total: Number(it.lineTotal) || 0
+          }))
+        : [{ description, quantity: 1, unitPrice: total, total }];
+
+      try {
+        const created = await callSupabaseRpc('staff_create_invoice', {
+          p_staff_pin: sessionAuth.staffPin,
+          p_id: generateUuidV4(),
+          p_order_id: linkedOrder ? linkedOrder.id : '',
+          p_order_code: linkedOrder ? linkedOrder.orderCode : '',
+          p_customer_name: customerName,
+          p_customer_rtn: customerRtn,
+          p_customer_phone: linkedOrder ? linkedOrder.customerPhone : '',
+          p_items_json: invoiceItems,
+          p_subtotal_gravado: subtotalGravado,
+          p_isv_amount: isvAmount,
+          p_total: total,
+          p_payment_method: paymentMethod
+        });
+
+        if (linkedOrder && created?.invoice_number) {
+          linkedOrder.invoiceNumber = created.invoice_number;
+        }
+        sarState.nextNumber = (Number(sarState.nextNumber) || 1) + 1;
+        updateNextInvoicePreviewUI();
+
+        document.getElementById('billOrderSelect').value = '';
+        document.getElementById('billCustomerNameInput').value = '';
+        document.getElementById('billCustomerRtnInput').value = '';
+        document.getElementById('billDescriptionInput').value = '';
+        document.getElementById('billTotalAmountInput').value = '';
+        recalcInvoiceBreakdown();
+
+        populateBillingOrdersDropdown();
+        renderLabOrdersList();
+        renderCashierOrdersList();
+        await loadInvoicesFromCloud(true);
+
+        if (created) {
+          openInvoicePrintPreview(created);
+        }
+        showToast(`Factura ${created?.invoice_number || ''} emitida y registrada en contabilidad.`);
+      } catch (err) {
+        showToast(err.message || 'No se pudo emitir la factura en el servidor.');
+      }
+    }
+
+    async function loadInvoicesFromCloud(silent = false) {
+      if (!sessionAuth.staffPin) return;
+      try {
+        const rows = await callSupabaseRpc('staff_list_invoices', {
+          p_staff_pin: sessionAuth.staffPin
+        });
+        invoicesStore = Array.isArray(rows) ? rows : [];
+        renderInvoicesHistoryList();
+        if (!silent) showToast('Listado de facturas actualizado.');
+      } catch (err) {
+        if (!silent) showToast(err.message || 'No se pudieron cargar las facturas.');
+      }
+    }
+
+    function renderInvoicesHistoryList() {
+      const listEl = document.getElementById('invoicesHistoryList');
+      if (!listEl) return;
+
+      if (invoicesStore.length === 0) {
+        listEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">Aún no se han emitido facturas.</div>';
+        return;
+      }
+
+      listEl.innerHTML = invoicesStore
+        .map((inv) => {
+          const dateStr = inv.created_at ? new Date(inv.created_at).toLocaleString('es-HN') : '';
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono font-extrabold text-slate-900">${escapeHtml(inv.invoice_number)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${escapeHtml(inv.payment_method || 'Efectivo')}</span>
+                  ${inv.order_code ? `<span class="text-slate-500">Orden: ${escapeHtml(inv.order_code)}</span>` : ''}
+                </div>
+                <div class="text-slate-700 mt-0.5">
+                  <strong>${escapeHtml(inv.customer_name)}</strong> • RTN: <span class="font-mono">${escapeHtml(inv.customer_rtn || 'Consumidor Final')}</span> • ${escapeHtml(dateStr)}
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="font-extrabold text-slate-900">L ${Number(inv.total || 0).toFixed(2)}</div>
+                  <div class="text-[10px] text-slate-500">ISV: L ${Number(inv.isv_amount || 0).toFixed(2)}</div>
+                </div>
+                <button type="button" onclick="viewSavedInvoiceById('${escapeHtml(inv.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold">
+                  🖨️ Ver / Imprimir
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function viewSavedInvoiceById(invoiceId) {
+      const inv = invoicesStore.find((x) => x.id === invoiceId);
+      if (inv) openInvoicePrintPreview(inv);
+    }
+
+    function openInvoicePrintPreview(inv) {
+      const area = document.getElementById('invoicePrintArea');
+      if (!area) return;
+      const items = Array.isArray(inv.items_json) ? inv.items_json : [];
+      const dateStr = inv.created_at ? new Date(inv.created_at).toLocaleString('es-HN') : new Date().toLocaleString('es-HN');
+
+      area.innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-300 pb-3 space-y-1">
+          <div class="text-sm font-extrabold uppercase">${escapeHtml(studioConfig.labName || DEFAULT_LAB_BRAND_NAME)}</div>
+          <div class="text-[11px] text-slate-600">${escapeHtml(studioConfig.labInfo || '')}</div>
+          ${sarState.studioRtn ? `<div class="text-[11px] font-bold">RTN: ${escapeHtml(sarState.studioRtn)}</div>` : ''}
+          ${inv.cai ? `<div class="text-[10px] text-slate-600">CAI: ${escapeHtml(inv.cai)}</div>` : ''}
+          ${sarState.limitDate ? `<div class="text-[10px] text-slate-600">Fecha Límite Emisión: ${escapeHtml(sarState.limitDate)}</div>` : ''}
+          ${sarState.rangeFrom ? `<div class="text-[10px] text-slate-600">Rango: ${escapeHtml(sarState.rangeFrom)} al ${escapeHtml(sarState.rangeTo)}</div>` : ''}
+        </div>
+
+        <div class="space-y-1 border-b border-dashed border-slate-300 pb-2 text-[11px]">
+          <div><strong>FACTURA N°:</strong> ${escapeHtml(inv.invoice_number)}</div>
+          <div><strong>FECHA:</strong> ${escapeHtml(dateStr)}</div>
+          <div><strong>CLIENTE:</strong> ${escapeHtml(inv.customer_name)}</div>
+          <div><strong>RTN CLIENTE:</strong> ${escapeHtml(inv.customer_rtn || 'Consumidor Final')}</div>
+          <div><strong>PAGO:</strong> ${escapeHtml(inv.payment_method || 'Efectivo')}</div>
+        </div>
+
+        <div class="space-y-1.5 border-b border-dashed border-slate-300 pb-2 text-[11px]">
+          <div class="font-bold flex justify-between">
+            <span>CANT / DESCRIPCIÓN</span>
+            <span>TOTAL</span>
+          </div>
+          ${items
+            .map(
+              (it) => `
+                <div class="flex justify-between gap-2">
+                  <span>${Number(it.quantity) || 1}x ${escapeHtml(it.description || 'Impresión')}</span>
+                  <span>L ${Number(it.total || 0).toFixed(2)}</span>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+
+        <div class="space-y-1 text-right text-[11px]">
+          <div>Subtotal Gravado (15%): <strong>L ${Number(inv.subtotal_gravado || 0).toFixed(2)}</strong></div>
+          <div>ISV (15%): <strong>L ${Number(inv.isv_amount || 0).toFixed(2)}</strong></div>
+          <div class="text-sm font-extrabold pt-1 border-t border-slate-300">TOTAL A PAGAR: L ${Number(inv.total || 0).toFixed(2)}</div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-500 pt-2">
+          ¡Gracias por su preferencia! • Original: Cliente / Copia: Obligado Tributario
+        </div>
+      `;
+
+      document.getElementById('invoiceReceiptModal')?.classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // RENDERIZADO A 300 DPI Y ZIP
+    // -------------------------------------------------------------------------
     async function renderEditedItemTo300DPIDataUrl(item) {
       return new Promise((resolve) => {
         if (!item.dataUrl) {
@@ -2955,6 +3531,7 @@
           p_order_id: orderId
         });
         order.labStatus = 'delivered';
+        order.productionStage = 'entregado';
         order.storageCleaned = true;
         order.receiptUrl = '';
         order.items = order.items.map((it) => ({ ...it, dataUrl: '' }));
@@ -3206,10 +3783,17 @@
       }
     }
 
-    function loadStudioFormInputs() {
+    async function loadStudioFormInputs() {
       document.getElementById('studioNameInput').value = studioConfig.labName || '';
       document.getElementById('shippingCostInput').value = studioConfig.shippingCost ?? 75;
       document.getElementById('studioInfoInput').value = studioConfig.labInfo || '';
+      await loadSarConfigFromCloud();
+      document.getElementById('studioRtnInput').value = sarState.studioRtn || '';
+      document.getElementById('sarCaiInput').value = sarState.cai || '';
+      document.getElementById('sarLimitDateInput').value = sarState.limitDate || '';
+      document.getElementById('sarNextNumberInput').value = sarState.nextNumber || 1;
+      document.getElementById('sarRangeFromInput').value = sarState.rangeFrom || '000-001-01-00000001';
+      document.getElementById('sarRangeToInput').value = sarState.rangeTo || '000-001-01-00000500';
       renderAdminBankAccountsList();
     }
 
@@ -3262,6 +3846,16 @@
       studioConfig.labInfo = (document.getElementById('studioInfoInput').value || '').trim();
       saveJsonStorage(STORAGE_KEYS.studioConfig, studioConfig);
 
+      const newRtn = (document.getElementById('studioRtnInput')?.value || '').trim();
+      const newSarCfg = {
+        cai: (document.getElementById('sarCaiInput')?.value || '').trim(),
+        limitDate: (document.getElementById('sarLimitDateInput')?.value || '').trim(),
+        nextNumber: Math.max(1, parseInt(document.getElementById('sarNextNumberInput')?.value, 10) || 1),
+        rangeFrom: (document.getElementById('sarRangeFromInput')?.value || '').trim() || '000-001-01-00000001',
+        rangeTo: (document.getElementById('sarRangeToInput')?.value || '').trim() || '000-001-01-00000500',
+        isvRate: 15
+      };
+
       const statusEl = document.getElementById('studioCloudSyncStatus');
       try {
         await callSupabaseRpc('admin_save_studio_settings', {
@@ -3273,10 +3867,17 @@
           p_new_staff_pin: null,
           p_new_admin_pin: null
         });
+        await callSupabaseRpc('admin_save_sar_config', {
+          p_admin_pin: sessionAuth.adminPin,
+          p_studio_rtn: newRtn,
+          p_sar_config: newSarCfg
+        });
+        sarState = { studioRtn: newRtn, ...newSarCfg };
+        updateNextInvoicePreviewUI();
         applyStudioBrandingUI();
         updateWebDeliveryFeeLabel();
         updateOrderTotals();
-        const okMsg = `✓ Sincronizado de forma segura en Supabase (${getActiveSupabaseSchema()}).`;
+        const okMsg = `✓ Configuración y parámetros SAR guardados en Supabase (${getActiveSupabaseSchema()}).`;
         if (statusEl) {
           statusEl.textContent = okMsg;
           statusEl.className = 'text-xs font-bold text-emerald-700 mt-1';
