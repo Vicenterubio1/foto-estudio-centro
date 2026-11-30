@@ -862,17 +862,17 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <!-- Izquierda: Datos Cliente SAR, Orden de Laboratorio, Escáner y Catálogo -->
-              <div class="lg:col-span-6 space-y-4">
+              <!-- Panel único expandido a todo el ancho: Cliente SAR, Orden de Laboratorio y Detalle Factura -->
+              <div class="lg:col-span-12 space-y-4">
                 <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3 text-xs">
                   <div class="flex items-center justify-between">
                     <h4 class="font-bold text-slate-900 text-sm">1. Cliente y Orden de Laboratorio</h4>
-                    <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="max-w-[230px] px-2.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 font-bold">
+                    <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="max-w-[260px] px-2.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 font-bold">
                       <option value="">— Cargar orden pagada —</option>
                     </select>
                   </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                     <div>
                       <label class="block font-semibold text-slate-600 mb-1">RTN / DNI Cliente (14 dígitos)</label>
                       <input type="text" id="cli-rtn" maxlength="14" placeholder="08011990123456 (Vacío = N/A)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
@@ -906,7 +906,7 @@
                   </div>
 
                   <div id="box-exoneracion" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 space-y-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
                         <label class="block font-semibold text-amber-950 mb-0.5">N° Orden de Compra Exenta *</label>
                         <input type="text" id="exo-orden" placeholder="OCE-2026-001" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white" />
@@ -915,83 +915,68 @@
                         <label class="block font-semibold text-amber-950 mb-0.5">N° Constancia Reg. Exonerados *</label>
                         <input type="text" id="exo-constancia" placeholder="CRE-998877" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white" />
                       </div>
-                    </div>
-                    <div>
-                      <label class="block font-semibold text-amber-950 mb-0.5">N° Registro SAG (Opcional)</label>
-                      <input type="text" id="exo-sag" placeholder="Opcional" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white" />
+                      <div>
+                        <label class="block font-semibold text-amber-950 mb-0.5">N° Registro SAG (Opcional)</label>
+                        <input type="text" id="exo-sag" placeholder="Opcional" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white" />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Derecha: Detalle de Factura Doc Tipo 01 + Totales Legales SAR -->
-              <div class="lg:col-span-6 space-y-4">
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="font-bold text-slate-900 text-sm">2. Detalle Factura SAR (Doc. Tipo 01)</h4>
                     <div class="flex items-center gap-3">
-                      <button type="button" onclick="agregarLineaManualSar()" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold">+ Ítem manual</button>
+                      <button type="button" onclick="agregarLineaManualSar()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold">+ Ítem manual</button>
                       <button type="button" onclick="limpiarCarritoSar()" class="text-rose-600 hover:underline font-semibold">Limpiar detalle</button>
                     </div>
                   </div>
 
-                  <div id="lista-productos" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
-                    <div class="col-span-full text-slate-400">Cargando catálogo...</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Derecha: Detalle de Factura Doc Tipo 01 + Totales Legales SAR -->
-              <div class="lg:col-span-6 space-y-4">
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
-                  <div class="flex items-center justify-between">
-                    <h4 class="font-bold text-slate-900 text-sm">3. Detalle Factura SAR (Doc. Tipo 01)</h4>
-                    <button type="button" onclick="limpiarCarritoSar()" class="text-rose-600 hover:underline font-semibold">Limpiar detalle</button>
-                  </div>
-
-                  <div class="overflow-x-auto max-h-48 overflow-y-auto border border-slate-200 rounded-xl">
+                  <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-200 rounded-xl">
                     <table class="w-full text-left border-collapse">
                       <thead class="bg-slate-100 text-slate-700">
                         <tr>
                           <th class="p-2">Descripción</th>
                           <th class="p-2 text-right">Cant.</th>
-                          <th class="p-2 text-right">Precio</th>
+                          <th class="p-2 text-right">Precio Unit.</th>
                           <th class="p-2 text-right">Subt.</th>
                           <th class="p-2"></th>
                         </tr>
                       </thead>
                       <tbody id="tabla-carrito">
-                        <tr><td colspan="5" class="text-center text-slate-400 p-4">Selecciona una orden pagada o agrega ítems</td></tr>
+                        <tr><td colspan="5" class="text-center text-slate-400 p-4">Selecciona una orden pagada o agrega un ítem manual</td></tr>
                       </tbody>
                     </table>
                   </div>
 
-                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs">
-                    <div class="flex justify-between"><span>Descuentos y Rebajas:</span><strong id="lbl-desc">L 0.00</strong></div>
-                    <div class="flex justify-between"><span>Importe Exento:</span><strong id="lbl-exento">L 0.00</strong></div>
-                    <div class="flex justify-between"><span>Importe Exonerado:</span><strong id="lbl-exonerado">L 0.00</strong></div>
-                    <div class="flex justify-between"><span>Importe Gravado 15%:</span><strong id="lbl-grav15">L 0.00</strong></div>
-                    <div class="flex justify-between"><span>Importe Gravado 18%:</span><strong id="lbl-grav18">L 0.00</strong></div>
-                    <div class="flex justify-between"><span>ISV 15%:</span><strong id="lbl-isv15">L 0.00</strong></div>
-                    <div class="flex justify-between"><span>ISV 18%:</span><strong id="lbl-isv18">L 0.00</strong></div>
-                    <div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-slate-300 pt-1.5 mt-1">
-                      <span>TOTAL A PAGAR:</span>
-                      <span id="lbl-total" class="text-sky-700">L 0.00</span>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs">
+                      <div class="flex justify-between"><span>Descuentos y Rebajas:</span><strong id="lbl-desc">L 0.00</strong></div>
+                      <div class="flex justify-between"><span>Importe Exento:</span><strong id="lbl-exento">L 0.00</strong></div>
+                      <div class="flex justify-between"><span>Importe Exonerado:</span><strong id="lbl-exonerado">L 0.00</strong></div>
+                      <div class="flex justify-between"><span>Importe Gravado 15%:</span><strong id="lbl-grav15">L 0.00</strong></div>
+                      <div class="flex justify-between"><span>Importe Gravado 18%:</span><strong id="lbl-grav18">L 0.00</strong></div>
+                      <div class="flex justify-between"><span>ISV 15%:</span><strong id="lbl-isv15">L 0.00</strong></div>
+                      <div class="flex justify-between"><span>ISV 18%:</span><strong id="lbl-isv18">L 0.00</strong></div>
+                      <div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-slate-300 pt-1.5 mt-1">
+                        <span>TOTAL A PAGAR:</span>
+                        <span id="lbl-total" class="text-sky-700">L 0.00</span>
+                      </div>
+                      <div id="lbl-letras" class="text-[11px] italic text-slate-500 pt-1">SON: CERO LEMPIRAS CON 00/100</div>
                     </div>
-                    <div id="lbl-letras" class="text-[11px] italic text-slate-500 pt-1">SON: CERO LEMPIRAS CON 00/100</div>
-                  </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
-                    <div>
-                      <label class="block font-semibold text-slate-600 mb-1">Formato de Impresión</label>
-                      <select id="formato-impresion" onchange="guardarPreferenciaFormato()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
-                        <option value="TICKET">Ticket Térmico 80mm</option>
-                        <option value="CARTA">Tamaño Carta (Letter)</option>
-                      </select>
+                    <div class="space-y-3">
+                      <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Formato de Impresión</label>
+                        <select id="formato-impresion" onchange="guardarPreferenciaFormato()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                          <option value="TICKET">Ticket Térmico 80mm</option>
+                          <option value="CARTA">Tamaño Carta (Letter)</option>
+                        </select>
+                      </div>
+                      <button type="button" id="btn-emitir" onclick="emitirFacturaSarOficial()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-xs">
+                        🧾 EMITIR FACTURA SAR
+                      </button>
                     </div>
-                    <button type="button" id="btn-emitir" onclick="emitirFacturaSarOficial()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold shadow-xs">
-                      🧾 EMITIR FACTURA SAR
-                    </button>
                   </div>
                 </div>
               </div>
@@ -3517,27 +3502,33 @@
 
       sarCarrito = (order.items || []).map((it, idx) => {
         const cant = Math.max(1, Number(it.copies) || 1);
-        const precioConIsv = Number(it.unitPrice) || 0;
-        const baseSinIsv = Number((precioConIsv / factorIsv).toFixed(2));
+        const totalConIsv = Number((Number(it.lineTotal) || ((Number(it.unitPrice) || 0) * cant)).toFixed(2));
+        const baseExactaSinIsv = Number((totalConIsv / factorIsv).toFixed(4));
+        const unitSinIsv = Number((baseExactaSinIsv / cant).toFixed(4));
         return {
           producto_id: null,
           codigo: `IMP-${String(it.sizeKey || idx + 1).toUpperCase()}`,
           descripcion: `Impresión ${it.sizeLabel || it.sizeKey} (${it.paper || 'Brillante'})`,
           cantidad: cant,
-          precio_unitario: baseSinIsv,
+          precio_unitario: unitSinIsv,
+          subtotal_exacto: baseExactaSinIsv,
+          total_con_isv: totalConIsv,
           descuento: 0,
           tipo_impuesto: 'ISV_15'
         };
       });
 
       if (Number(order.shipping) > 0) {
-        const envioBase = Number((Number(order.shipping) / factorIsv).toFixed(2));
+        const envioTotalConIsv = Number(Number(order.shipping).toFixed(2));
+        const envioBase = Number((envioTotalConIsv / factorIsv).toFixed(4));
         sarCarrito.push({
           producto_id: null,
           codigo: 'ENV-DOM',
           descripcion: 'Servicio de Envío a Domicilio',
           cantidad: 1,
           precio_unitario: envioBase,
+          subtotal_exacto: envioBase,
+          total_con_isv: envioTotalConIsv,
           descuento: 0,
           tipo_impuesto: 'ISV_15'
         });
@@ -3666,10 +3657,87 @@
       const tbody = document.getElementById('tabla-carrito');
       if (!tbody) return;
       if (sarCarrito.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-slate-400 p-4">Selecciona una orden pagada o agrega ítems</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-slate-400 p-4">Selecciona una orden pagada o agrega un ítem manual</td></tr>';
         recalcularTotalesSar();
         return;
       }
+      tbody.innerHTML = sarCarrito.map((item, idx) => {
+        const sub = item.subtotal_exacto !== undefined
+          ? Number(item.subtotal_exacto)
+          : ((item.cantidad * item.precio_unitario) - (item.descuento || 0));
+        return `
+          <tr class="border-t border-slate-100">
+            <td class="p-2">
+              <input type="text" value="${escapeHtml(item.descripcion)}" onchange="sarCarrito[${idx}].descripcion = this.value" class="w-full font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-sky-400 focus:outline-none" />
+              <span class="text-[10px] text-slate-500">${escapeHtml(item.codigo)} (${escapeHtml(item.tipo_impuesto)})</span>
+            </td>
+            <td class="p-2 text-right whitespace-nowrap">
+              <button type="button" onclick="cambiarCantidadSar(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">-</button>
+              <span class="mx-1.5 font-bold">${item.cantidad}</span>
+              <button type="button" onclick="cambiarCantidadSar(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">+</button>
+            </td>
+            <td class="p-2 text-right">
+              <input type="number" step="0.01" min="0" value="${Number(item.precio_unitario).toFixed(2)}" onchange="sarCarrito[${idx}].precio_unitario = Math.max(0, parseFloat(this.value) || 0); delete sarCarrito[${idx}].subtotal_exacto; delete sarCarrito[${idx}].total_con_isv; renderizarCarritoSar();" class="w-24 text-right border border-slate-200 rounded px-1.5 py-0.5" />
+            </td>
+            <td class="p-2 text-right font-bold">L ${sub.toFixed(2)}</td>
+            <td class="p-2 text-right"><button type="button" onclick="eliminarItemSar(${idx})" class="text-rose-600 font-bold">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+      recalcularTotalesSar();
+    }
+
+    function toggleExoneracionSar() {
+      const checked = document.getElementById('chk-exonerada')?.checked;
+      document.getElementById('box-exoneracion')?.classList.toggle('hidden', !checked);
+      recalcularTotalesSar();
+    }
+
+    function recalcularTotalesSar() {
+      const esExonerada = document.getElementById('chk-exonerada')?.checked;
+      let descTotal = 0, exento = 0, exonerado = 0, grav15Raw = 0, grav18Raw = 0, totalConIsv15 = 0;
+
+      sarCarrito.forEach((item) => {
+        const subRaw = item.subtotal_exacto !== undefined
+          ? Number(item.subtotal_exacto)
+          : ((item.cantidad * Number(item.precio_unitario || 0)) - (item.descuento || 0));
+        descTotal += Number(item.descuento || 0);
+
+        if (esExonerada) {
+          exonerado += subRaw;
+        } else if (item.tipo_impuesto === 'EXENTO') {
+          exento += subRaw;
+        } else if (item.tipo_impuesto === 'ISV_15') {
+          grav15Raw += subRaw;
+          totalConIsv15 += item.total_con_isv !== undefined
+            ? Number(item.total_con_isv)
+            : Number((subRaw * 1.15).toFixed(2));
+        } else if (item.tipo_impuesto === 'ISV_18') {
+          grav18Raw += subRaw;
+        }
+      });
+
+      const exentoFinal = Number(exento.toFixed(2));
+      const exoneradoFinal = Number(exonerado.toFixed(2));
+      const total15Final = Number(totalConIsv15.toFixed(2));
+      const grav15 = Number((total15Final / 1.15).toFixed(2));
+      const isv15 = Number((total15Final - grav15).toFixed(2));
+      const grav18 = Number(grav18Raw.toFixed(2));
+      const isv18 = Number((grav18 * 0.18).toFixed(2));
+      const total = Number((exentoFinal + exoneradoFinal + total15Final + grav18 + isv18).toFixed(2));
+
+      document.getElementById('lbl-desc').textContent = `L ${descTotal.toFixed(2)}`;
+      document.getElementById('lbl-exento').textContent = `L ${exentoFinal.toFixed(2)}`;
+      document.getElementById('lbl-exonerado').textContent = `L ${exoneradoFinal.toFixed(2)}`;
+      document.getElementById('lbl-grav15').textContent = `L ${grav15.toFixed(2)}`;
+      document.getElementById('lbl-grav18').textContent = `L ${grav18.toFixed(2)}`;
+      document.getElementById('lbl-isv15').textContent = `L ${isv15.toFixed(2)}`;
+      document.getElementById('lbl-isv18').textContent = `L ${isv18.toFixed(2)}`;
+      document.getElementById('lbl-total').textContent = `L ${total.toFixed(2)}`;
+      document.getElementById('lbl-letras').textContent = 'SON: ' + numeroALetrasLempiras(total);
+
+      return { descTotal, exento: exentoFinal, exonerado: exoneradoFinal, grav15, grav18, isv15, isv18, total };
+    }
       tbody.innerHTML = sarCarrito.map((item, idx) => {
         const sub = (item.cantidad * item.precio_unitario) - (item.descuento || 0);
         return `
