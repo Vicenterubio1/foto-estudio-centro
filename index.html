@@ -878,7 +878,12 @@
                       <input type="text" id="cli-rtn" maxlength="14" placeholder="08011990123456 (Vacío = N/A)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
                     </div>
                     <div>
-                      <label class="block font-semibold text-slate-600 mb-1">Nombre o Razón Social</label>
+                      <div class="flex items-center justify-between mb-1">
+                        <label class="block font-semibold text-slate-600">Nombre o Razón Social</label>
+                        <button type="button" onclick="setConsumidorFinalSar()" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-lg border border-sky-200 transition">
+                          Consumidor Final
+                        </button>
+                      </div>
                       <input type="text" id="cli-nombre" value="CONSUMIDOR FINAL" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
                     </div>
                     <div>
@@ -917,36 +922,16 @@
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <!-- Catálogo y Código de Barras SAR -->
+              <!-- Derecha: Detalle de Factura Doc Tipo 01 + Totales Legales SAR -->
+              <div class="lg:col-span-6 space-y-4">
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
-                  <div class="flex items-center justify-between">
-                    <h4 class="font-bold text-slate-900 text-sm">2. Catálogo SAR y Código de Barras</h4>
-                    <button type="button" onclick="toggleNuevoProductoSar()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">+ Nuevo Ítem SAR</button>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200">
-                    <input type="text" id="barcode-input" placeholder="Escanear código de barras o código..." onkeydown="manejarEscaneoBarcodeSar(event)" autocomplete="off" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg border border-sky-300 bg-white font-semibold" />
-                    <label class="flex items-center gap-1.5 font-semibold text-sky-900 cursor-pointer">
-                      <input type="checkbox" id="chk-auto-facturar" />
-                      Facturar al escanear
-                    </label>
-                  </div>
-
-                  <div id="box-nuevo-producto" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-                    <div class="grid grid-cols-2 gap-2">
-                      <input type="text" id="prod-codigo" placeholder="Código / Barras *" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
-                      <input type="text" id="prod-nombre" placeholder="Nombre / Servicio *" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
-                      <input type="number" id="prod-precio" step="0.01" min="0.01" placeholder="Precio Base L *" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
-                      <select id="prod-impuesto" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
-                        <option value="ISV_15">ISV 15%</option>
-                        <option value="ISV_18">ISV 18%</option>
-                        <option value="EXENTO">Exento (0%)</option>
-                      </select>
-                    </div>
-                    <div class="flex gap-2">
-                      <button type="button" id="btn-guardar-prod" onclick="guardarNuevoProductoSar()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Guardar</button>
-                      <button type="button" onclick="toggleNuevoProductoSar()" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-semibold">Cancelar</button>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-slate-900 text-sm">2. Detalle Factura SAR (Doc. Tipo 01)</h4>
+                    <div class="flex items-center gap-3">
+                      <button type="button" onclick="agregarLineaManualSar()" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold">+ Ítem manual</button>
+                      <button type="button" onclick="limpiarCarritoSar()" class="text-rose-600 hover:underline font-semibold">Limpiar detalle</button>
                     </div>
                   </div>
 
@@ -1290,6 +1275,15 @@
     let sarUltimaFacturaMostrada = null;
     let sarUltimosItemsMostrados = [];
     let sarModoEmpresa = 'editar';
+    let sarState = {
+      studioRtn: '',
+      cai: '',
+      rangeFrom: '000-001-01-00000001',
+      rangeTo: '000-001-01-00000500',
+      limitDate: '',
+      nextNumber: 1,
+      isvRate: 15
+    };
     let proPhotographers = [];
     let ordersStore = [];
     let productionStageFilter = 'all';
@@ -3370,6 +3364,7 @@
       const client = getSarSupabaseClient();
       if (!client) return;
       cargarPreferenciaFormato();
+      await loadSarConfigFromCloud();
 
       try {
         const { data: empresas, error: errEmp } = await client
@@ -3382,175 +3377,108 @@
         const hdrEmp = document.getElementById('sar-hdr-empresa');
         const hdrCai = document.getElementById('sar-hdr-cai');
 
-        if (!empresas || empresas.length === 0) {
+        sarEmpresaActual = empresas?.[0] || null;
+        const datosEmpresa = getDatosEmpresaFactura();
+
+        if (!sarEmpresaActual && !datosEmpresa.razonSocial) {
           if (hdrEmp) hdrEmp.textContent = 'Sin empresa activa en facturacion_sar';
-          if (hdrCai) hdrCai.textContent = 'Haz clic en "Empresa SAR" para iniciar';
+          if (hdrCai) hdrCai.textContent = 'Configura los datos en Estudio y Bancos o Empresa SAR';
           return;
         }
 
-        sarEmpresaActual = empresas[0];
         if (hdrEmp) {
-          hdrEmp.textContent = `${sarEmpresaActual.nombre_comercial || sarEmpresaActual.razon_social} • RTN: ${sarEmpresaActual.rtn}`;
+          hdrEmp.textContent = `${datosEmpresa.razonSocial} • RTN: ${datosEmpresa.rtn}`;
         }
 
-        const { data: puntos, error: errPto } = await client
-          .from('puntos_emision')
-          .select('*, sucursales(*)')
-          .eq('empresa_id', sarEmpresaActual.id)
-          .eq('activo', true)
-          .limit(1);
-        if (errPto) throw errPto;
-        sarPuntoEmisionActual = puntos?.[0] || null;
-
-        if (sarPuntoEmisionActual) {
-          const { data: rangos, error: errCai } = await client
-            .from('rangos_cai')
-            .select('*')
-            .eq('punto_emision_id', sarPuntoEmisionActual.id)
-            .eq('tipo_documento', '01')
+        if (sarEmpresaActual) {
+          const { data: puntos, error: errPto } = await client
+            .from('puntos_emision')
+            .select('*, sucursales(*)')
+            .eq('empresa_id', sarEmpresaActual.id)
             .eq('activo', true)
             .limit(1);
-          if (errCai) throw errCai;
-          sarRangoCaiActual = rangos?.[0] || null;
+          if (errPto) throw errPto;
+          sarPuntoEmisionActual = puntos?.[0] || null;
+
+          if (sarPuntoEmisionActual) {
+            const { data: rangos, error: errCai } = await client
+              .from('rangos_cai')
+              .select('*')
+              .eq('punto_emision_id', sarPuntoEmisionActual.id)
+              .eq('tipo_documento', '01')
+              .eq('activo', true)
+              .limit(1);
+            if (errCai) throw errCai;
+            sarRangoCaiActual = rangos?.[0] || null;
+          }
         }
+
+        const activeCaiText = sarState.cai || sarRangoCaiActual?.cai || '';
+        const activeLimitDate = sarState.limitDate || sarRangoCaiActual?.fecha_limite_emision || '';
 
         if (hdrCai) {
-          hdrCai.textContent = sarRangoCaiActual
-            ? `CAI: ${sarRangoCaiActual.cai} | Límite: ${sarRangoCaiActual.fecha_limite_emision}`
-            : 'SIN CAI ACTIVO (Haz clic en "Actualizar CAI")';
+          hdrCai.textContent = activeCaiText
+            ? `CAI: ${activeCaiText} | Límite: ${activeLimitDate || 'N/A'}`
+            : 'SIN CAI ACTIVO (Configúralo en Estudio y Bancos o Actualizar CAI)';
         }
-
-        await cargarCatalogoSar();
       } catch (err) {
         console.warn('Error cargando esquema facturacion_sar:', err);
       }
     }
 
-    async function cargarCatalogoSar() {
-      const client = getSarSupabaseClient();
-      if (!client || !sarEmpresaActual) return;
-      const { data: productos, error } = await client
-        .from('productos')
-        .select('*')
-        .eq('empresa_id', sarEmpresaActual.id)
-        .eq('activo', true)
-        .order('nombre');
-      if (!error) {
-        sarCatalogoProductos = productos || [];
-        renderizarCatalogoSar();
-      }
-    }
-
-    function renderizarCatalogoSar() {
-      const contenedor = document.getElementById('lista-productos');
-      if (!contenedor) return;
-      if (sarCatalogoProductos.length === 0) {
-        contenedor.innerHTML = '<div class="col-span-full text-slate-400">Sin productos adicionales en facturacion_sar.</div>';
-        return;
-      }
-      contenedor.innerHTML = sarCatalogoProductos.map((p) => {
-        const tag = p.tipo_impuesto === 'ISV_15' ? '15% ISV' : (p.tipo_impuesto === 'ISV_18' ? '18% ISV' : 'EXENTO');
-        return `
-          <button type="button" onclick="agregarAlCarritoSar('${escapeHtml(p.id)}')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-500 bg-slate-50 hover:bg-sky-50 text-left transition">
-            <div class="text-[10px] font-mono text-slate-500">${escapeHtml(p.codigo)}</div>
-            <div class="font-bold text-slate-900 truncate">${escapeHtml(p.nombre)}</div>
-            <div class="text-sky-700 font-extrabold">L ${Number(p.precio_unitario).toFixed(2)} <span class="text-[9px] text-slate-500 font-normal">(${tag})</span></div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function populateBillingOrdersDropdown() {
-      const sel = document.getElementById('billOrderSelect');
-      if (!sel) return;
-      const paidUnbilled = ordersStore.filter((o) => o.paymentStatus === 'paid' && !o.invoiceNumber);
-      sel.innerHTML = `<option value="">— Cargar orden pagada —</option>` +
-        paidUnbilled
-          .map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)})</option>`)
-          .join('');
-    }
-
-    function cargarOrdenEnCarritoSar(orderId) {
-      sarLinkedOrderId = orderId || '';
-      if (!orderId) return;
-      const order = ordersStore.find((o) => String(o.id) === String(orderId));
-      if (!order) return;
-
-      document.getElementById('cli-nombre').value = order.customerName || 'CONSUMIDOR FINAL';
-      document.getElementById('cli-direccion').value = order.deliveryAddress || '';
-      document.getElementById('metodo-pago').value = order.deliveryMode === 'store' ? 'EFECTIVO' : 'TRANSFERENCIA';
-
-      const orderItems = Array.isArray(order.items) ? order.items : [];
-
-      if (orderItems.length > 0) {
-        sarCarrito = orderItems.map((it, idx) => {
-          const cant = Math.max(1, Number(it.copies ?? it.quantity) || 1);
-          const rawUnit = Number(it.unitPrice ?? it.unit_price) || 0;
-          const rawLine = Number(it.lineTotal ?? it.line_total) || 0;
-          const unitFinal = rawUnit > 0
-            ? rawUnit
-            : (rawLine > 0 ? rawLine / cant : getUnitPriceForSize(it.sizeKey || '4x6'));
-          const unitBase = Number((unitFinal / 1.15).toFixed(4));
-          const descLabel = it.sizeLabel || printSizes[it.sizeKey]?.label || it.sizeKey || `Impresión #${idx + 1}`;
-          const paperLabel = it.paper || 'Brillante';
-
-          return {
-            producto_id: null,
-            codigo: it.sizeKey || 'FOTO-300DPI',
-            descripcion: `Impresión ${descLabel} (${paperLabel})`,
-            cantidad: cant,
-            precio_unitario: unitBase,
-            descuento: 0,
-            tipo_impuesto: 'ISV_15'
+    async function loadSarConfigFromCloud() {
+      if (!sessionAuth.staffPin && !sessionAuth.adminPin) return;
+      try {
+        const pin = sessionAuth.staffPin || sessionAuth.adminPin;
+        const res = await callSupabaseRpc('staff_get_sar_info', { p_staff_pin: pin });
+        if (res && typeof res === 'object') {
+          const cfg = res.sar_config || {};
+          sarState = {
+            studioRtn: res.studio_rtn || '',
+            cai: cfg.cai || '',
+            rangeFrom: cfg.rangeFrom || '000-001-01-00000001',
+            rangeTo: cfg.rangeTo || '000-001-01-00000500',
+            limitDate: cfg.limitDate || '',
+            nextNumber: Math.max(1, parseInt(cfg.nextNumber, 10) || 1),
+            isvRate: Number(cfg.isvRate) || 15
           };
-        });
-      } else if (Number(order.subtotal) > 0) {
-        sarCarrito = [{
-          producto_id: null,
-          codigo: order.orderCode || 'ORD-FOTO',
-          descripcion: `Servicio de Impresión Fotográfica (${order.orderCode})`,
-          cantidad: 1,
-          precio_unitario: Number((Number(order.subtotal) / 1.15).toFixed(4)),
-          descuento: 0,
-          tipo_impuesto: 'ISV_15'
-        }];
-      } else {
-        sarCarrito = [];
+        }
+      } catch (err) {
+        console.warn('No se pudo leer configuración SAR de Administración:', err);
       }
-
-      if (Number(order.shipping) > 0) {
-        sarCarrito.push({
-          producto_id: null,
-          codigo: 'ENVIO',
-          descripcion: 'Servicio de Envío a Domicilio',
-          cantidad: 1,
-          precio_unitario: Number((Number(order.shipping) / 1.15).toFixed(4)),
-          descuento: 0,
-          tipo_impuesto: 'ISV_15'
-        });
-      }
-
-      renderizarCarritoSar();
-      showToast(`Orden ${order.orderCode} (${sarCarrito.length} ítem(s)) cargada en el facturador SAR.`);
     }
 
-    function agregarAlCarritoSar(productoId) {
-      const prod = sarCatalogoProductos.find((p) => p.id === productoId);
-      if (!prod) return;
-      const existente = sarCarrito.find((item) => item.producto_id === productoId);
-      if (existente) {
-        existente.cantidad += 1;
-      } else {
-        sarCarrito.push({
-          producto_id: prod.id,
-          codigo: prod.codigo,
-          descripcion: prod.nombre,
-          cantidad: 1,
-          precio_unitario: Number(prod.precio_unitario),
-          descuento: 0,
-          tipo_impuesto: prod.tipo_impuesto
-        });
-      }
+    function getDatosEmpresaFactura() {
+      const adminName = (studioConfig.labName || '').trim();
+      const adminInfo = (studioConfig.labInfo || '').trim();
+      const adminRtn = (sarState.studioRtn || '').trim();
+
+      return {
+        razonSocial: adminName || sarEmpresaActual?.razon_social || DEFAULT_LAB_BRAND_NAME,
+        nombreComercial: adminName ? '' : (sarEmpresaActual?.nombre_comercial || ''),
+        rtn: adminRtn || sarEmpresaActual?.rtn || 'N/A',
+        direccion: adminInfo || sarEmpresaActual?.direccion_matriz || 'Honduras',
+        telefono: adminInfo ? '' : (sarEmpresaActual?.telefono || '')
+      };
+    }
+
+    function setConsumidorFinalSar() {
+      const nomEl = document.getElementById('cli-nombre');
+      const rtnEl = document.getElementById('cli-rtn');
+      if (nomEl) nomEl.value = 'CONSUMIDOR FINAL';
+      if (rtnEl) rtnEl.value = '';
+    }
+
+    function agregarLineaManualSar() {
+      sarCarrito.push({
+        producto_id: null,
+        codigo: 'SERV-FOTO',
+        descripcion: 'Servicio Fotográfico',
+        cantidad: 1,
+        precio_unitario: 100,
+        descuento: 0,
+        tipo_impuesto: 'ISV_15'
+      });
       renderizarCarritoSar();
     }
 
@@ -3568,6 +3496,9 @@
     function limpiarCarritoSar() {
       sarCarrito = [];
       sarLinkedOrderId = '';
+      setConsumidorFinalSar();
+      const dirEl = document.getElementById('cli-direccion');
+      if (dirEl) dirEl.value = '';
       const sel = document.getElementById('billOrderSelect');
       if (sel) sel.value = '';
       renderizarCarritoSar();
@@ -3585,13 +3516,18 @@
         const sub = (item.cantidad * item.precio_unitario) - (item.descuento || 0);
         return `
           <tr class="border-t border-slate-100">
-            <td class="p-2"><strong>${escapeHtml(item.descripcion)}</strong><br><span class="text-[10px] text-slate-500">${escapeHtml(item.codigo)} (${escapeHtml(item.tipo_impuesto)})</span></td>
+            <td class="p-2">
+              <input type="text" value="${escapeHtml(item.descripcion)}" onchange="sarCarrito[${idx}].descripcion = this.value" class="w-full font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-sky-400 focus:outline-none" />
+              <span class="text-[10px] text-slate-500">${escapeHtml(item.codigo)} (${escapeHtml(item.tipo_impuesto)})</span>
+            </td>
             <td class="p-2 text-right whitespace-nowrap">
               <button type="button" onclick="cambiarCantidadSar(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">-</button>
               <span class="mx-1.5 font-bold">${item.cantidad}</span>
               <button type="button" onclick="cambiarCantidadSar(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">+</button>
             </td>
-            <td class="p-2 text-right">L ${Number(item.precio_unitario).toFixed(2)}</td>
+            <td class="p-2 text-right">
+              <input type="number" step="0.01" min="0" value="${Number(item.precio_unitario).toFixed(2)}" onchange="sarCarrito[${idx}].precio_unitario = Math.max(0, parseFloat(this.value) || 0); renderizarCarritoSar();" class="w-20 text-right border border-slate-200 rounded px-1 py-0.5" />
+            </td>
             <td class="p-2 text-right font-bold">L ${sub.toFixed(2)}</td>
             <td class="p-2 text-right"><button type="button" onclick="eliminarItemSar(${idx})" class="text-rose-600 font-bold">✕</button></td>
           </tr>
@@ -3943,8 +3879,13 @@
     }
 
     function generarFacturaCarta(fac, items) {
-      if (!sarEmpresaActual) return;
+      const emp = getDatosEmpresaFactura();
       const fechaEmision = new Date(fac.fecha_emision).toLocaleString('es-HN');
+      const caiMostrar = sarState.cai || fac.cai_utilizado || 'N/A';
+      const rangoMostrar = (sarState.rangeFrom && sarState.rangeTo)
+        ? `${sarState.rangeFrom} al ${sarState.rangeTo}`
+        : (fac.rango_autorizado_texto || 'N/A');
+      const limiteMostrar = sarState.limitDate || fac.fecha_limite_emision || 'N/A';
       const listaItems = items || [];
 
       const filasHtml = listaItems.length > 0
@@ -3971,18 +3912,18 @@
       document.getElementById('factura-carta').innerHTML = `
         <div class="carta-top">
           <div>
-            <div style="font-size:17px; font-weight:800; color:#0f172a;">${escapeHtml(sarEmpresaActual.razon_social)}</div>
-            ${sarEmpresaActual.nombre_comercial ? `<div style="font-size:13px; font-weight:600; color:#334155;">${escapeHtml(sarEmpresaActual.nombre_comercial)}</div>` : ''}
-            <div style="margin-top:4px;"><strong>RTN:</strong> ${escapeHtml(sarEmpresaActual.rtn)}</div>
-            <div><strong>Dirección:</strong> ${escapeHtml(sarEmpresaActual.direccion_matriz)}</div>
-            <div><strong>Teléfono:</strong> ${escapeHtml(sarEmpresaActual.telefono || 'N/A')}</div>
+            <div style="font-size:17px; font-weight:800; color:#0f172a;">${escapeHtml(emp.razonSocial)}</div>
+            ${emp.nombreComercial ? `<div style="font-size:13px; font-weight:600; color:#334155;">${escapeHtml(emp.nombreComercial)}</div>` : ''}
+            <div style="margin-top:4px;"><strong>RTN:</strong> ${escapeHtml(emp.rtn)}</div>
+            <div><strong>Dirección / Contacto:</strong> ${escapeHtml(emp.direccion)}</div>
+            ${emp.telefono ? `<div><strong>Teléfono:</strong> ${escapeHtml(emp.telefono)}</div>` : ''}
           </div>
           <div class="carta-doc-box">
             <div style="font-weight:800; font-size:13px; text-align:center; border-bottom:1px solid #cbd5e1; padding-bottom:4px; margin-bottom:6px;">FACTURA</div>
             <div><strong>No.:</strong> ${escapeHtml(fac.numero_factura_completo)}</div>
-            <div><strong>CAI:</strong> ${escapeHtml(fac.cai_utilizado)}</div>
-            <div><strong>Rango Autorizado:</strong> ${escapeHtml(fac.rango_autorizado_texto)}</div>
-            <div><strong>Fecha Límite Emisión:</strong> ${escapeHtml(fac.fecha_limite_emision)}</div>
+            <div><strong>CAI:</strong> ${escapeHtml(caiMostrar)}</div>
+            <div><strong>Rango Autorizado:</strong> ${escapeHtml(rangoMostrar)}</div>
+            <div><strong>Fecha Límite Emisión:</strong> ${escapeHtml(limiteMostrar)}</div>
             <div><strong>Fecha Emisión:</strong> ${escapeHtml(fechaEmision)}</div>
           </div>
         </div>
@@ -4047,14 +3988,19 @@
 
       document.getElementById('modal-carta')?.classList.remove('hidden');
       if (window.QRCode) {
-        const qrData = `RTN:${sarEmpresaActual.rtn}|FAC:${fac.numero_factura_completo}|CAI:${fac.cai_utilizado}|TOTAL:${fac.total_pagar}`;
+        const qrData = `RTN:${emp.rtn}|FAC:${fac.numero_factura_completo}|CAI:${caiMostrar}|TOTAL:${fac.total_pagar}`;
         new window.QRCode(document.getElementById('qrcode-carta-box'), { text: qrData, width: 92, height: 92 });
       }
     }
 
     function generarTicket80mm(fac, items) {
-      if (!sarEmpresaActual) return;
+      const emp = getDatosEmpresaFactura();
       const fechaEmision = new Date(fac.fecha_emision).toLocaleString('es-HN');
+      const caiMostrar = sarState.cai || fac.cai_utilizado || 'N/A';
+      const rangoMostrar = (sarState.rangeFrom && sarState.rangeTo)
+        ? `${sarState.rangeFrom} al ${sarState.rangeTo}`
+        : (fac.rango_autorizado_texto || 'N/A');
+      const limiteMostrar = sarState.limitDate || fac.fecha_limite_emision || 'N/A';
       const htmlItems = (items || []).map((it) => {
         const sub = (it.cantidad * it.precio_unitario) - (it.descuento || 0);
         const ind = it.tipo_impuesto === 'EXENTO' ? 'E' : 'G';
@@ -4067,17 +4013,17 @@
       }).join('');
 
       document.getElementById('ticket-80mm').innerHTML = `
-        <div class="center bold">${escapeHtml(sarEmpresaActual.razon_social)}</div>
-        <div class="center">${escapeHtml(sarEmpresaActual.nombre_comercial || '')}</div>
-        <div class="center">RTN: ${escapeHtml(sarEmpresaActual.rtn)}</div>
-        <div class="center">${escapeHtml(sarEmpresaActual.direccion_matriz)}</div>
-        <div class="center">Tel: ${escapeHtml(sarEmpresaActual.telefono || 'N/A')}</div>
+        <div class="center bold">${escapeHtml(emp.razonSocial)}</div>
+        ${emp.nombreComercial ? `<div class="center">${escapeHtml(emp.nombreComercial)}</div>` : ''}
+        <div class="center">RTN: ${escapeHtml(emp.rtn)}</div>
+        <div class="center">${escapeHtml(emp.direccion)}</div>
+        ${emp.telefono ? `<div class="center">Tel: ${escapeHtml(emp.telefono)}</div>` : ''}
         <div class="line"></div>
         <div class="center bold">FACTURA</div>
         <div>No.: <span class="bold">${escapeHtml(fac.numero_factura_completo)}</span></div>
-        <div>CAI: ${escapeHtml(fac.cai_utilizado)}</div>
-        <div>Rango Autorizado: ${escapeHtml(fac.rango_autorizado_texto)}</div>
-        <div>Fecha Límite Emisión: ${escapeHtml(fac.fecha_limite_emision)}</div>
+        <div>CAI: ${escapeHtml(caiMostrar)}</div>
+        <div>Rango Autorizado: ${escapeHtml(rangoMostrar)}</div>
+        <div>Fecha Límite Emisión: ${escapeHtml(limiteMostrar)}</div>
         <div>Fecha Emisión: ${escapeHtml(fechaEmision)}</div>
         <div class="line"></div>
         <div>Cliente: ${escapeHtml(fac.cliente_nombre)}</div>
@@ -4105,7 +4051,7 @@
 
       document.getElementById('modal-ticket')?.classList.remove('hidden');
       if (window.QRCode) {
-        const qrData = `RTN:${sarEmpresaActual.rtn}|FAC:${fac.numero_factura_completo}|CAI:${fac.cai_utilizado}|TOTAL:${fac.total_pagar}`;
+        const qrData = `RTN:${emp.rtn}|FAC:${fac.numero_factura_completo}|CAI:${caiMostrar}|TOTAL:${fac.total_pagar}`;
         new window.QRCode(document.getElementById('qrcode'), { text: qrData, width: 96, height: 96 });
       }
     }
@@ -4889,7 +4835,21 @@
           p_sar_config: newSarCfg
         });
         sarState = { studioRtn: newRtn, ...newSarCfg };
-        updateNextInvoicePreviewUI();
+
+        const sarClient = getSarSupabaseClient();
+        if (sarClient && sarEmpresaActual) {
+          await sarClient
+            .from('empresas')
+            .update({
+              razon_social: studioConfig.labName,
+              nombre_comercial: studioConfig.labName,
+              rtn: newRtn || sarEmpresaActual.rtn,
+              direccion_matriz: studioConfig.labInfo || sarEmpresaActual.direccion_matriz
+            })
+            .eq('id', sarEmpresaActual.id);
+        }
+
+        await inicializarModuloFacturacionSar();
         applyStudioBrandingUI();
         updateWebDeliveryFeeLabel();
         updateOrderTotals();
