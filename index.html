@@ -884,7 +884,7 @@
                           Consumidor Final
                         </button>
                       </div>
-                      <input type="text" id="cli-nombre" value="CONSUMIDOR FINAL" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+                      <input type="text" id="cli-nombre" value="" placeholder="CONSUMIDOR FINAL" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
                     </div>
                     <div>
                       <label class="block font-semibold text-slate-600 mb-1">Dirección (Opcional)</label>
@@ -3201,8 +3201,12 @@
         }
       }
       if (normalized === 'billing') {
-        populateBillingOrdersDropdown();
         await inicializarModuloFacturacionSar();
+        if (sessionAuth.staffPin && ordersStore.length === 0) {
+          await refreshOrdersFromCloud(true);
+        }
+        populateBillingOrdersDropdown();
+        await cargarCatalogoSar();
         await cargarHistorialFacturasSar();
       }
       if (normalized === 'photographers') await loadAndRenderAdminPhotographers();
@@ -3465,8 +3469,159 @@
     function setConsumidorFinalSar() {
       const nomEl = document.getElementById('cli-nombre');
       const rtnEl = document.getElementById('cli-rtn');
-      if (nomEl) nomEl.value = 'CONSUMIDOR FINAL';
+      if (nomEl) {
+        nomEl.value = 'CONSUMIDOR FINAL';
+        nomEl.focus();
+      }
       if (rtnEl) rtnEl.value = '';
+    }
+
+    function populateBillingOrdersDropdown() {
+      const sel = document.getElementById('billOrderSelect');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const billableOrders = ordersStore.filter((o) => o.paymentStatus === 'paid');
+
+      sel.innerHTML = `<option value="">— Cargar orden pagada (${billableOrders.length}) —</option>` +
+        billableOrders.map((o) => {
+          const invTag = o.invoiceNumber ? ` [Facturada: ${o.invoiceNumber}]` : '';
+          return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)})${escapeHtml(invTag)}</option>`;
+        }).join('');
+
+      if (currentVal && billableOrders.some((o) => o.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function cargarOrdenEnCarritoSar(orderId) {
+      if (!orderId) {
+        sarLinkedOrderId = '';
+        return;
+      }
+      const order = ordersStore.find((o) => o.id === orderId);
+      if (!order) {
+        showToast('No se encontró la orden seleccionada. Presiona Sincronizar Nube.');
+        return;
+      }
+
+      sarLinkedOrderId = order.id;
+      const nomEl = document.getElementById('cli-nombre');
+      const rtnEl = document.getElementById('cli-rtn');
+      const dirEl = document.getElementById('cli-direccion');
+      if (nomEl) nomEl.value = order.customerName || '';
+      if (rtnEl) rtnEl.value = '';
+      if (dirEl) dirEl.value = order.deliveryAddress || '';
+
+      const isvRate = Number(sarState.isvRate) || 15;
+      const factorIsv = 1 + (isvRate / 100);
+
+      sarCarrito = (order.items || []).map((it, idx) => {
+        const cant = Math.max(1, Number(it.copies) || 1);
+        const precioConIsv = Number(it.unitPrice) || 0;
+        const baseSinIsv = Number((precioConIsv / factorIsv).toFixed(4));
+        return {
+          producto_id: null,
+          codigo: `IMP-${String(it.sizeKey || idx + 1).toUpperCase()}`,
+          descripcion: `Impresión ${it.sizeLabel || it.sizeKey} (${it.paper || 'Brillante'})`,
+          cantidad: cant,
+          precio_unitario: baseSinIsv,
+          descuento: 0,
+          tipo_impuesto: 'ISV_15'
+        };
+      });
+
+      if (Number(order.shipping) > 0) {
+        const envioBase = Number((Number(order.shipping) / factorIsv).toFixed(4));
+        sarCarrito.push({
+          producto_id: null,
+          codigo: 'ENV-DOM',
+          descripcion: 'Servicio de Envío a Domicilio',
+          cantidad: 1,
+          precio_unitario: envioBase,
+          descuento: 0,
+          tipo_impuesto: 'ISV_15'
+        });
+      }
+
+      renderizarCarritoSar();
+      showToast(`Orden ${order.orderCode} de ${order.customerName} cargada para facturar.`);
+    }
+
+    async function cargarCatalogoSar() {
+      const container = document.getElementById('lista-productos');
+      if (!container) return;
+      const client = getSarSupabaseClient();
+      if (client && sarEmpresaActual) {
+        try {
+          const { data } = await client
+            .from('productos')
+            .select('*')
+            .eq('empresa_id', sarEmpresaActual.id)
+            .eq('activo', true)
+            .order('nombre', { ascending: true });
+          if (Array.isArray(data) && data.length > 0) {
+            sarCatalogoProductos = data;
+            container.innerHTML = sarCatalogoProductos.map((p) => `
+              <button type="button" onclick="agregarAlCarritoSar('${escapeHtml(p.id)}')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50 hover:bg-sky-50 text-left transition">
+                <div class="font-bold text-slate-900 truncate">${escapeHtml(p.nombre)}</div>
+                <div class="text-[11px] text-sky-700 font-semibold">L ${Number(p.precio_unitario || 0).toFixed(2)}</div>
+              </button>
+            `).join('');
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const sizesArr = Object.values(printSizes);
+      container.innerHTML = sizesArr.map((sz) => `
+        <button type="button" onclick="agregarTamanoAlCarritoSar('${escapeHtml(sz.key)}')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50 hover:bg-sky-50 text-left transition">
+          <div class="font-bold text-slate-900 truncate">Foto ${escapeHtml(sz.label)}</div>
+          <div class="text-[11px] text-sky-700 font-semibold">L ${Number(sz.price || 0).toFixed(2)}</div>
+        </button>
+      `).join('');
+    }
+
+    function agregarAlCarritoSar(prodId) {
+      const prod = sarCatalogoProductos.find((p) => String(p.id) === String(prodId));
+      if (!prod) return;
+      const existing = sarCarrito.find((it) => it.producto_id === prod.id);
+      if (existing) {
+        existing.cantidad += 1;
+      } else {
+        sarCarrito.push({
+          producto_id: prod.id,
+          codigo: prod.codigo || 'PROD',
+          descripcion: prod.nombre,
+          cantidad: 1,
+          precio_unitario: Number(prod.precio_unitario || 0),
+          descuento: 0,
+          tipo_impuesto: prod.tipo_impuesto || 'ISV_15'
+        });
+      }
+      renderizarCarritoSar();
+    }
+
+    function agregarTamanoAlCarritoSar(sizeKey) {
+      const sz = printSizes[sizeKey];
+      if (!sz) return;
+      const isvRate = Number(sarState.isvRate) || 15;
+      const baseSinIsv = Number(((Number(sz.price) || 0) / (1 + isvRate / 100)).toFixed(4));
+      const code = `IMP-${String(sizeKey).toUpperCase()}`;
+      const existing = sarCarrito.find((it) => it.codigo === code);
+      if (existing) {
+        existing.cantidad += 1;
+      } else {
+        sarCarrito.push({
+          producto_id: null,
+          codigo: code,
+          descripcion: `Impresión ${sz.label}`,
+          cantidad: 1,
+          precio_unitario: baseSinIsv,
+          descuento: 0,
+          tipo_impuesto: 'ISV_15'
+        });
+      }
+      renderizarCarritoSar();
     }
 
     function agregarLineaManualSar() {
@@ -3496,8 +3651,11 @@
     function limpiarCarritoSar() {
       sarCarrito = [];
       sarLinkedOrderId = '';
-      setConsumidorFinalSar();
+      const nomEl = document.getElementById('cli-nombre');
+      const rtnEl = document.getElementById('cli-rtn');
       const dirEl = document.getElementById('cli-direccion');
+      if (nomEl) nomEl.value = '';
+      if (rtnEl) rtnEl.value = '';
       if (dirEl) dirEl.value = '';
       const sel = document.getElementById('billOrderSelect');
       if (sel) sel.value = '';
