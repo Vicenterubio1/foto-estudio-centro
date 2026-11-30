@@ -3518,7 +3518,7 @@
       sarCarrito = (order.items || []).map((it, idx) => {
         const cant = Math.max(1, Number(it.copies) || 1);
         const precioConIsv = Number(it.unitPrice) || 0;
-        const baseSinIsv = Number((precioConIsv / factorIsv).toFixed(4));
+        const baseSinIsv = Number((precioConIsv / factorIsv).toFixed(2));
         return {
           producto_id: null,
           codigo: `IMP-${String(it.sizeKey || idx + 1).toUpperCase()}`,
@@ -3531,7 +3531,7 @@
       });
 
       if (Number(order.shipping) > 0) {
-        const envioBase = Number((Number(order.shipping) / factorIsv).toFixed(4));
+        const envioBase = Number((Number(order.shipping) / factorIsv).toFixed(2));
         sarCarrito.push({
           producto_id: null,
           codigo: 'ENV-DOM',
@@ -3605,7 +3605,7 @@
       const sz = printSizes[sizeKey];
       if (!sz) return;
       const isvRate = Number(sarState.isvRate) || 15;
-      const baseSinIsv = Number(((Number(sz.price) || 0) / (1 + isvRate / 100)).toFixed(4));
+      const baseSinIsv = Number(((Number(sz.price) || 0) / (1 + isvRate / 100)).toFixed(2));
       const code = `IMP-${String(sizeKey).toUpperCase()}`;
       const existing = sarCarrito.find((it) => it.codigo === code);
       if (existing) {
@@ -3705,7 +3705,9 @@
       let descTotal = 0, exento = 0, exonerado = 0, grav15 = 0, grav18 = 0, isv15 = 0, isv18 = 0;
 
       sarCarrito.forEach((item) => {
-        const sub = Number(((item.cantidad * item.precio_unitario) - (item.descuento || 0)).toFixed(2));
+        const precioUnitRedondeado = Number(Number(item.precio_unitario || 0).toFixed(2));
+        item.precio_unitario = precioUnitRedondeado;
+        const sub = Number(((item.cantidad * precioUnitRedondeado) - (item.descuento || 0)).toFixed(2));
         descTotal += Number(item.descuento || 0);
 
         if (esExonerada) {
@@ -3713,14 +3715,14 @@
         } else if (item.tipo_impuesto === 'EXENTO') {
           exento += sub;
         } else if (item.tipo_impuesto === 'ISV_15') {
-          grav15 += sub;
-          isv15 += Number((sub * 0.15).toFixed(2));
+          grav15 = Number((grav15 + sub).toFixed(2));
         } else if (item.tipo_impuesto === 'ISV_18') {
-          grav18 += sub;
-          isv18 += Number((sub * 0.18).toFixed(2));
+          grav18 = Number((grav18 + sub).toFixed(2));
         }
       });
 
+      isv15 = Number((grav15 * 0.15).toFixed(2));
+      isv18 = Number((grav18 * 0.18).toFixed(2));
       const total = Number((exento + exonerado + grav15 + grav18 + isv15 + isv18).toFixed(2));
 
       document.getElementById('lbl-desc').textContent = `L ${descTotal.toFixed(2)}`;
