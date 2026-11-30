@@ -938,8 +938,8 @@
                         <tr>
                           <th class="p-2">Descripción</th>
                           <th class="p-2 text-right">Cant.</th>
-                          <th class="p-2 text-right">Precio Unit.</th>
-                          <th class="p-2 text-right">Subt.</th>
+                          <th class="p-2 text-right">Precio Unit. (Sin ISV)</th>
+                          <th class="p-2 text-right">Subt. (Sin ISV)</th>
                           <th class="p-2"></th>
                         </tr>
                       </thead>
@@ -3502,40 +3502,34 @@
 
       sarCarrito = (order.items || []).map((it, idx) => {
         const cant = Math.max(1, Number(it.copies) || 1);
-        const totalConIsv = Number((Number(it.lineTotal) || ((Number(it.unitPrice) || 0) * cant)).toFixed(2));
-        const baseExactaSinIsv = Number((totalConIsv / factorIsv).toFixed(4));
-        const unitSinIsv = Number((baseExactaSinIsv / cant).toFixed(4));
+        const unitConIsv = Number(it.unitPrice) || ((Number(it.lineTotal) || 0) / cant);
+        const unitSinIsv = Number((unitConIsv / factorIsv).toFixed(2));
         return {
           producto_id: null,
           codigo: `IMP-${String(it.sizeKey || idx + 1).toUpperCase()}`,
           descripcion: `Impresión ${it.sizeLabel || it.sizeKey} (${it.paper || 'Brillante'})`,
           cantidad: cant,
           precio_unitario: unitSinIsv,
-          subtotal_exacto: baseExactaSinIsv,
-          total_con_isv: totalConIsv,
           descuento: 0,
           tipo_impuesto: 'ISV_15'
         };
       });
 
       if (Number(order.shipping) > 0) {
-        const envioTotalConIsv = Number(Number(order.shipping).toFixed(2));
-        const envioBase = Number((envioTotalConIsv / factorIsv).toFixed(4));
+        const envioSinIsv = Number((Number(order.shipping) / factorIsv).toFixed(2));
         sarCarrito.push({
           producto_id: null,
           codigo: 'ENV-DOM',
           descripcion: 'Servicio de Envío a Domicilio',
           cantidad: 1,
-          precio_unitario: envioBase,
-          subtotal_exacto: envioBase,
-          total_con_isv: envioTotalConIsv,
+          precio_unitario: envioSinIsv,
           descuento: 0,
           tipo_impuesto: 'ISV_15'
         });
       }
 
       renderizarCarritoSar();
-      showToast(`Orden ${order.orderCode} de ${order.customerName} cargada para facturar.`);
+      showToast(`Orden ${order.orderCode} cargada con precios base sin ISV.`);
     }
 
     async function cargarCatalogoSar() {
@@ -3621,7 +3615,7 @@
         codigo: 'SERV-FOTO',
         descripcion: 'Servicio Fotográfico',
         cantidad: 1,
-        precio_unitario: 100,
+        precio_unitario: 100.00,
         descuento: 0,
         tipo_impuesto: 'ISV_15'
       });
@@ -3662,9 +3656,10 @@
         return;
       }
       tbody.innerHTML = sarCarrito.map((item, idx) => {
-        const sub = item.subtotal_exacto !== undefined
-          ? Number(item.subtotal_exacto)
-          : ((item.cantidad * item.precio_unitario) - (item.descuento || 0));
+        const cant = Number(item.cantidad) || 0;
+        const unitSinIsv = Number(item.precio_unitario) || 0;
+        const desc = Number(item.descuento) || 0;
+        const subSinIsv = Number(((cant * unitSinIsv) - desc).toFixed(2));
         return `
           <tr class="border-t border-slate-100">
             <td class="p-2">
@@ -3673,13 +3668,13 @@
             </td>
             <td class="p-2 text-right whitespace-nowrap">
               <button type="button" onclick="cambiarCantidadSar(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">-</button>
-              <span class="mx-1.5 font-bold">${item.cantidad}</span>
+              <span class="mx-1.5 font-bold">${cant}</span>
               <button type="button" onclick="cambiarCantidadSar(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">+</button>
             </td>
             <td class="p-2 text-right">
-              <input type="number" step="0.01" min="0" value="${Number(item.precio_unitario).toFixed(2)}" onchange="sarCarrito[${idx}].precio_unitario = Math.max(0, parseFloat(this.value) || 0); delete sarCarrito[${idx}].subtotal_exacto; delete sarCarrito[${idx}].total_con_isv; renderizarCarritoSar();" class="w-24 text-right border border-slate-200 rounded px-1.5 py-0.5" />
+              <input type="number" step="0.01" min="0" value="${unitSinIsv.toFixed(2)}" onchange="sarCarrito[${idx}].precio_unitario = Number((Math.max(0, parseFloat(this.value) || 0)).toFixed(2)); renderizarCarritoSar();" class="w-24 text-right border border-slate-200 rounded px-1.5 py-0.5 font-mono" />
             </td>
-            <td class="p-2 text-right font-bold">L ${sub.toFixed(2)}</td>
+            <td class="p-2 text-right font-bold">L ${subSinIsv.toFixed(2)}</td>
             <td class="p-2 text-right"><button type="button" onclick="eliminarItemSar(${idx})" class="text-rose-600 font-bold">✕</button></td>
           </tr>
         `;
@@ -3695,48 +3690,46 @@
 
     function recalcularTotalesSar() {
       const esExonerada = document.getElementById('chk-exonerada')?.checked;
-      let descTotal = 0, exento = 0, exonerado = 0, grav15Raw = 0, grav18Raw = 0, totalConIsv15 = 0;
+      let descTotal = 0, exento = 0, exonerado = 0, grav15 = 0, grav18 = 0;
 
       sarCarrito.forEach((item) => {
-        const subRaw = item.subtotal_exacto !== undefined
-          ? Number(item.subtotal_exacto)
-          : ((item.cantidad * Number(item.precio_unitario || 0)) - (item.descuento || 0));
-        descTotal += Number(item.descuento || 0);
+        const cant = Number(item.cantidad) || 0;
+        const unitSinIsv = Number(item.precio_unitario) || 0;
+        const desc = Number(item.descuento) || 0;
+        const sub = Number(((cant * unitSinIsv) - desc).toFixed(2));
+        descTotal += desc;
 
         if (esExonerada) {
-          exonerado += subRaw;
+          exonerado += sub;
         } else if (item.tipo_impuesto === 'EXENTO') {
-          exento += subRaw;
+          exento += sub;
         } else if (item.tipo_impuesto === 'ISV_15') {
-          grav15Raw += subRaw;
-          totalConIsv15 += item.total_con_isv !== undefined
-            ? Number(item.total_con_isv)
-            : Number((subRaw * 1.15).toFixed(2));
+          grav15 += sub;
         } else if (item.tipo_impuesto === 'ISV_18') {
-          grav18Raw += subRaw;
+          grav18 += sub;
         }
       });
 
+      const descFinal = Number(descTotal.toFixed(2));
       const exentoFinal = Number(exento.toFixed(2));
       const exoneradoFinal = Number(exonerado.toFixed(2));
-      const total15Final = Number(totalConIsv15.toFixed(2));
-      const grav15 = Number((total15Final / 1.15).toFixed(2));
-      const isv15 = Number((total15Final - grav15).toFixed(2));
-      const grav18 = Number(grav18Raw.toFixed(2));
-      const isv18 = Number((grav18 * 0.18).toFixed(2));
-      const total = Number((exentoFinal + exoneradoFinal + total15Final + grav18 + isv18).toFixed(2));
+      const grav15Final = Number(grav15.toFixed(2));
+      const grav18Final = Number(grav18.toFixed(2));
+      const isv15 = Number((grav15Final * 0.15).toFixed(2));
+      const isv18 = Number((grav18Final * 0.18).toFixed(2));
+      const total = Number((exentoFinal + exoneradoFinal + grav15Final + grav18Final + isv15 + isv18).toFixed(2));
 
-      document.getElementById('lbl-desc').textContent = `L ${descTotal.toFixed(2)}`;
+      document.getElementById('lbl-desc').textContent = `L ${descFinal.toFixed(2)}`;
       document.getElementById('lbl-exento').textContent = `L ${exentoFinal.toFixed(2)}`;
       document.getElementById('lbl-exonerado').textContent = `L ${exoneradoFinal.toFixed(2)}`;
-      document.getElementById('lbl-grav15').textContent = `L ${grav15.toFixed(2)}`;
-      document.getElementById('lbl-grav18').textContent = `L ${grav18.toFixed(2)}`;
+      document.getElementById('lbl-grav15').textContent = `L ${grav15Final.toFixed(2)}`;
+      document.getElementById('lbl-grav18').textContent = `L ${grav18Final.toFixed(2)}`;
       document.getElementById('lbl-isv15').textContent = `L ${isv15.toFixed(2)}`;
       document.getElementById('lbl-isv18').textContent = `L ${isv18.toFixed(2)}`;
       document.getElementById('lbl-total').textContent = `L ${total.toFixed(2)}`;
       document.getElementById('lbl-letras').textContent = 'SON: ' + numeroALetrasLempiras(total);
 
-      return { descTotal, exento: exentoFinal, exonerado: exoneradoFinal, grav15, grav18, isv15, isv18, total };
+      return { descTotal: descFinal, exento: exentoFinal, exonerado: exoneradoFinal, grav15: grav15Final, grav18: grav18Final, isv15, isv18, total };
     }
 
     async function emitirFacturaSarOficial() {
