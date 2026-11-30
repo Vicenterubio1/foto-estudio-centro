@@ -747,6 +747,105 @@
   </div>
 
   <!-- Modal Laboratorio, Producción, Facturación SAR y Administración -->
+  <div id="labPanelModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-6xl rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold">Laboratorio / ERP — Producción, Facturación SAR y Administración</h3>
+            <span id="adminUnlockedBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">
+              🔓 Modo Administrar Activo
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Operaciones protegidas del laboratorio fotográfico</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="adminLoginBtn" onclick="openAdminUnlockPrompt()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            🔐 Administrar
+          </button>
+          <button type="button" id="adminLockBtn" onclick="lockAdminMode()" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            🔒 Bloquear Admin
+          </button>
+          <button type="button" onclick="logoutLabSession()" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-200 border border-rose-500/30 text-xs font-semibold transition">
+            Cerrar sesión
+          </button>
+          <button type="button" onclick="closeLabPanelModal()" title="Cerrar panel" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white">✕</button>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Prompt de desbloqueo de Administración -->
+        <div id="adminPasswordPromptBox" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-indigo-950">
+            <strong>Acceso de Administración:</strong> Ingresa la clave administrativa para editar tarifas, fotógrafos Pro o parámetros del estudio.
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="adminPinInput" type="password" placeholder="Clave Admin" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="px-3 py-1.5 rounded-xl border border-indigo-300 bg-white text-xs" />
+            <button type="button" onclick="verifyAdminPin()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Desbloquear</button>
+            <button type="button" onclick="document.getElementById('adminPasswordPromptBox')?.classList.add('hidden')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold">Cancelar</button>
+          </div>
+          <p id="adminPinError" class="hidden w-full text-xs text-rose-600 font-semibold"></p>
+        </div>
+
+        <!-- Navegación de pestañas del ERP -->
+        <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+          <button type="button" id="tabBtnProduction" onclick="switchLabTab('production')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+            🏭 Producción y ZIP 300 DPI
+          </button>
+          <button type="button" id="tabBtnBilling" onclick="switchLabTab('billing')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
+            🧾 Facturación SAR Honduras
+          </button>
+          <button type="button" id="tabBtnPhotographers" onclick="requestAdminTab('photographers')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
+            ⭐ Fotógrafos Pro
+          </button>
+          <button type="button" id="tabBtnPricing" onclick="requestAdminTab('pricing')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
+            💲 Productos y Tarifas
+          </button>
+          <button type="button" id="tabBtnStudio" onclick="requestAdminTab('studio')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
+            🏢 Estudio y Bancos
+          </button>
+          <button type="button" id="tabBtnSecurity" onclick="requestAdminTab('security')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
+            🔐 Claves
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <!-- MÓDULO 1: PRODUCCIÓN EN LABORATORIO -->
+          <div id="labTabProduction" class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3">
+                <div class="text-amber-800 font-semibold">⏳ En Cola</div>
+                <div id="prodStatQueue" class="text-xl font-extrabold text-amber-950 mt-0.5">0</div>
+              </div>
+              <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3">
+                <div class="text-sky-800 font-semibold">🖨️ Imprimiendo</div>
+                <div id="prodStatPrinting" class="text-xl font-extrabold text-sky-950 mt-0.5">0</div>
+              </div>
+              <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3">
+                <div class="text-indigo-800 font-semibold">✂️ Corte / Acabado</div>
+                <div id="prodStatCutting" class="text-xl font-extrabold text-indigo-950 mt-0.5">0</div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
+                <div class="text-emerald-800 font-semibold">✅ Listo para Entrega</div>
+                <div id="prodStatReady" class="text-xl font-extrabold text-emerald-950 mt-0.5">0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="prodFilterAll" onclick="setProductionStageFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">Todas</button>
+                <button type="button" id="prodFilterQueue" onclick="setProductionStageFilter('en_cola')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">⏳ En Cola</button>
+                <button type="button" id="prodFilterPrinting" onclick="setProductionStageFilter('imprimiendo')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">🖨️ Imprimiendo</button>
+                <button type="button" id="prodFilterCutting" onclick="setProductionStageFilter('corte_empaque')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">✂️ Corte</button>
+                <button type="button" id="prodFilterReady" onclick="setProductionStageFilter('listo_retiro')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">✅ Listo</button>
+              </div>
+              <button type="button" onclick="refreshOrdersFromCloud()" class="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-semibold">🔄 Sincronizar Nube</button>
+            </div>
+
+            <div id="labOrdersList" class="space-y-3"></div>
+          </div>
+
           <!-- MÓDULO 2: POS FACTURACIÓN SAR HONDURAS (INTEGRADO CON facturacion_sar) -->
           <div id="labTabBilling" class="hidden space-y-4">
             <!-- Barra de estado fiscal SAR -->
@@ -1591,12 +1690,18 @@
     function mapDbRowToOrder(row) {
       let parsedItems = [];
       try {
-        parsedItems = typeof row.items_json === 'string'
-          ? JSON.parse(row.items_json)
-          : (Array.isArray(row.items_json) ? row.items_json : (Array.isArray(row.items) ? row.items : []));
+        if (typeof row.items_json === 'string') {
+          parsedItems = JSON.parse(row.items_json);
+          if (typeof parsedItems === 'string') parsedItems = JSON.parse(parsedItems);
+        } else if (Array.isArray(row.items_json)) {
+          parsedItems = row.items_json;
+        } else if (Array.isArray(row.items)) {
+          parsedItems = row.items;
+        }
       } catch (e) {
         parsedItems = [];
       }
+      if (!Array.isArray(parsedItems)) parsedItems = [];
 
       const notes = String(row.order_notes || '');
       const isCashierVerified = notes.includes('[VERIFICADO_CAJA]') || row.receipt_path === 'PAGADO_EN_CAJA' || row.payment_status === 'paid';
@@ -1635,34 +1740,41 @@
         productionStage: stage,
         invoiceNumber: row.invoice_number || '',
         storageCleaned: !!row.storage_cleaned,
-        items: parsedItems.map((it, idx) => ({
-          id: it.id || `${row.id}-item-${idx}`,
-          name: it.originalName || it.fileName || `Foto ${idx + 1}`,
-          sizeKey: it.sizeKey || '4x6',
-          sizeLabel: it.sizeLabel || it.sizeKey || '4x6"',
-          paper: it.paperLabel || it.paper || 'Brillante',
-          copies: Number(it.quantity ?? it.copies) || 1,
-          unitPrice: Number(it.unitPrice) || 0,
-          lineTotal: Number(it.lineTotal) || 0,
-          orientation: it.orientation || 'portrait',
-          zoom: Number(it.zoom) || 100,
-          panX: Number(it.panX) || 0,
-          panY: Number(it.panY) || 0,
-          rotation: Number(it.rotation) || 0,
-          flipH: !!it.flipH,
-          brightness: Number(it.brightness) || 100,
-          contrast: Number(it.contrast) || 100,
-          filter: it.filter || 'none',
-          borderStyle: it.borderStyle || (it.whiteBorder ? 'classic' : 'none'),
-          borderThicknessMm: Number(it.borderWidthMm ?? it.borderThicknessMm) || 5,
-          borderColor: it.borderColor || '#ffffff',
-          caption: it.caption || '',
-          captionPos: it.captionPos || 'bottom',
-          captionSize: Number(it.captionSize) || 18,
-          captionColor: it.captionColor || '#1e293b',
-          dataUrl: it.dataUrl || '',
-          storagePath: it.storagePath || ''
-        }))
+        items: parsedItems.map((it, idx) => {
+          const sizeKey = it.sizeKey || it.size_key || '4x6';
+          const copies = Number(it.quantity ?? it.copies) || 1;
+          const fallbackUnit = getUnitPriceForSize(sizeKey);
+          const unitPrice = Number(it.unitPrice ?? it.unit_price ?? it.price) || fallbackUnit;
+          const lineTotal = Number(it.lineTotal ?? it.line_total) || (unitPrice * copies);
+          return {
+            id: it.id || `${row.id}-item-${idx}`,
+            name: it.originalName || it.fileName || it.name || `Foto ${idx + 1}`,
+            sizeKey,
+            sizeLabel: it.sizeLabel || it.size_label || printSizes[sizeKey]?.label || sizeKey,
+            paper: it.paperLabel || it.paper || 'Brillante',
+            copies,
+            unitPrice,
+            lineTotal,
+            orientation: it.orientation || 'portrait',
+            zoom: Number(it.zoom) || 100,
+            panX: Number(it.panX) || 0,
+            panY: Number(it.panY) || 0,
+            rotation: Number(it.rotation) || 0,
+            flipH: !!it.flipH,
+            brightness: Number(it.brightness) || 100,
+            contrast: Number(it.contrast) || 100,
+            filter: it.filter || 'none',
+            borderStyle: it.borderStyle || (it.whiteBorder ? 'classic' : 'none'),
+            borderThicknessMm: Number(it.borderWidthMm ?? it.borderThicknessMm) || 5,
+            borderColor: it.borderColor || '#ffffff',
+            caption: it.caption || '',
+            captionPos: it.captionPos || 'bottom',
+            captionSize: Number(it.captionSize) || 18,
+            captionColor: it.captionColor || '#1e293b',
+            dataUrl: it.dataUrl || '',
+            storagePath: it.storagePath || ''
+          };
+        })
       };
     }
 
@@ -2934,9 +3046,9 @@
         const sel = document.getElementById('billOrderSelect');
         if (sel) {
           sel.value = orderId;
-          prefillInvoiceFromOrder(orderId);
+          cargarOrdenEnCarritoSar(orderId);
         }
-      }, 150);
+      }, 180);
     }
 
     function previewOrderReceipt(orderId) {
@@ -3361,28 +3473,50 @@
     function cargarOrdenEnCarritoSar(orderId) {
       sarLinkedOrderId = orderId || '';
       if (!orderId) return;
-      const order = ordersStore.find((o) => o.id === orderId);
+      const order = ordersStore.find((o) => String(o.id) === String(orderId));
       if (!order) return;
 
       document.getElementById('cli-nombre').value = order.customerName || 'CONSUMIDOR FINAL';
       document.getElementById('cli-direccion').value = order.deliveryAddress || '';
       document.getElementById('metodo-pago').value = order.deliveryMode === 'store' ? 'EFECTIVO' : 'TRANSFERENCIA';
 
-      // Convierte los precios finales de la orden (con 15% ISV incluido) a base imponible SAR
-      sarCarrito = (order.items || []).map((it) => {
-        const cant = Number(it.copies) || 1;
-        const unitFinal = Number(it.unitPrice) || 0;
-        const unitBase = Number((unitFinal / 1.15).toFixed(4));
-        return {
+      const orderItems = Array.isArray(order.items) ? order.items : [];
+
+      if (orderItems.length > 0) {
+        sarCarrito = orderItems.map((it, idx) => {
+          const cant = Math.max(1, Number(it.copies ?? it.quantity) || 1);
+          const rawUnit = Number(it.unitPrice ?? it.unit_price) || 0;
+          const rawLine = Number(it.lineTotal ?? it.line_total) || 0;
+          const unitFinal = rawUnit > 0
+            ? rawUnit
+            : (rawLine > 0 ? rawLine / cant : getUnitPriceForSize(it.sizeKey || '4x6'));
+          const unitBase = Number((unitFinal / 1.15).toFixed(4));
+          const descLabel = it.sizeLabel || printSizes[it.sizeKey]?.label || it.sizeKey || `Impresión #${idx + 1}`;
+          const paperLabel = it.paper || 'Brillante';
+
+          return {
+            producto_id: null,
+            codigo: it.sizeKey || 'FOTO-300DPI',
+            descripcion: `Impresión ${descLabel} (${paperLabel})`,
+            cantidad: cant,
+            precio_unitario: unitBase,
+            descuento: 0,
+            tipo_impuesto: 'ISV_15'
+          };
+        });
+      } else if (Number(order.subtotal) > 0) {
+        sarCarrito = [{
           producto_id: null,
-          codigo: it.sizeKey || 'FOTO-300DPI',
-          descripcion: `${it.sizeLabel} (${it.paper})`,
-          cantidad: cant,
-          precio_unitario: unitBase,
+          codigo: order.orderCode || 'ORD-FOTO',
+          descripcion: `Servicio de Impresión Fotográfica (${order.orderCode})`,
+          cantidad: 1,
+          precio_unitario: Number((Number(order.subtotal) / 1.15).toFixed(4)),
           descuento: 0,
           tipo_impuesto: 'ISV_15'
-        };
-      });
+        }];
+      } else {
+        sarCarrito = [];
+      }
 
       if (Number(order.shipping) > 0) {
         sarCarrito.push({
@@ -3397,7 +3531,7 @@
       }
 
       renderizarCarritoSar();
-      showToast(`Orden ${order.orderCode} cargada en el facturador SAR.`);
+      showToast(`Orden ${order.orderCode} (${sarCarrito.length} ítem(s)) cargada en el facturador SAR.`);
     }
 
     function agregarAlCarritoSar(productoId) {
