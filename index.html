@@ -3539,53 +3539,32 @@
 
     async function cargarCatalogoSar() {
       const selectEl = document.getElementById('sarCatalogSelect');
-      const isvRate = Number(sarState.isvRate) || 15;
-      const factorIsv = 1 + (isvRate / 100);
-
-      // Cargar también productos adicionales registrados en facturacion_sar si existen
-      const client = getSarSupabaseClient();
-      if (client && sarEmpresaActual) {
-        try {
-          const { data } = await client
-            .from('productos')
-            .select('*')
-            .eq('empresa_id', sarEmpresaActual.id)
-            .eq('activo', true)
-            .order('nombre', { ascending: true });
-          if (Array.isArray(data)) {
-            sarCatalogoProductos = data;
-          }
-        } catch (e) {}
-      }
-
       if (!selectEl) return;
 
+      const isvRate = Number(sarState.isvRate) || 15;
+      const factorIsv = 1 + (isvRate / 100);
       const sizesArr = Object.values(printSizes);
+
       const printOptionsHtml = sizesArr.map((sz) => {
         const pubPrice = Number(sz.price || 0);
-        const proPrice = Number(sz.proPrice || pubPrice);
         const pubBase = (pubPrice / factorIsv).toFixed(2);
-        return `<option value="size:${escapeHtml(sz.key)}">Impresión ${escapeHtml(sz.label)} — L ${pubPrice.toFixed(2)} c/ISV (Base L ${pubBase})</option>`;
+        return `<option value="size:${escapeHtml(sz.key)}">${escapeHtml(sz.label)} — L ${pubPrice.toFixed(2)} c/ISV (Base L ${pubBase})</option>`;
       }).join('');
 
       const proOptionsHtml = sizesArr.map((sz) => {
-        const proPrice = Number(sz.proPrice || sz.price || 0);
-        return `<option value="pro:${escapeHtml(sz.key)}">⭐ Pro: ${escapeHtml(sz.label)} — L ${proPrice.toFixed(2)} c/ISV</option>`;
-      }).join('');
-
-      const dbProdOptionsHtml = sarCatalogoProductos.map((p) => {
-        return `<option value="db:${escapeHtml(p.id)}">${escapeHtml(p.nombre)} — L ${Number(p.precio_unitario || 0).toFixed(2)}</option>`;
+        const proPrice = Number(sz.proPrice ?? sz.price ?? 0);
+        const proBase = (proPrice / factorIsv).toFixed(2);
+        return `<option value="pro:${escapeHtml(sz.key)}">⭐ Pro: ${escapeHtml(sz.label)} — L ${proPrice.toFixed(2)} c/ISV (Base L ${proBase})</option>`;
       }).join('');
 
       selectEl.innerHTML = `
-        <option value="">— Elegir producto del catálogo —</option>
-        <optgroup label="Catálogo de Impresiones (Tarifa Público)">
+        <option value="">— Elegir producto del catálogo (Público / Pro) —</option>
+        <optgroup label="Catálogo de Productos y Tarifas (Público)">
           ${printOptionsHtml}
         </optgroup>
-        <optgroup label="Catálogo Fotógrafo Pro (Tarifa Preferencial)">
+        <optgroup label="Catálogo de Productos y Tarifas (Fotógrafo Pro)">
           ${proOptionsHtml}
         </optgroup>
-        ${dbProdOptionsHtml ? `<optgroup label="Otros Productos SAR">${dbProdOptionsHtml}</optgroup>` : ''}
       `;
     }
 
@@ -3593,7 +3572,7 @@
       const selectEl = document.getElementById('sarCatalogSelect');
       const val = selectEl?.value || '';
       if (!val) {
-        showToast('Selecciona primero un producto del listado desplegable.');
+        showToast('Selecciona primero un producto del catálogo.');
         selectEl?.focus();
         return;
       }
@@ -3606,10 +3585,10 @@
         const sz = printSizes[id];
         if (!sz) return;
         const isPro = tipo === 'pro';
-        const precioConIsv = Number(isPro ? (sz.proPrice || sz.price) : sz.price) || 0;
+        const precioConIsv = Number(isPro ? (sz.proPrice ?? sz.price) : sz.price) || 0;
         const baseSinIsv = Number((precioConIsv / factorIsv).toFixed(2));
         const code = `${isPro ? 'PRO' : 'IMP'}-${String(id).toUpperCase()}`;
-        const desc = `${isPro ? 'Impresión Pro ' : 'Impresión '}${sz.label}`;
+        const desc = `${isPro ? 'Pro — ' : ''}${sz.label}`;
 
         const existing = sarCarrito.find((it) => it.codigo === code);
         if (existing) {
@@ -3626,11 +3605,6 @@
           });
         }
         renderizarCarritoSar();
-        return;
-      }
-
-      if (tipo === 'db') {
-        agregarAlCarritoSar(id);
       }
     }
 
@@ -4942,6 +4916,7 @@
         renderAdminPricingList();
         renderUploadedPhotosList();
         updateOrderTotals();
+        cargarCatalogoSar();
         showToast(`Producto "${label}" actualizado en la nube.`);
       } catch (err) {
         showToast(err.message || 'Error guardando tarifa en el servidor.');
@@ -4980,6 +4955,7 @@
         });
         renderAdminPricingList();
         renderUploadedPhotosList();
+        cargarCatalogoSar();
         showToast(`Tamaño "${label}" agregado.`);
       } catch (err) {
         showToast(err.message || 'Error agregando producto en el servidor.');
@@ -5000,6 +4976,7 @@
         saveJsonStorage(STORAGE_KEYS.printSizes, printSizes);
         renderAdminPricingList();
         renderUploadedPhotosList();
+        cargarCatalogoSar();
         showToast('Producto eliminado.');
       } catch (err) {
         showToast(err.message || 'No se pudo eliminar el producto.');
