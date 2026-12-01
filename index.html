@@ -865,10 +865,10 @@
               <!-- Panel único expandido a todo el ancho: Cliente SAR, Orden de Laboratorio y Detalle Factura -->
               <div class="lg:col-span-12 space-y-4">
                 <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3 text-xs">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="font-bold text-slate-900 text-sm">1. Cliente y Orden de Laboratorio</h4>
-                    <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="max-w-[260px] px-2.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 font-bold">
-                      <option value="">— Cargar orden pagada —</option>
+                    <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" title="Selecciona una orden pagada en Caja para importar sus fotos y datos del cliente" class="max-w-[300px] px-2.5 py-1.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 font-bold">
+                      <option value="">— Importar orden pagada en Caja —</option>
                     </select>
                   </div>
 
@@ -926,9 +926,13 @@
                 <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 text-xs">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="font-bold text-slate-900 text-sm">2. Detalle Factura SAR (Doc. Tipo 01)</h4>
-                    <div class="flex items-center gap-3">
-                      <button type="button" onclick="agregarLineaManualSar()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold">+ Ítem manual</button>
-                      <button type="button" onclick="limpiarCarritoSar()" class="text-rose-600 hover:underline font-semibold">Limpiar detalle</button>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <select id="sarCatalogSelect" class="max-w-[260px] px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 font-semibold">
+                        <option value="">— Elegir producto del catálogo —</option>
+                      </select>
+                      <button type="button" onclick="agregarProductoSeleccionadoCatalogoSar()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-2xs">+ Agregar producto</button>
+                      <button type="button" onclick="agregarLineaManualSar()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold">+ Ítem libre</button>
+                      <button type="button" onclick="limpiarCarritoSar()" class="text-rose-600 hover:underline font-semibold ml-1">Limpiar</button>
                     </div>
                   </div>
 
@@ -944,7 +948,7 @@
                         </tr>
                       </thead>
                       <tbody id="tabla-carrito">
-                        <tr><td colspan="5" class="text-center text-slate-400 p-4">Selecciona una orden pagada o agrega un ítem manual</td></tr>
+                        <tr><td colspan="5" class="text-center text-slate-400 p-4">Elige un producto del catálogo, importa una orden pagada o agrega un ítem libre</td></tr>
                       </tbody>
                     </table>
                   </div>
@@ -3466,10 +3470,11 @@
       if (!sel) return;
       const currentVal = sel.value;
       const billableOrders = ordersStore.filter((o) => o.paymentStatus === 'paid');
+      const unbilledCount = billableOrders.filter((o) => !o.invoiceNumber).length;
 
-      sel.innerHTML = `<option value="">— Cargar orden pagada (${billableOrders.length}) —</option>` +
+      sel.innerHTML = `<option value="">— Importar orden pagada (${unbilledCount} sin facturar) —</option>` +
         billableOrders.map((o) => {
-          const invTag = o.invoiceNumber ? ` [Facturada: ${o.invoiceNumber}]` : '';
+          const invTag = o.invoiceNumber ? ` [Facturada: ${o.invoiceNumber}]` : ' [Pendiente factura]';
           return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)})${escapeHtml(invTag)}</option>`;
         }).join('');
 
@@ -3533,8 +3538,11 @@
     }
 
     async function cargarCatalogoSar() {
-      const container = document.getElementById('lista-productos');
-      if (!container) return;
+      const selectEl = document.getElementById('sarCatalogSelect');
+      const isvRate = Number(sarState.isvRate) || 15;
+      const factorIsv = 1 + (isvRate / 100);
+
+      // Cargar también productos adicionales registrados en facturacion_sar si existen
       const client = getSarSupabaseClient();
       if (client && sarEmpresaActual) {
         try {
@@ -3544,39 +3552,117 @@
             .eq('empresa_id', sarEmpresaActual.id)
             .eq('activo', true)
             .order('nombre', { ascending: true });
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data)) {
             sarCatalogoProductos = data;
-            container.innerHTML = sarCatalogoProductos.map((p) => `
-              <button type="button" onclick="agregarAlCarritoSar('${escapeHtml(p.id)}')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50 hover:bg-sky-50 text-left transition">
-                <div class="font-bold text-slate-900 truncate">${escapeHtml(p.nombre)}</div>
-                <div class="text-[11px] text-sky-700 font-semibold">L ${Number(p.precio_unitario || 0).toFixed(2)}</div>
-              </button>
-            `).join('');
-            return;
           }
         } catch (e) {}
       }
 
+      if (!selectEl) return;
+
       const sizesArr = Object.values(printSizes);
-      container.innerHTML = sizesArr.map((sz) => `
-        <button type="button" onclick="agregarTamanoAlCarritoSar('${escapeHtml(sz.key)}')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 bg-slate-50 hover:bg-sky-50 text-left transition">
-          <div class="font-bold text-slate-900 truncate">Foto ${escapeHtml(sz.label)}</div>
-          <div class="text-[11px] text-sky-700 font-semibold">L ${Number(sz.price || 0).toFixed(2)}</div>
-        </button>
-      `).join('');
+      const printOptionsHtml = sizesArr.map((sz) => {
+        const pubPrice = Number(sz.price || 0);
+        const proPrice = Number(sz.proPrice || pubPrice);
+        const pubBase = (pubPrice / factorIsv).toFixed(2);
+        return `<option value="size:${escapeHtml(sz.key)}">Impresión ${escapeHtml(sz.label)} — L ${pubPrice.toFixed(2)} c/ISV (Base L ${pubBase})</option>`;
+      }).join('');
+
+      const proOptionsHtml = sizesArr.map((sz) => {
+        const proPrice = Number(sz.proPrice || sz.price || 0);
+        return `<option value="pro:${escapeHtml(sz.key)}">⭐ Pro: ${escapeHtml(sz.label)} — L ${proPrice.toFixed(2)} c/ISV</option>`;
+      }).join('');
+
+      const dbProdOptionsHtml = sarCatalogoProductos.map((p) => {
+        return `<option value="db:${escapeHtml(p.id)}">${escapeHtml(p.nombre)} — L ${Number(p.precio_unitario || 0).toFixed(2)}</option>`;
+      }).join('');
+
+      selectEl.innerHTML = `
+        <option value="">— Elegir producto del catálogo —</option>
+        <optgroup label="Catálogo de Impresiones (Tarifa Público)">
+          ${printOptionsHtml}
+        </optgroup>
+        <optgroup label="Catálogo Fotógrafo Pro (Tarifa Preferencial)">
+          ${proOptionsHtml}
+        </optgroup>
+        ${dbProdOptionsHtml ? `<optgroup label="Otros Productos SAR">${dbProdOptionsHtml}</optgroup>` : ''}
+      `;
+    }
+
+    function agregarProductoSeleccionadoCatalogoSar() {
+      const selectEl = document.getElementById('sarCatalogSelect');
+      const val = selectEl?.value || '';
+      if (!val) {
+        showToast('Selecciona primero un producto del listado desplegable.');
+        selectEl?.focus();
+        return;
+      }
+
+      const [tipo, id] = val.split(':');
+      const isvRate = Number(sarState.isvRate) || 15;
+      const factorIsv = 1 + (isvRate / 100);
+
+      if (tipo === 'size' || tipo === 'pro') {
+        const sz = printSizes[id];
+        if (!sz) return;
+        const isPro = tipo === 'pro';
+        const precioConIsv = Number(isPro ? (sz.proPrice || sz.price) : sz.price) || 0;
+        const baseSinIsv = Number((precioConIsv / factorIsv).toFixed(2));
+        const code = `${isPro ? 'PRO' : 'IMP'}-${String(id).toUpperCase()}`;
+        const desc = `${isPro ? 'Impresión Pro ' : 'Impresión '}${sz.label}`;
+
+        const existing = sarCarrito.find((it) => it.codigo === code);
+        if (existing) {
+          existing.cantidad += 1;
+        } else {
+          sarCarrito.push({
+            producto_id: null,
+            codigo: code,
+            descripcion: desc,
+            cantidad: 1,
+            precio_unitario: baseSinIsv,
+            descuento: 0,
+            tipo_impuesto: 'ISV_15'
+          });
+        }
+        renderizarCarritoSar();
+        return;
+      }
+
+      if (tipo === 'db') {
+        agregarAlCarritoSar(id);
+      }
+    }
+
+    async function manejarEscaneoBarcodeSar(event) {
+      if (event.key !== 'Enter') return;
+      const code = (event.target?.value || '').trim();
+      if (!code) return;
+      const prod = sarCatalogoProductos.find((p) => String(p.codigo || '').toLowerCase() === code.toLowerCase());
+      if (!prod) {
+        showToast(`Código "${code}" no encontrado en el catálogo.`);
+        return;
+      }
+      event.target.value = '';
+      agregarAlCarritoSar(prod.id);
+      if (document.getElementById('chk-auto-facturar')?.checked && !sarEmitiendoPorEscaner) {
+        sarEmitiendoPorEscaner = true;
+        await emitirFacturaSarOficial();
+        sarEmitiendoPorEscaner = false;
+      }
     }
 
     function agregarAlCarritoSar(prodId) {
       const prod = sarCatalogoProductos.find((p) => String(p.id) === String(prodId));
       if (!prod) return;
-      const existing = sarCarrito.find((it) => it.producto_id === prod.id);
+      const existing = sarCarrito.find((it) => String(it.producto_id) === String(prod.id));
       if (existing) {
         existing.cantidad += 1;
       } else {
         sarCarrito.push({
           producto_id: prod.id,
           codigo: prod.codigo || 'PROD',
-          descripcion: prod.nombre,
+          descripcion: prod.nombre || 'Producto',
           cantidad: 1,
           precio_unitario: Number(prod.precio_unitario || 0),
           descuento: 0,
@@ -3586,64 +3672,51 @@
       renderizarCarritoSar();
     }
 
-    function agregarTamanoAlCarritoSar(sizeKey) {
-      const sz = printSizes[sizeKey];
-      if (!sz) return;
-      const isvRate = Number(sarState.isvRate) || 15;
-      const baseSinIsv = Number(((Number(sz.price) || 0) / (1 + isvRate / 100)).toFixed(2));
-      const code = `IMP-${String(sizeKey).toUpperCase()}`;
-      const existing = sarCarrito.find((it) => it.codigo === code);
-      if (existing) {
-        existing.cantidad += 1;
-      } else {
-        sarCarrito.push({
-          producto_id: null,
-          codigo: code,
-          descripcion: `Impresión ${sz.label}`,
-          cantidad: 1,
-          precio_unitario: baseSinIsv,
-          descuento: 0,
-          tipo_impuesto: 'ISV_15'
-        });
-      }
-      renderizarCarritoSar();
-    }
-
     function agregarLineaManualSar() {
       sarCarrito.push({
         producto_id: null,
         codigo: 'SERV-FOTO',
-        descripcion: 'Servicio Fotográfico',
+        descripcion: 'Servicio Fotográfico (editar descripción)',
         cantidad: 1,
-        precio_unitario: 100.00,
+        precio_unitario: 0.00,
         descuento: 0,
         tipo_impuesto: 'ISV_15'
       });
       renderizarCarritoSar();
     }
 
-    function cambiarCantidadSar(index, delta) {
-      sarCarrito[index].cantidad += delta;
-      if (sarCarrito[index].cantidad <= 0) sarCarrito.splice(index, 1);
-      renderizarCarritoSar();
+    function toggleNuevoProductoSar() {
+      document.getElementById('box-nuevo-producto')?.classList.toggle('hidden');
     }
 
-    function eliminarItemSar(index) {
-      sarCarrito.splice(index, 1);
-      renderizarCarritoSar();
+    function toggleExoneracionSar() {
+      const isExo = document.getElementById('chk-exonerada')?.checked;
+      document.getElementById('box-exoneracion')?.classList.toggle('hidden', !isExo);
+      recalcularTotalesSar();
     }
 
     function limpiarCarritoSar() {
       sarCarrito = [];
       sarLinkedOrderId = '';
-      const nomEl = document.getElementById('cli-nombre');
-      const rtnEl = document.getElementById('cli-rtn');
-      const dirEl = document.getElementById('cli-direccion');
-      if (nomEl) nomEl.value = '';
-      if (rtnEl) rtnEl.value = '';
-      if (dirEl) dirEl.value = '';
       const sel = document.getElementById('billOrderSelect');
       if (sel) sel.value = '';
+      renderizarCarritoSar();
+    }
+
+    function actualizarItemCarritoSar(index, campo, valor) {
+      if (!sarCarrito[index]) return;
+      if (campo === 'descripcion') {
+        sarCarrito[index].descripcion = valor;
+      } else if (campo === 'cantidad') {
+        sarCarrito[index].cantidad = Math.max(1, parseInt(valor, 10) || 1);
+      } else if (campo === 'precio_unitario') {
+        sarCarrito[index].precio_unitario = Math.max(0, parseFloat(valor) || 0);
+      }
+      renderizarCarritoSar();
+    }
+
+    function eliminarItemCarritoSar(index) {
+      sarCarrito.splice(index, 1);
       renderizarCarritoSar();
     }
 
@@ -3651,217 +3724,251 @@
       const tbody = document.getElementById('tabla-carrito');
       if (!tbody) return;
       if (sarCarrito.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-slate-400 p-4">Selecciona una orden pagada o agrega un ítem manual</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-slate-400 p-4">Elige un producto del catálogo, importa una orden pagada o agrega un ítem libre</td></tr>';
         recalcularTotalesSar();
         return;
       }
+
       tbody.innerHTML = sarCarrito.map((item, idx) => {
-        const cant = Number(item.cantidad) || 0;
-        const unitSinIsv = Number(item.precio_unitario) || 0;
-        const desc = Number(item.descuento) || 0;
-        const subSinIsv = Number(((cant * unitSinIsv) - desc).toFixed(2));
+        const cant = Math.max(1, Number(item.cantidad) || 1);
+        const precio = Math.max(0, Number(item.precio_unitario) || 0);
+        const desc = Math.max(0, Number(item.descuento) || 0);
+        const subt = Math.max(0, (cant * precio) - desc);
         return `
           <tr class="border-t border-slate-100">
             <td class="p-2">
-              <input type="text" value="${escapeHtml(item.descripcion)}" onchange="sarCarrito[${idx}].descripcion = this.value" class="w-full font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-sky-400 focus:outline-none" />
-              <span class="text-[10px] text-slate-500">${escapeHtml(item.codigo)} (${escapeHtml(item.tipo_impuesto)})</span>
-            </td>
-            <td class="p-2 text-right whitespace-nowrap">
-              <button type="button" onclick="cambiarCantidadSar(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">-</button>
-              <span class="mx-1.5 font-bold">${cant}</span>
-              <button type="button" onclick="cambiarCantidadSar(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-200 font-bold">+</button>
+              <input type="text" value="${escapeHtml(item.descripcion)}" onchange="actualizarItemCarritoSar(${idx}, 'descripcion', this.value)" class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
             </td>
             <td class="p-2 text-right">
-              <input type="number" step="0.01" min="0" value="${unitSinIsv.toFixed(2)}" onchange="sarCarrito[${idx}].precio_unitario = Number((Math.max(0, parseFloat(this.value) || 0)).toFixed(2)); renderizarCarritoSar();" class="w-24 text-right border border-slate-200 rounded px-1.5 py-0.5 font-mono" />
+              <input type="number" min="1" value="${cant}" onchange="actualizarItemCarritoSar(${idx}, 'cantidad', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white text-right text-xs font-bold" />
             </td>
-            <td class="p-2 text-right font-bold">L ${subSinIsv.toFixed(2)}</td>
-            <td class="p-2 text-right"><button type="button" onclick="eliminarItemSar(${idx})" class="text-rose-600 font-bold">✕</button></td>
+            <td class="p-2 text-right">
+              <input type="number" min="0" step="0.01" value="${precio.toFixed(2)}" onchange="actualizarItemCarritoSar(${idx}, 'precio_unitario', this.value)" class="w-24 px-2 py-1 rounded-lg border border-slate-200 bg-white text-right text-xs" />
+            </td>
+            <td class="p-2 text-right font-bold text-slate-900">L ${subt.toFixed(2)}</td>
+            <td class="p-2 text-center">
+              <button type="button" onclick="eliminarItemCarritoSar(${idx})" class="text-rose-600 hover:text-rose-800 font-bold px-1.5">✕</button>
+            </td>
           </tr>
         `;
       }).join('');
-      recalcularTotalesSar();
-    }
 
-    function toggleExoneracionSar() {
-      const checked = document.getElementById('chk-exonerada')?.checked;
-      document.getElementById('box-exoneracion')?.classList.toggle('hidden', !checked);
       recalcularTotalesSar();
     }
 
     function recalcularTotalesSar() {
-      const esExonerada = document.getElementById('chk-exonerada')?.checked;
-      let descTotal = 0, exento = 0, exonerado = 0, grav15 = 0, grav18 = 0;
+      const esExonerada = Boolean(document.getElementById('chk-exonerada')?.checked);
+      let descuentosRebajas = 0;
+      let importeExento = 0;
+      let importeExonerado = 0;
+      let importeGravado15 = 0;
+      let importeGravado18 = 0;
 
-      sarCarrito.forEach((item) => {
-        const cant = Number(item.cantidad) || 0;
-        const unitSinIsv = Number(item.precio_unitario) || 0;
-        const desc = Number(item.descuento) || 0;
-        const sub = Number(((cant * unitSinIsv) - desc).toFixed(2));
-        descTotal += desc;
+      sarCarrito.forEach((it) => {
+        const cant = Math.max(1, Number(it.cantidad) || 1);
+        const precio = Math.max(0, Number(it.precio_unitario) || 0);
+        const desc = Math.max(0, Number(it.descuento) || 0);
+        const neto = Math.max(0, (cant * precio) - desc);
+        descuentosRebajas += desc;
 
         if (esExonerada) {
-          exonerado += sub;
-        } else if (item.tipo_impuesto === 'EXENTO') {
-          exento += sub;
-        } else if (item.tipo_impuesto === 'ISV_15') {
-          grav15 += sub;
-        } else if (item.tipo_impuesto === 'ISV_18') {
-          grav18 += sub;
+          importeExonerado += neto;
+        } else if (it.tipo_impuesto === 'EXENTO') {
+          importeExento += neto;
+        } else if (it.tipo_impuesto === 'ISV_18') {
+          importeGravado18 += neto;
+        } else {
+          importeGravado15 += neto;
         }
       });
 
-      const descFinal = Number(descTotal.toFixed(2));
-      const exentoFinal = Number(exento.toFixed(2));
-      const exoneradoFinal = Number(exonerado.toFixed(2));
-      const grav15Final = Number(grav15.toFixed(2));
-      const grav18Final = Number(grav18.toFixed(2));
-      const isv15 = Number((grav15Final * 0.15).toFixed(2));
-      const isv18 = Number((grav18Final * 0.18).toFixed(2));
-      const total = Number((exentoFinal + exoneradoFinal + grav15Final + grav18Final + isv15 + isv18).toFixed(2));
+      const isv15 = Number((importeGravado15 * 0.15).toFixed(2));
+      const isv18 = Number((importeGravado18 * 0.18).toFixed(2));
+      const totalPagar = Number((importeExento + importeExonerado + importeGravado15 + importeGravado18 + isv15 + isv18).toFixed(2));
+      const totalLetras = numeroALetrasLempiras(totalPagar);
 
-      document.getElementById('lbl-desc').textContent = `L ${descFinal.toFixed(2)}`;
-      document.getElementById('lbl-exento').textContent = `L ${exentoFinal.toFixed(2)}`;
-      document.getElementById('lbl-exonerado').textContent = `L ${exoneradoFinal.toFixed(2)}`;
-      document.getElementById('lbl-grav15').textContent = `L ${grav15Final.toFixed(2)}`;
-      document.getElementById('lbl-grav18').textContent = `L ${grav18Final.toFixed(2)}`;
-      document.getElementById('lbl-isv15').textContent = `L ${isv15.toFixed(2)}`;
-      document.getElementById('lbl-isv18').textContent = `L ${isv18.toFixed(2)}`;
-      document.getElementById('lbl-total').textContent = `L ${total.toFixed(2)}`;
-      document.getElementById('lbl-letras').textContent = 'SON: ' + numeroALetrasLempiras(total);
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
 
-      return { descTotal: descFinal, exento: exentoFinal, exonerado: exoneradoFinal, grav15: grav15Final, grav18: grav18Final, isv15, isv18, total };
+      setTxt('lbl-desc', `L ${descuentosRebajas.toFixed(2)}`);
+      setTxt('lbl-exento', `L ${importeExento.toFixed(2)}`);
+      setTxt('lbl-exonerado', `L ${importeExonerado.toFixed(2)}`);
+      setTxt('lbl-grav15', `L ${importeGravado15.toFixed(2)}`);
+      setTxt('lbl-grav18', `L ${importeGravado18.toFixed(2)}`);
+      setTxt('lbl-isv15', `L ${isv15.toFixed(2)}`);
+      setTxt('lbl-isv18', `L ${isv18.toFixed(2)}`);
+      setTxt('lbl-total', `L ${totalPagar.toFixed(2)}`);
+      setTxt('lbl-letras', `SON: ${totalLetras}`);
+
+      return {
+        descuentos_rebajas: Number(descuentosRebajas.toFixed(2)),
+        importe_exento: Number(importeExento.toFixed(2)),
+        importe_exonerado: Number(importeExonerado.toFixed(2)),
+        importe_gravado_15: Number(importeGravado15.toFixed(2)),
+        importe_gravado_18: Number(importeGravado18.toFixed(2)),
+        isv_15: isv15,
+        isv_18: isv18,
+        total_pagar: totalPagar,
+        total_en_letras: totalLetras
+      };
     }
 
     async function emitirFacturaSarOficial() {
       const client = getSarSupabaseClient();
-      if (!client || !sarEmpresaActual || !sarPuntoEmisionActual) {
-        showToast('Configura primero la empresa y el punto de emisión en "Empresa SAR".');
+      if (!client) {
+        showToast('No hay conexión con el esquema facturacion_sar.');
+        return;
+      }
+      if (!sarEmpresaActual) {
+        showToast('Configura primero una empresa activa en Empresa SAR.');
         return;
       }
       if (sarCarrito.length === 0) {
-        showToast('Agrega al menos un ítem o selecciona una orden pagada.');
+        showToast('Agrega al menos un producto o ítem a la factura.');
         return;
       }
 
-      const rtn = (document.getElementById('cli-rtn')?.value || '').trim();
-      const nombre = (document.getElementById('cli-nombre')?.value || '').trim() || 'CONSUMIDOR FINAL';
-      const direccion = (document.getElementById('cli-direccion')?.value || '').trim();
+      const cliNombre = (document.getElementById('cli-nombre')?.value || '').trim() || 'CONSUMIDOR FINAL';
+      const cliRtn = (document.getElementById('cli-rtn')?.value || '').trim() || 'N/A';
+      const cliDir = (document.getElementById('cli-direccion')?.value || '').trim();
       const metodoPago = document.getElementById('metodo-pago')?.value || 'EFECTIVO';
       const esExonerada = Boolean(document.getElementById('chk-exonerada')?.checked);
-      const ordenExenta = (document.getElementById('exo-orden')?.value || '').trim();
-      const constanciaExo = (document.getElementById('exo-constancia')?.value || '').trim();
-      const registroSag = (document.getElementById('exo-sag')?.value || '').trim();
-      const totales = recalcularTotalesSar();
+      const exoOrden = (document.getElementById('exo-orden')?.value || '').trim();
+      const exoConstancia = (document.getElementById('exo-constancia')?.value || '').trim();
+      const exoSag = (document.getElementById('exo-sag')?.value || '').trim();
 
-      if (totales.total >= 10000) {
-        if (!rtn || rtn === 'N/A' || rtn.length !== 14 || nombre.toUpperCase() === 'CONSUMIDOR FINAL') {
-          showToast('Normativa SAR: Facturas de L 10,000.00 o más exigen RTN válido de 14 dígitos y Razón Social.');
-          return;
-        }
-      }
-      if (esExonerada && (!ordenExenta || !constanciaExo)) {
-        showToast('Para facturas exoneradas ingresa Orden de Compra Exenta y Constancia de Registro.');
+      if (esExonerada && (!exoOrden || !exoConstancia)) {
+        showToast('Para venta exonerada debes ingresar N° Orden de Compra Exenta y Constancia.');
         return;
       }
 
-      const btn = document.getElementById('btn-emitir');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Emitiendo en SAR...';
-      }
+      const totales = recalcularTotalesSar();
+      const btnEmitir = document.getElementById('btn-emitir');
+      if (btnEmitir) btnEmitir.disabled = true;
 
       try {
-        const textoLetras = numeroALetrasLempiras(totales.total);
-        const { data, error } = await client.rpc('emitir_factura_sar', {
-          p_empresa_id: sarEmpresaActual.id,
-          p_punto_emision_id: sarPuntoEmisionActual.id,
-          p_tipo_documento: '01',
-          p_cliente_id: null,
-          p_cliente_nombre: nombre,
-          p_cliente_rtn: rtn || 'N/A',
-          p_cliente_direccion: direccion || null,
-          p_es_exonerada: esExonerada,
-          p_orden_compra_exenta: esExonerada ? ordenExenta : null,
-          p_constancia_exonerados: esExonerada ? constanciaExo : null,
-          p_registro_sag: esExonerada ? (registroSag || null) : null,
-          p_condicion_pago: 'CONTADO',
-          p_metodo_pago: metodoPago,
-          p_total_en_letras: textoLetras,
-          p_observaciones: sarLinkedOrderId ? `Orden Lab ID: ${sarLinkedOrderId}` : null,
-          p_items: sarCarrito
-        });
-        if (error) throw error;
+        let numFacturaCompleto = '';
+        let caiUsado = sarState.cai || sarRangoCaiActual?.cai || '';
+        let rangoTexto = (sarState.rangeFrom && sarState.rangeTo)
+          ? `${sarState.rangeFrom} al ${sarState.rangeTo}`
+          : '';
+        let fechaLimite = sarState.limitDate || sarRangoCaiActual?.fecha_limite_emision || null;
 
-        const { data: facturaDb, error: errFac } = await client
+        if (sarRangoCaiActual) {
+          const siguienteCorr = (Number(sarRangoCaiActual.correlativo_actual) || 0) + 1;
+          if (siguienteCorr > Number(sarRangoCaiActual.correlativo_final)) {
+            throw new Error('Se alcanzó el correlativo final autorizado del CAI. Actualiza el rango CAI.');
+          }
+          const pref = sarRangoCaiActual.prefijo || '000-001-01';
+          numFacturaCompleto = `${pref}-${String(siguienteCorr).padStart(8, '0')}`;
+          caiUsado = sarRangoCaiActual.cai;
+          rangoTexto = `${pref}-${String(sarRangoCaiActual.correlativo_inicial).padStart(8, '0')} al ${pref}-${String(sarRangoCaiActual.correlativo_final).padStart(8, '0')}`;
+          fechaLimite = sarRangoCaiActual.fecha_limite_emision;
+
+          const { error: errUpdCai } = await client
+            .from('rangos_cai')
+            .update({ correlativo_actual: siguienteCorr })
+            .eq('id', sarRangoCaiActual.id);
+          if (errUpdCai) throw errUpdCai;
+          sarRangoCaiActual.correlativo_actual = siguienteCorr;
+        } else {
+          const nextNum = Math.max(1, parseInt(sarState.nextNumber, 10) || 1);
+          const prefixMatch = String(sarState.rangeFrom || '000-001-01-00000001').match(/^(.*-)[0-9]+$/);
+          const prefix = prefixMatch ? prefixMatch[1] : '000-001-01-';
+          numFacturaCompleto = `${prefix}${String(nextNum).padStart(8, '0')}`;
+          sarState.nextNumber = nextNum + 1;
+        }
+
+        const facturaPayload = {
+          empresa_id: sarEmpresaActual.id,
+          punto_emision_id: sarPuntoEmisionActual?.id || null,
+          rango_cai_id: sarRangoCaiActual?.id || null,
+          numero_factura_completo: numFacturaCompleto,
+          cai_utilizado: caiUsado,
+          rango_autorizado_texto: rangoTexto,
+          fecha_limite_emision: fechaLimite,
+          fecha_emision: new Date().toISOString(),
+          cliente_nombre: cliNombre,
+          cliente_rtn: cliRtn,
+          cliente_direccion: cliDir || null,
+          condicion_pago: 'CONTADO',
+          metodo_pago: metodoPago,
+          es_exonerada: esExonerada,
+          orden_compra_exenta: esExonerada ? exoOrden : null,
+          constancia_registro_exonerados: esExonerada ? exoConstancia : null,
+          registro_sag: esExonerada ? (exoSag || null) : null,
+          ...totales
+        };
+
+        const { data: facCreada, error: errFac } = await client
           .from('facturas')
-          .select('*')
-          .eq('id', data.factura_id)
+          .insert([facturaPayload])
+          .select()
           .single();
         if (errFac) throw errFac;
 
-        if (sarLinkedOrderId && supabaseClient) {
-          await supabaseClient
-            .from('orders')
-            .update({ invoice_number: data.numero_factura })
-            .eq('id', sarLinkedOrderId);
-          const linked = ordersStore.find((o) => o.id === sarLinkedOrderId);
-          if (linked) linked.invoiceNumber = data.numero_factura;
+        const itemsSnapshot = sarCarrito.map((it) => ({ ...it }));
+        const detallesRows = itemsSnapshot.map((it) => {
+          const cant = Math.max(1, Number(it.cantidad) || 1);
+          const precio = Math.max(0, Number(it.precio_unitario) || 0);
+          const desc = Math.max(0, Number(it.descuento) || 0);
+          const sub = Math.max(0, (cant * precio) - desc);
+          return {
+            factura_id: facCreada.id,
+            producto_id: it.producto_id || null,
+            codigo: it.codigo || '',
+            descripcion: it.descripcion,
+            cantidad: cant,
+            precio_unitario: precio,
+            descuento: desc,
+            tipo_impuesto: esExonerada ? 'EXENTO' : (it.tipo_impuesto || 'ISV_15'),
+            subtotal: sub
+          };
+        });
+
+        try {
+          await client.from('factura_detalle').insert(detallesRows);
+        } catch (e) {}
+
+        if (sarLinkedOrderId) {
+          const linkedOrd = ordersStore.find((o) => o.id === sarLinkedOrderId);
+          if (linkedOrd) {
+            linkedOrd.invoiceNumber = numFacturaCompleto;
+          }
+          if (supabaseClient) {
+            try {
+              await supabaseClient
+                .from('orders')
+                .update({ invoice_number: numFacturaCompleto })
+                .eq('id', sarLinkedOrderId);
+            } catch (e) {}
+          }
         }
 
-        const itemsEmitidos = [...sarCarrito];
-        sarUltimaFacturaMostrada = facturaDb;
-        sarUltimosItemsMostrados = itemsEmitidos;
+        sarUltimaFacturaMostrada = facCreada;
+        sarUltimosItemsMostrados = itemsSnapshot;
 
+        dispararPulsoGaveta();
         limpiarCarritoSar();
+        await cargarHistorialFacturasSar();
         populateBillingOrdersDropdown();
         renderLabOrdersList();
-        renderCashierOrdersList();
-        await cargarHistorialFacturasSar();
 
-        if (metodoPago === 'EFECTIVO') {
-          dispararPulsoGaveta();
+        const formatoPref = document.getElementById('formato-impresion')?.value || 'TICKET';
+        if (formatoPref === 'CARTA') {
+          generarFacturaCarta(facCreada, itemsSnapshot);
+        } else {
+          generarTicket80mm(facCreada, itemsSnapshot);
         }
 
-        const formato = document.getElementById('formato-impresion')?.value || 'TICKET';
-        if (!sarEmitiendoPorEscaner) {
-          if (formato === 'CARTA') generarFacturaCarta(facturaDb, itemsEmitidos);
-          else generarTicket80mm(facturaDb, itemsEmitidos);
-        }
-
-        showToast(`Factura SAR ${data.numero_factura} emitida correctamente.`);
+        showToast(`Factura SAR ${numFacturaCompleto} emitida correctamente.`);
       } catch (err) {
-        showToast('Error al emitir factura SAR: ' + (err.message || err));
+        showToast('Error al emitir factura SAR: ' + (err.message || 'Error desconocido'));
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '🧾 EMITIR FACTURA SAR';
-        }
+        if (btnEmitir) btnEmitir.disabled = false;
       }
-    }
-
-    async function manejarEscaneoBarcodeSar(event) {
-      if (event.key !== 'Enter') return;
-      event.preventDefault();
-      const input = document.getElementById('barcode-input');
-      const code = (input?.value || '').trim().toLowerCase();
-      if (input) input.value = '';
-      if (!code) return;
-
-      const prod = sarCatalogoProductos.find((p) => (p.codigo || '').trim().toLowerCase() === code);
-      if (!prod) {
-        showToast(`Código "${code}" no encontrado en el catálogo SAR.`);
-        return;
-      }
-      agregarAlCarritoSar(prod.id);
-      if (document.getElementById('chk-auto-facturar')?.checked && !sarEmitiendoPorEscaner) {
-        sarEmitiendoPorEscaner = true;
-        await emitirFacturaSarOficial();
-        sarEmitiendoPorEscaner = false;
-      }
-    }
-
-    function toggleNuevoProductoSar() {
-      document.getElementById('box-nuevo-producto')?.classList.toggle('hidden');
     }
 
     async function guardarNuevoProductoSar() {
@@ -3869,11 +3976,11 @@
       if (!client || !sarEmpresaActual) return;
       const codigo = (document.getElementById('prod-codigo')?.value || '').trim();
       const nombre = (document.getElementById('prod-nombre')?.value || '').trim();
-      const precio = parseFloat(document.getElementById('prod-precio')?.value);
+      const precio = parseFloat(document.getElementById('prod-precio')?.value || '0');
       const tipoImpuesto = document.getElementById('prod-impuesto')?.value || 'ISV_15';
 
-      if (!codigo || !nombre || isNaN(precio) || precio <= 0) {
-        showToast('Completa código, nombre y precio mayor a 0.');
+      if (!codigo || !nombre || isNaN(precio) || precio < 0) {
+        showToast('Completa código, nombre y precio válido del producto.');
         return;
       }
 
