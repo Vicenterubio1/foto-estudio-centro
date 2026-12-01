@@ -711,13 +711,23 @@
   <div id="cropModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 class="text-sm font-extrabold text-slate-900">Encuadre y Edición de Fotografía (300 DPI)</h3>
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Encuadre y Edición de Fotografía (300 DPI)</h3>
+          <p id="cropOrientationInfo" class="text-[11px] text-slate-500">Formato horizontal por defecto (minilab)</p>
+        </div>
         <button type="button" onclick="closeCropModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
-      <div class="bg-slate-900 rounded-xl p-4 flex items-center justify-center">
-        <canvas id="cropPreviewCanvas" width="320" height="320" class="max-w-full rounded shadow"></canvas>
+      <div class="bg-slate-900 rounded-xl p-4 flex items-center justify-center min-h-[260px]">
+        <canvas id="cropPreviewCanvas" width="390" height="260" class="max-w-full rounded shadow"></canvas>
       </div>
-      <div class="grid grid-cols-2 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Orientación del Papel</label>
+          <select id="cropOrientationSelect" onchange="updateCropPreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold">
+            <option value="landscape" selected>Horizontal (Por defecto)</option>
+            <option value="portrait">Vertical</option>
+          </select>
+        </div>
         <div>
           <label class="block font-bold text-slate-600 mb-1">Zoom</label>
           <input type="range" id="cropZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateCropPreview()" class="w-full" />
@@ -1042,6 +1052,7 @@
             sizeKey: defaultSize.key,
             paperType: 'Brillante',
             quantity: 1,
+            orientation: 'landscape',
             zoom: 1,
             borderStyle: 'none',
             caption: ''
@@ -1104,7 +1115,7 @@
               </div>
               <div class="flex items-center justify-between pt-1">
                 <button type="button" onclick="openCropModal(${idx})" class="text-xs font-bold text-sky-700 hover:underline">
-                  ✂️ Encuadrar / Borde (${item.borderStyle === 'none' ? 'Sin borde' : item.borderStyle})
+                  ✂️ Encuadrar / Borde (${(item.orientation || 'landscape') === 'portrait' ? 'Vertical' : 'Horizontal'} • ${item.borderStyle === 'none' ? 'Sin borde' : item.borderStyle})
                 </button>
                 <span class="text-xs font-extrabold text-slate-900">Subtotal: L ${lineTotal.toFixed(2)}</span>
               </div>
@@ -1178,17 +1189,145 @@
     }
 
     // =========================================================================
-    // MODAL DE ENCUADRE Y BORDES
+    // MODAL DE ENCUADRE Y BORDES (POSICIÓN HORIZONTAL POR DEFECTO)
     // =========================================================================
+    function getOrientedDimensionsInches(sizeObj, orientation = 'landscape') {
+      const a = Number(sizeObj?.widthIn || 4);
+      const b = Number(sizeObj?.heightIn || 6);
+      const longSide = Math.max(a, b);
+      const shortSide = Math.min(a, b);
+      return orientation === 'portrait'
+        ? { wIn: shortSide, hIn: longSide }
+        : { wIn: longSide, hIn: shortSide };
+    }
+
     function openCropModal(idx) {
       currentCropIndex = idx;
       const item = photoItems[idx];
       if (!item) return;
+      document.getElementById('cropOrientationSelect').value = item.orientation || 'landscape';
       document.getElementById('cropZoomRange').value = item.zoom || 1;
       document.getElementById('cropBorderSelect').value = item.borderStyle || 'none';
       document.getElementById('cropCaptionInput').value = item.caption || '';
       document.getElementById('cropModal').classList.remove('hidden');
       updateCropPreview();
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.add('hidden');
+      currentCropIndex = -1;
+    }
+
+    function updateCropPreview() {
+      if (currentCropIndex < 0) return;
+      const item = photoItems[currentCropIndex];
+      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
+      const orientation = document.getElementById('cropOrientationSelect')?.value || 'landscape';
+      const zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
+      const borderStyle = document.getElementById('cropBorderSelect').value;
+      const caption = document.getElementById('cropCaptionInput').value;
+
+      document.getElementById('polaroidCaptionBox').classList.toggle('hidden', borderStyle !== 'polaroid');
+
+      const { wIn, hIn } = getOrientedDimensionsInches(sizeObj, orientation);
+      const infoEl = document.getElementById('cropOrientationInfo');
+      if (infoEl) {
+        infoEl.textContent = `${orientation === 'landscape' ? 'Horizontal' : 'Vertical'}: ${wIn}×${hIn}" (${Math.round(wIn * 300)}×${Math.round(hIn * 300)} px a 300 DPI)`;
+      }
+
+      const canvas = document.getElementById('cropPreviewCanvas');
+      const maxDim = 380;
+      if (wIn >= hIn) {
+        canvas.width = maxDim;
+        canvas.height = Math.round(maxDim * (hIn / wIn));
+      } else {
+        canvas.height = 290;
+        canvas.width = Math.round(290 * (wIn / hIn));
+      }
+
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const pad = borderStyle === 'thin' ? 14 : (borderStyle === 'polaroid' ? 18 : 0);
+        const bottomPad = borderStyle === 'polaroid' ? 48 : pad;
+        const drawW = canvas.width - pad * 2;
+        const drawH = canvas.height - pad - bottomPad;
+
+        const scale = Math.max(drawW / img.width, drawH / img.height) * zoom;
+        const sw = drawW / scale;
+        const sh = drawH / scale;
+        const sx = (img.width - sw) / 2;
+        const sy = (img.height - sh) / 2;
+
+        ctx.drawImage(img, sx, sy, sw, sh, pad, pad, drawW, drawH);
+
+        if (borderStyle === 'polaroid' && caption) {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(caption, canvas.width / 2, canvas.height - 18);
+        }
+      };
+      img.src = item.dataUrl;
+    }
+
+    function saveCropChanges() {
+      if (currentCropIndex < 0) return;
+      photoItems[currentCropIndex].orientation = document.getElementById('cropOrientationSelect')?.value || 'landscape';
+      photoItems[currentCropIndex].zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
+      photoItems[currentCropIndex].borderStyle = document.getElementById('cropBorderSelect').value;
+      photoItems[currentCropIndex].caption = document.getElementById('cropCaptionInput').value;
+      renderPhotoItems();
+      closeCropModal();
+    }
+
+    async function renderFinal300DpiDataUrl(item) {
+      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
+      const orientation = item.orientation || 'landscape';
+      const { wIn, hIn } = getOrientedDimensionsInches(sizeObj, orientation);
+      const targetW = Math.round(wIn * 300);
+      const targetH = Math.round(hIn * 300);
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, targetW, targetH);
+
+          const borderStyle = item.borderStyle || 'none';
+          const zoom = Number(item.zoom || 1);
+          const pad = borderStyle === 'thin' ? 60 : (borderStyle === 'polaroid' ? 90 : 0);
+          const bottomPad = borderStyle === 'polaroid' ? 260 : pad;
+          const drawW = targetW - pad * 2;
+          const drawH = targetH - pad - bottomPad;
+
+          const scale = Math.max(drawW / img.width, drawH / img.height) * zoom;
+          const sw = drawW / scale;
+          const sh = drawH / scale;
+          const sx = (img.width - sw) / 2;
+          const sy = (img.height - sh) / 2;
+
+          ctx.drawImage(img, sx, sy, sw, sh, pad, pad, drawW, drawH);
+
+          if (borderStyle === 'polaroid' && item.caption) {
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 68px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(item.caption, targetW / 2, targetH - 95);
+          }
+
+          resolve(canvas.toDataURL('image/jpeg', 0.95));
+        };
+        img.onerror = () => resolve(item.dataUrl);
+        img.src = item.dataUrl;
+      });
     }
 
     function closeCropModal() {
@@ -1272,44 +1411,47 @@
       const prefix = isKioskMode ? 'K' : 'WEB';
       const orderCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-      const itemsPayload = photoItems.map((it) => {
-        const sizeObj = printSizes.find((s) => s.key === it.sizeKey) || printSizes[0];
-        const unitPrice = getUnitPriceForSize(sizeObj);
-        return {
-          fileName: it.fileName,
-          sizeKey: it.sizeKey,
-          sizeLabel: sizeObj.label,
-          paperType: it.paperType,
-          quantity: it.quantity,
-          unitPrice,
-          subtotal: Number((unitPrice * it.quantity).toFixed(2)),
-          zoom: it.zoom,
-          borderStyle: it.borderStyle,
-          caption: it.caption,
-          dataUrl: it.dataUrl
-        };
-      });
-
       const btn = document.getElementById('btnSubmitOrder');
       btn.disabled = true;
-      btn.textContent = 'Enviando pedido...';
+      btn.textContent = 'Procesando a 300 DPI...';
 
       try {
+        const itemsPayload = [];
+        for (const it of photoItems) {
+          const sizeObj = printSizes.find((s) => s.key === it.sizeKey) || printSizes[0];
+          const unitPrice = getUnitPriceForSize(sizeObj);
+          const finalDataUrl = await renderFinal300DpiDataUrl(it);
+          itemsPayload.push({
+            fileName: it.fileName,
+            sizeKey: it.sizeKey,
+            sizeLabel: sizeObj.label,
+            paperType: it.paperType,
+            quantity: it.quantity,
+            orientation: it.orientation || 'landscape',
+            unitPrice,
+            subtotal: Number((unitPrice * it.quantity).toFixed(2)),
+            zoom: it.zoom,
+            borderStyle: it.borderStyle,
+            caption: it.caption,
+            dataUrl: finalDataUrl
+          });
+        }
+
         const payload = {
-          id: 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           order_code: orderCode,
           customer_name: name,
           customer_phone: phone,
           order_mode: isKioskMode ? 'kiosk' : orderMode,
           delivery_address: (!isKioskMode && orderMode === 'delivery') ? address : '',
-          order_notes: activeProUser ? `[PRO:${activeProUser.username}] ${notes}`.trim() : notes,
+          order_notes: notes,
           items_json: JSON.stringify(itemsPayload),
           subtotal: Number(totals.subtotal.toFixed(2)),
           shipping_cost: Number(totals.shipping.toFixed(2)),
           grand_total: Number(totals.total.toFixed(2)),
           payment_status: 'verifying',
           status: 'pendiente_caja',
-          production_stage: 'en_cola'
+          production_stage: 'en_cola',
+          storage_cleaned: false
         };
 
         const { error } = await fotoDb.from('orders').insert([payload]);
@@ -1318,20 +1460,16 @@
         document.getElementById('createdOrderCode').textContent = orderCode;
         document.getElementById('createdOrderInstructions').textContent = isKioskMode
           ? 'Pasa ahora a Caja con tu nombre o código para pagar en mostrador y enviar tu orden a impresión.'
-          : 'Tu pedido quedó registrado. En breve verificaremos tu pago para pasarlo a producción.';
+          : 'Tu pedido fue enviado. Una vez verificado el pago en Caja iniciará su impresión a 300 DPI.';
         document.getElementById('orderSuccessBox').classList.remove('hidden');
 
         photoItems = [];
         renderPhotoItems();
         recalculateSummary();
-        document.getElementById('custName').value = '';
-        document.getElementById('custPhone').value = '';
-        document.getElementById('custAddress').value = '';
-        document.getElementById('custNotes').value = '';
-        showToast(`¡Orden ${orderCode} enviada correctamente!`);
+        showToast(`¡Orden ${orderCode} enviada con éxito!`);
       } catch (err) {
         console.error(err);
-        showToast('Error al registrar orden: ' + err.message);
+        showToast('Error al enviar orden: ' + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Enviar Pedido a Impresión';
@@ -1340,10 +1478,13 @@
 
     function resetCurrentOrder() {
       photoItems = [];
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custAddress').value = '';
+      document.getElementById('custNotes').value = '';
+      document.getElementById('orderSuccessBox').classList.add('hidden');
       renderPhotoItems();
       recalculateSummary();
-      document.getElementById('orderSuccessBox').classList.add('hidden');
-      showToast('Orden reiniciada.');
     }
 
     // =========================================================================
@@ -1366,11 +1507,11 @@
 
     async function submitUnifiedLogin() {
       const userRaw = document.getElementById('loginUsernameInput').value.trim();
-      const pass = document.getElementById('loginPasswordInput').value;
       const user = userRaw.toLowerCase();
+      const pass = document.getElementById('loginPasswordInput').value;
 
       if (!user || !pass) {
-        showToast('Ingresa usuario y contraseña.');
+        showToast('Ingresa tu usuario y contraseña.');
         return;
       }
 
@@ -1380,9 +1521,9 @@
 
       try {
         if (user === 'caja' || user === 'laboratorio' || user === 'lab' || user === 'kiosko') {
-          const { data: ok, error } = await fotoDb.rpc('verify_staff_pin', { p_pin: pass });
-          if (error) throw error;
-          if (!ok) {
+          const { data: staffOk, error: errStaff } = await fotoDb.rpc('verify_staff_pin', { p_pin: pass });
+          if (errStaff) throw errStaff;
+          if (!staffOk) {
             showToast('Contraseña operativa incorrecta.');
             return;
           }
