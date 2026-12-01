@@ -3864,6 +3864,7 @@
 
       try {
         let numFacturaCompleto = '';
+        let correlativoNum = 1;
         let caiUsado = sarState.cai || sarRangoCaiActual?.cai || '';
         let rangoTexto = (sarState.rangeFrom && sarState.rangeTo)
           ? `${sarState.rangeFrom} al ${sarState.rangeTo}`
@@ -3875,6 +3876,7 @@
           if (siguienteCorr > Number(sarRangoCaiActual.correlativo_final)) {
             throw new Error('Se alcanzó el correlativo final autorizado del CAI. Actualiza el rango CAI.');
           }
+          correlativoNum = siguienteCorr;
           const pref = sarRangoCaiActual.prefijo || '000-001-01';
           numFacturaCompleto = `${pref}-${String(siguienteCorr).padStart(8, '0')}`;
           caiUsado = sarRangoCaiActual.cai;
@@ -3889,6 +3891,7 @@
           sarRangoCaiActual.correlativo_actual = siguienteCorr;
         } else {
           const nextNum = Math.max(1, parseInt(sarState.nextNumber, 10) || 1);
+          correlativoNum = nextNum;
           const prefixMatch = String(sarState.rangeFrom || '').match(/^(.*-)\d+$/);
           const pref = prefixMatch ? prefixMatch[1] : '000-001-01-';
           numFacturaCompleto = `${pref}${String(nextNum).padStart(8, '0')}`;
@@ -3905,6 +3908,7 @@
           sucursal_id: sucursalIdUsar,
           punto_emision_id: sarPuntoEmisionActual?.id || null,
           rango_cai_id: sarRangoCaiActual?.id || null,
+          numero_correlativo: correlativoNum,
           numero_factura_completo: numFacturaCompleto,
           cai_utilizado: caiUsado,
           rango_autorizado_texto: rangoTexto,
