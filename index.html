@@ -708,39 +708,113 @@
   </div>
 
   <!-- MODAL DE RECORTE / EDICIÓN DE FOTO -->
-  <div id="cropModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
+  <div id="cropModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl my-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900">Encuadre y Edición de Fotografía (300 DPI)</h3>
           <p id="cropOrientationInfo" class="text-[11px] text-slate-500">Salida horizontal automática para minilab (300 DPI)</p>
         </div>
-        <button type="button" onclick="closeCropModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">✕</button>
+        <button type="button" onclick="closeCropModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
-      <div class="bg-slate-900 rounded-xl p-4 flex items-center justify-center min-h-[260px]">
-        <canvas id="cropPreviewCanvas" width="390" height="260" class="max-w-full rounded shadow"></canvas>
+
+      <div class="bg-slate-900 rounded-xl p-4 flex items-center justify-center min-h-[250px] select-none">
+        <canvas id="cropPreviewCanvas" width="420" height="280" class="max-w-full rounded shadow cursor-grab active:cursor-grabbing touch-none"></canvas>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+
+      <!-- Barra de arrastre y centrar -->
+      <div class="border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
+        <span class="text-xs font-medium text-slate-600">Arrastra la fotografía en el marco para ajustar el encuadre</span>
+        <button type="button" onclick="centerCropPan()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+          ⛶ Centrar
+        </button>
+      </div>
+
+      <!-- Zoom y Filtro de color -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-center">
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Zoom</label>
-          <input type="range" id="cropZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateCropPreview()" class="w-full" />
+          <label id="cropZoomLabel" class="block font-bold text-slate-700 mb-1.5">Zoom 100% (arrastra la foto para mover)</label>
+          <input type="range" id="cropZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateCropPreview()" class="w-full accent-sky-600" />
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Borde blanco / Polaroid</label>
-          <select id="cropBorderSelect" onchange="updateCropPreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">
-            <option value="none">Sin borde (Full Bleed)</option>
-            <option value="thin">Borde blanco fino</option>
-            <option value="polaroid">Estilo Polaroid con texto</option>
+          <label class="block font-bold text-slate-700 mb-1.5">Filtro de color</label>
+          <select id="cropFilterSelect" onchange="updateCropPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+            <option value="none">Original</option>
+            <option value="grayscale">Blanco y Negro</option>
+            <option value="sepia">Sepia</option>
+            <option value="vivid">Vívido / Contraste</option>
           </select>
         </div>
       </div>
-      <div id="polaroidCaptionBox" class="hidden text-xs">
-        <label class="block font-bold text-slate-600 mb-1">Texto inferior Polaroid</label>
-        <input type="text" id="cropCaptionInput" maxlength="40" placeholder="Ej. Recuerdo inolvidable 2026" oninput="updateCropPreview()" class="w-full px-3 py-1.5 rounded-lg border border-slate-300" />
+
+      <!-- Panel de Espejo, Borde y Texto -->
+      <div class="border border-slate-200 rounded-2xl p-4 space-y-3.5 bg-slate-50/50 text-xs">
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnCropMirror" onclick="toggleCropMirror()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition">
+            ⇄ Espejo
+          </button>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-3">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-700">Estilo borde:</span>
+            <select id="cropBorderSelect" onchange="updateCropPreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="none">Sin borde</option>
+              <option value="thin">Borde sólido</option>
+              <option value="polaroid">Estilo Polaroid</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="cropBorderWidthLabel" class="font-bold text-slate-700">Grosor (5 mm)</span>
+            <input type="range" id="cropBorderWidthRange" min="2" max="15" step="1" value="5" oninput="updateCropPreview()" class="w-28 accent-sky-600" />
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-slate-700">Color borde:</span>
+            <button type="button" onclick="setCropBorderColor('#ffffff')" class="w-6 h-6 rounded-full border border-slate-400 bg-white" title="Blanco"></button>
+            <button type="button" onclick="setCropBorderColor('#0f172a')" class="w-6 h-6 rounded-full border border-slate-400 bg-slate-900" title="Negro"></button>
+            <button type="button" onclick="setCropBorderColor('#fef3c7')" class="w-6 h-6 rounded-full border border-slate-400 bg-amber-100" title="Crema"></button>
+            <button type="button" onclick="setCropBorderColor('#e11d48')" class="w-6 h-6 rounded-full border border-slate-400 bg-rose-600" title="Rojo"></button>
+            <input type="color" id="cropBorderColorInput" value="#ffffff" oninput="updateCropPreview()" class="w-7 h-7 rounded border border-slate-300 cursor-pointer p-0.5 bg-white" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 space-y-2.5">
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span class="font-bold text-slate-700 mr-1">Frases rápidas:</span>
+            <button type="button" onclick="applyQuickCaption('🎂 Feliz cumpleaños')" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px]">🎂 Feliz cumpleaños</button>
+            <button type="button" onclick="applyQuickCaption('🎉 Felicidades')" class="px-2.5 py-1 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-[11px]">🎉 Felicidades</button>
+            <button type="button" onclick="applyQuickCaption('❤️ Te quiero mucho')" class="px-2.5 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold text-[11px]">❤️ Te quiero mucho</button>
+            <button type="button" onclick="applyQuickCaption('🎓 Graduación')" class="px-2.5 py-1 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px]">🎓 Graduación</button>
+          </div>
+
+          <div class="flex items-center flex-wrap gap-2">
+            <input type="text" id="cropCaptionInput" maxlength="50" placeholder="Escribe un texto (ej. Feliz cumpleaños)." oninput="updateCropPreview()" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white" />
+            <select id="cropTextPosSelect" onchange="updateCropPreview()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="bottom">Abajo</option>
+              <option value="top">Arriba</option>
+            </select>
+            <div class="flex items-center gap-1.5">
+              <span id="cropFontSizeLabel" class="font-bold text-slate-700">Tamaño (18px):</span>
+              <input type="range" id="cropFontSizeRange" min="12" max="42" step="1" value="18" oninput="updateCropPreview()" class="w-24 accent-sky-600" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-slate-700 mr-1">Color texto:</span>
+            <button type="button" onclick="setCropTextColor('#0f172a')" class="w-6 h-6 rounded-full border border-slate-400 bg-slate-900" title="Negro"></button>
+            <button type="button" onclick="setCropTextColor('#ffffff')" class="w-6 h-6 rounded-full border border-slate-400 bg-white" title="Blanco"></button>
+            <button type="button" onclick="setCropTextColor('#dc2626')" class="w-6 h-6 rounded-full border border-slate-400 bg-red-600" title="Rojo"></button>
+            <button type="button" onclick="setCropTextColor('#d97706')" class="w-6 h-6 rounded-full border border-slate-400 bg-amber-600" title="Dorado"></button>
+            <input type="color" id="cropTextColorInput" value="#0f172a" oninput="updateCropPreview()" class="w-7 h-7 rounded border border-slate-300 cursor-pointer p-0.5 bg-white" />
+          </div>
+        </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeCropModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancelar</button>
-        <button type="button" onclick="saveCropChanges()" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Aplicar Cambios</button>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeCropModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">Cancelar</button>
+        <button type="button" onclick="saveCropChanges()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs">Guardar edición</button>
       </div>
     </div>
   </div>
@@ -918,136 +992,15 @@
     let isAdminUnlocked = false;
     let cashierFilterMode = 'pending';
     let currentCropIndex = -1;
-
-    // Estado Facturación SAR Honduras
-    let sarEmpresaActual = null;
-    let sarPuntoEmisionActual = null;
-    let sarRangoCaiActual = null;
-    let sarCarrito = [];
-    let sarHistorialFacturas = [];
-    let sarLinkedOrderId = '';
-    let sarUltimaFacturaMostrada = null;
-    let sarUltimosItemsMostrados = [];
-
-    // =========================================================================
-    // UTILIDADES GENERALES
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toastNotification');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 4200);
-    }
-
-    function getUnitPriceForSize(sizeObj) {
-      if (!sizeObj) return 0;
-      return activeProUser ? Number(sizeObj.proPrice || sizeObj.price || 0) : Number(sizeObj.price || 0);
-    }
-
-    // =========================================================================
-    // INICIALIZACIÓN Y CARGA DE CONFIGURACIÓN PÚBLICA
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('footerDevBrand').textContent = DEVELOPER_BRAND_NAME;
-      await loadPublicStudioConfig();
-      await loadPricingConfig();
-      renderBankAccounts();
-      recalculateSummary();
-      cargarPreferenciaFormatoSar();
-    });
-
-    async function loadPublicStudioConfig() {
-      const badge = document.getElementById('cloudStatusBadge');
-      try {
-        const { data, error } = await fotoDb
-          .from('studio_public_info')
-          .select('*')
-          .limit(1)
-          .maybeSingle();
-
-        if (error) throw error;
-        if (data) {
-          studioConfig.labName = data.lab_name || studioConfig.labName;
-          studioConfig.labInfo = data.lab_info || studioConfig.labInfo;
-          studioConfig.shippingCost = Number(data.shipping_cost ?? studioConfig.shippingCost);
-          if (Array.isArray(data.bank_accounts) && data.bank_accounts.length > 0) {
-            studioConfig.bankAccounts = data.bank_accounts;
-          }
-        }
-        badge.textContent = '● Nube Protegida (foto_estudio)';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      } catch (err) {
-        console.warn('Usando configuración local:', err.message);
-        badge.textContent = '● Modo Local';
-      }
-
-      document.getElementById('headerLabName').textContent = studioConfig.labName;
-      document.getElementById('headerLabInfo').textContent = studioConfig.labInfo;
-      document.getElementById('footerStudioName').textContent = studioConfig.labName;
-    }
-
-    async function loadPricingConfig() {
-      try {
-        const { data, error } = await fotoDb
-          .from('pricing_config')
-          .select('*')
-          .order('price', { ascending: true });
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-          printSizes = data.map((r) => ({
-            key: r.size_key,
-            label: r.label,
-            widthIn: Number(r.width_in || 4),
-            heightIn: Number(r.height_in || 6),
-            price: Number(r.price || r.public_price || 10),
-            proPrice: Number(r.pro_price || r.price || 6)
-          }));
-        }
-      } catch (err) {
-        console.warn('No se pudieron cargar tarifas desde nube:', err.message);
-      }
-      renderPhotoItems();
-      populateSarCatalogDropdown();
-    }
-
-    function renderBankAccounts() {
-      const box = document.getElementById('bankAccountsDisplay');
-      if (!box) return;
-      box.innerHTML = studioConfig.bankAccounts.map((b) => `<div>• ${escapeHtml(b)}</div>`).join('');
-    }
-
-    // =========================================================================
-    // GESTIÓN DE FOTOGRAFÍAS Y PEDIDOS DEL CLIENTE
-    // =========================================================================
-    function normalizePhotoToHorizontal(dataUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          if (img.height > img.width) {
-            const canvas = document.createElement('canvas');
-            canvas.width = img.height;
-            canvas.height = img.width;
-            const ctx = canvas.getContext('2d');
-            ctx.translate(canvas.width / 2, canvas.height / 2);
-            ctx.rotate(Math.PI / 2);
-            ctx.drawImage(img, -img.width / 2, -img.height / 2);
-            resolve(canvas.toDataURL('image/jpeg', 0.95));
-          } else {
-            resolve(dataUrl);
-          }
-        };
-        img.onerror = () => resolve(dataUrl);
+    let cropEditorState = {
+      panX: 0,
+      panY: 0,
+      mirror: false,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0
+    };
+        img.onerror = () => resolve({ dataUrl, wasRotatedFromPortrait: false });
         img.src = dataUrl;
       });
     }
@@ -1060,18 +1013,28 @@
         const reader = new FileReader();
         reader.onload = async (e) => {
           const defaultSize = printSizes[0];
-          const horizontalDataUrl = await normalizePhotoToHorizontal(e.target.result);
+          const normalized = await normalizePhotoToHorizontal(e.target.result);
           photoItems.push({
             id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
-            dataUrl: horizontalDataUrl,
+            dataUrl: normalized.dataUrl,
+            wasRotatedFromPortrait: normalized.wasRotatedFromPortrait,
             sizeKey: defaultSize.key,
             paperType: 'Brillante',
             quantity: 1,
             orientation: 'landscape',
             zoom: 1,
+            panX: 0,
+            panY: 0,
+            filter: 'none',
+            mirror: false,
             borderStyle: 'none',
-            caption: ''
+            borderMm: 5,
+            borderColor: '#ffffff',
+            caption: '',
+            textPos: 'bottom',
+            fontSize: 18,
+            textColor: '#0f172a'
           });
           renderPhotoItems();
           recalculateSummary();
@@ -1131,7 +1094,7 @@
               </div>
               <div class="flex items-center justify-between pt-1">
                 <button type="button" onclick="openCropModal(${idx})" class="text-xs font-bold text-sky-700 hover:underline">
-                  ✂️ Encuadrar / Borde (${item.borderStyle === 'none' ? 'Sin borde' : item.borderStyle})
+                  ✂️ Encuadrar / Borde (${item.borderStyle === 'none' ? 'Sin borde' : (item.borderStyle === 'polaroid' ? `Polaroid ${item.borderMm || 5}mm` : `Borde ${item.borderMm || 5}mm`)})
                 </button>
                 <span class="text-xs font-extrabold text-slate-900">Subtotal: L ${lineTotal.toFixed(2)}</span>
               </div>
@@ -1216,31 +1179,79 @@
       };
     }
 
+    function getCanvasCssFilter(filterName) {
+      if (filterName === 'grayscale') return 'grayscale(100%)';
+      if (filterName === 'sepia') return 'sepia(90%)';
+      if (filterName === 'vivid') return 'contrast(118%) saturate(128%)';
+      return 'none';
+    }
+
     function drawAutoLandscapePhoto(ctx, img, canvasW, canvasH, options = {}) {
-      const { zoom = 1, borderStyle = 'none', caption = '', isFinal300Dpi = false } = options;
-      ctx.fillStyle = '#ffffff';
+      const {
+        zoom = 1,
+        panX = 0,
+        panY = 0,
+        filter = 'none',
+        mirror = false,
+        borderStyle = 'none',
+        borderMm = 5,
+        borderColor = '#ffffff',
+        caption = '',
+        textPos = 'bottom',
+        fontSize = 18,
+        textColor = '#0f172a',
+        wasRotatedFromPortrait = false
+      } = options;
+
+      ctx.fillStyle = borderStyle === 'none' ? '#ffffff' : (borderColor || '#ffffff');
       ctx.fillRect(0, 0, canvasW, canvasH);
 
-      const pad = borderStyle === 'thin'
-        ? (isFinal300Dpi ? 60 : 14)
-        : (borderStyle === 'polaroid' ? (isFinal300Dpi ? 90 : 18) : 0);
-      const bottomPad = borderStyle === 'polaroid' ? (isFinal300Dpi ? 260 : 48) : pad;
+      // Escala real: 152.4 mm = 6 pulgadas (ancho estándar)
+      const pxPerMm = canvasW / 152.4;
+      const baseBorderPx = borderStyle === 'none' ? 0 : Math.round(Number(borderMm || 5) * pxPerMm);
+      const polaroidExtraPx = borderStyle === 'polaroid'
+        ? Math.max(baseBorderPx * 2.4, Math.round(canvasH * 0.17))
+        : baseBorderPx;
 
-      const drawW = canvasW - pad * 2;
-      const drawH = canvasH - pad - bottomPad;
+      let padTop = baseBorderPx;
+      let padBottom = baseBorderPx;
+      let padLeft = baseBorderPx;
+      let padRight = baseBorderPx;
+
+      if (borderStyle === 'polaroid') {
+        if (wasRotatedFromPortrait) {
+          // Foto vertical acostada (cabeza a la derecha, pies a la izquierda): franja Polaroid en los pies (izquierda) o arriba (derecha)
+          if (textPos === 'top') {
+            padRight = polaroidExtraPx;
+          } else {
+            padLeft = polaroidExtraPx;
+          }
+        } else {
+          if (textPos === 'top') {
+            padTop = polaroidExtraPx;
+          } else {
+            padBottom = polaroidExtraPx;
+          }
+        }
+      }
+
+      const drawW = Math.max(10, canvasW - padLeft - padRight);
+      const drawH = Math.max(10, canvasH - padTop - padBottom);
       const isPortraitImg = img.height > img.width;
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(pad, pad, drawW, drawH);
+      ctx.rect(padLeft, padTop, drawW, drawH);
       ctx.clip();
 
-      const centerX = pad + drawW / 2;
-      const centerY = pad + drawH / 2;
+      ctx.filter = getCanvasCssFilter(filter);
+
+      const centerX = padLeft + drawW / 2 + (panX * drawW);
+      const centerY = padTop + drawH / 2 + (panY * drawH);
       ctx.translate(centerX, centerY);
+      if (mirror) ctx.scale(-1, 1);
 
       if (isPortraitImg) {
-        // Rotar 90° en sentido horario para encajar foto vertical en papel horizontal con la cabeza hacia el frente
         ctx.rotate(Math.PI / 2);
         const scale = Math.max(drawW / img.height, drawH / img.width) * zoom;
         const dw = img.width * scale;
@@ -1254,21 +1265,141 @@
       }
       ctx.restore();
 
-      if (borderStyle === 'polaroid' && caption) {
-        ctx.fillStyle = '#1e293b';
-        ctx.font = isFinal300Dpi ? 'bold 68px Inter, sans-serif' : 'bold 13px Inter, sans-serif';
+      if (caption && caption.trim()) {
+        ctx.save();
+        ctx.fillStyle = textColor || '#0f172a';
         ctx.textAlign = 'center';
-        ctx.fillText(caption, canvasW / 2, canvasH - (isFinal300Dpi ? 95 : 18));
+        ctx.textBaseline = 'middle';
+        const scaledFontPx = Math.max(12, Math.round(Number(fontSize || 18) * (canvasW / 420)));
+        ctx.font = `bold ${scaledFontPx}px Inter, sans-serif`;
+
+        if (wasRotatedFromPortrait) {
+          // Texto centrado y alineado con la orientación de la foto rotada (cabeza a la derecha, pies a la izquierda)
+          const tx = textPos === 'top'
+            ? (borderStyle === 'polaroid' ? canvasW - padRight / 2 : padLeft + drawW - scaledFontPx * 1.1)
+            : (borderStyle === 'polaroid' ? padLeft / 2 : padLeft + scaledFontPx * 1.1);
+          const ty = padTop + drawH / 2;
+          ctx.translate(tx, ty);
+          ctx.rotate(Math.PI / 2);
+          ctx.fillText(caption.trim(), 0, 0, drawH * 0.92);
+        } else {
+          const tx = padLeft + drawW / 2;
+          const ty = textPos === 'top'
+            ? (borderStyle === 'polaroid' ? padTop / 2 : padTop + scaledFontPx * 1.1)
+            : (borderStyle === 'polaroid' ? canvasH - padBottom / 2 : padTop + drawH - scaledFontPx * 1.1);
+          ctx.fillText(caption.trim(), tx, ty, drawW * 0.92);
+        }
+        ctx.restore();
       }
+    }
+
+    function initCropCanvasDragHandlers() {
+      const canvas = document.getElementById('cropPreviewCanvas');
+      if (!canvas || canvas._dragBound) return;
+      canvas._dragBound = true;
+
+      const onStart = (clientX, clientY) => {
+        cropEditorState.isDragging = true;
+        cropEditorState.dragStartX = clientX;
+        cropEditorState.dragStartY = clientY;
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!cropEditorState.isDragging) return;
+        const dx = (clientX - cropEditorState.dragStartX) / canvas.width;
+        const dy = (clientY - cropEditorState.dragStartY) / canvas.height;
+        cropEditorState.dragStartX = clientX;
+        cropEditorState.dragStartY = clientY;
+        cropEditorState.panX = Math.max(-0.45, Math.min(0.45, cropEditorState.panX + dx));
+        cropEditorState.panY = Math.max(-0.45, Math.min(0.45, cropEditorState.panY + dy));
+        updateCropPreview();
+      };
+
+      const onEnd = () => {
+        cropEditorState.isDragging = false;
+      };
+
+      canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (cropEditorState.isDragging && e.touches[0]) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', onEnd);
+    }
+
+    function centerCropPan() {
+      cropEditorState.panX = 0;
+      cropEditorState.panY = 0;
+      updateCropPreview();
+    }
+
+    function toggleCropMirror() {
+      cropEditorState.mirror = !cropEditorState.mirror;
+      const btn = document.getElementById('btnCropMirror');
+      if (btn) {
+        btn.className = cropEditorState.mirror
+          ? 'px-3.5 py-1.5 rounded-xl border border-sky-600 bg-sky-50 font-bold text-sky-900 transition'
+          : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition';
+      }
+      updateCropPreview();
+    }
+
+    function setCropBorderColor(hex) {
+      document.getElementById('cropBorderColorInput').value = hex;
+      if (document.getElementById('cropBorderSelect').value === 'none') {
+        document.getElementById('cropBorderSelect').value = 'thin';
+      }
+      updateCropPreview();
+    }
+
+    function setCropTextColor(hex) {
+      document.getElementById('cropTextColorInput').value = hex;
+      updateCropPreview();
+    }
+
+    function applyQuickCaption(text) {
+      document.getElementById('cropCaptionInput').value = text;
+      if (document.getElementById('cropBorderSelect').value === 'none') {
+        document.getElementById('cropBorderSelect').value = 'polaroid';
+      }
+      updateCropPreview();
     }
 
     function openCropModal(idx) {
       currentCropIndex = idx;
       const item = photoItems[idx];
       if (!item) return;
+
+      initCropCanvasDragHandlers();
+      cropEditorState.panX = Number(item.panX || 0);
+      cropEditorState.panY = Number(item.panY || 0);
+      cropEditorState.mirror = Boolean(item.mirror);
+
       document.getElementById('cropZoomRange').value = item.zoom || 1;
+      document.getElementById('cropFilterSelect').value = item.filter || 'none';
       document.getElementById('cropBorderSelect').value = item.borderStyle || 'none';
+      document.getElementById('cropBorderWidthRange').value = item.borderMm || 5;
+      document.getElementById('cropBorderColorInput').value = item.borderColor || '#ffffff';
       document.getElementById('cropCaptionInput').value = item.caption || '';
+      document.getElementById('cropTextPosSelect').value = item.textPos || 'bottom';
+      document.getElementById('cropFontSizeRange').value = item.fontSize || 18;
+      document.getElementById('cropTextColorInput').value = item.textColor || '#0f172a';
+
+      const btnMirror = document.getElementById('btnCropMirror');
+      if (btnMirror) {
+        btnMirror.className = cropEditorState.mirror
+          ? 'px-3.5 py-1.5 rounded-xl border border-sky-600 bg-sky-50 font-bold text-sky-900 transition'
+          : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition';
+      }
+
       document.getElementById('cropModal').classList.remove('hidden');
       updateCropPreview();
     }
@@ -1283,10 +1414,18 @@
       const item = photoItems[currentCropIndex];
       const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
       const zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
+      const filter = document.getElementById('cropFilterSelect').value;
       const borderStyle = document.getElementById('cropBorderSelect').value;
+      const borderMm = parseInt(document.getElementById('cropBorderWidthRange').value || '5', 10);
+      const borderColor = document.getElementById('cropBorderColorInput').value;
       const caption = document.getElementById('cropCaptionInput').value;
+      const textPos = document.getElementById('cropTextPosSelect').value;
+      const fontSize = parseInt(document.getElementById('cropFontSizeRange').value || '18', 10);
+      const textColor = document.getElementById('cropTextColorInput').value;
 
-      document.getElementById('polaroidCaptionBox').classList.toggle('hidden', borderStyle !== 'polaroid');
+      document.getElementById('cropZoomLabel').textContent = `Zoom ${Math.round(zoom * 100)}% (arrastra la foto para mover)`;
+      document.getElementById('cropBorderWidthLabel').textContent = `Grosor (${borderMm} mm)`;
+      document.getElementById('cropFontSizeLabel').textContent = `Tamaño (${fontSize}px):`;
 
       const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
       const infoEl = document.getElementById('cropOrientationInfo');
@@ -1295,7 +1434,7 @@
       }
 
       const canvas = document.getElementById('cropPreviewCanvas');
-      const maxDim = 390;
+      const maxDim = 420;
       canvas.width = maxDim;
       canvas.height = Math.round(maxDim * (hIn / wIn));
 
@@ -1304,9 +1443,18 @@
       img.onload = () => {
         drawAutoLandscapePhoto(ctx, img, canvas.width, canvas.height, {
           zoom,
+          panX: cropEditorState.panX,
+          panY: cropEditorState.panY,
+          filter,
+          mirror: cropEditorState.mirror,
           borderStyle,
+          borderMm,
+          borderColor,
           caption,
-          isFinal300Dpi: false
+          textPos,
+          fontSize,
+          textColor,
+          wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
         });
       };
       img.src = item.dataUrl;
@@ -1314,10 +1462,20 @@
 
     function saveCropChanges() {
       if (currentCropIndex < 0) return;
-      photoItems[currentCropIndex].orientation = 'landscape';
-      photoItems[currentCropIndex].zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
-      photoItems[currentCropIndex].borderStyle = document.getElementById('cropBorderSelect').value;
-      photoItems[currentCropIndex].caption = document.getElementById('cropCaptionInput').value;
+      const it = photoItems[currentCropIndex];
+      it.orientation = 'landscape';
+      it.zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
+      it.panX = cropEditorState.panX;
+      it.panY = cropEditorState.panY;
+      it.filter = document.getElementById('cropFilterSelect').value;
+      it.mirror = cropEditorState.mirror;
+      it.borderStyle = document.getElementById('cropBorderSelect').value;
+      it.borderMm = parseInt(document.getElementById('cropBorderWidthRange').value || '5', 10);
+      it.borderColor = document.getElementById('cropBorderColorInput').value;
+      it.caption = document.getElementById('cropCaptionInput').value;
+      it.textPos = document.getElementById('cropTextPosSelect').value;
+      it.fontSize = parseInt(document.getElementById('cropFontSizeRange').value || '18', 10);
+      it.textColor = document.getElementById('cropTextColorInput').value;
       renderPhotoItems();
       closeCropModal();
     }
@@ -1337,9 +1495,18 @@
           const ctx = canvas.getContext('2d');
           drawAutoLandscapePhoto(ctx, img, targetW, targetH, {
             zoom: Number(item.zoom || 1),
+            panX: Number(item.panX || 0),
+            panY: Number(item.panY || 0),
+            filter: item.filter || 'none',
+            mirror: Boolean(item.mirror),
             borderStyle: item.borderStyle || 'none',
+            borderMm: Number(item.borderMm || 5),
+            borderColor: item.borderColor || '#ffffff',
             caption: item.caption || '',
-            isFinal300Dpi: true
+            textPos: item.textPos || 'bottom',
+            fontSize: Number(item.fontSize || 18),
+            textColor: item.textColor || '#0f172a',
+            wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
           });
           resolve(canvas.toDataURL('image/jpeg', 0.95));
         };
