@@ -1000,6 +1000,123 @@
       dragStartX: 0,
       dragStartY: 0
     };
+
+    let sarEmpresaActual = null;
+    let sarPuntoEmisionActual = null;
+    let sarRangoCaiActual = null;
+    let sarCarrito = [];
+    let sarLinkedOrderId = '';
+    let sarHistorialFacturas = [];
+    let sarUltimaFacturaMostrada = null;
+    let sarUltimosItemsMostrados = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toastNotification');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function getUnitPriceForSize(sizeObj) {
+      if (!sizeObj) return 0;
+      if (activeProUser && sizeObj.proPrice != null) {
+        return Number(sizeObj.proPrice);
+      }
+      return Number(sizeObj.price || 0);
+    }
+
+    function renderBankAccounts() {
+      const el = document.getElementById('bankAccountsDisplay');
+      if (!el) return;
+      el.innerHTML = (studioConfig.bankAccounts || [])
+        .map((acc) => `<div>• ${escapeHtml(acc)}</div>`)
+        .join('');
+    }
+
+    async function loadPublicStudioConfig() {
+      try {
+        const { data, error } = await fotoDb
+          .from('studio_public_info')
+          .select('*')
+          .limit(1);
+
+        if (!error && data && data.length > 0) {
+          const row = data[0];
+          studioConfig.labName = row.lab_name || studioConfig.labName;
+          studioConfig.labInfo = row.lab_info || studioConfig.labInfo;
+          studioConfig.shippingCost = Number(row.shipping_cost ?? studioConfig.shippingCost);
+          if (Array.isArray(row.bank_accounts) && row.bank_accounts.length > 0) {
+            studioConfig.bankAccounts = row.bank_accounts;
+          }
+        }
+      } catch (err) {
+        console.warn('Usando configuración local de estudio:', err);
+      }
+
+      document.getElementById('headerLabName').textContent = studioConfig.labName;
+      document.getElementById('headerLabInfo').textContent = studioConfig.labInfo;
+      document.getElementById('footerStudioName').textContent = studioConfig.labName;
+      document.getElementById('footerDevBrand').textContent = DEVELOPER_BRAND_NAME;
+      renderBankAccounts();
+    }
+
+    async function loadPricingConfig() {
+      try {
+        const { data, error } = await fotoDb
+          .from('pricing_config')
+          .select('*')
+          .order('price', { ascending: true });
+
+        if (!error && data && data.length > 0) {
+          printSizes = data.map((r) => ({
+            key: r.size_key,
+            label: r.label,
+            widthIn: Number(r.width_in || 4),
+            heightIn: Number(r.height_in || 6),
+            price: Number(r.public_price ?? r.price ?? 10),
+            proPrice: Number(r.pro_price ?? r.price ?? 6)
+          }));
+        }
+      } catch (err) {
+        console.warn('Usando catálogo local por defecto:', err);
+      }
+      renderPhotoItems();
+      recalculateSummary();
+      populateSarCatalogDropdown();
+    }
+
+    function normalizePhotoToHorizontal(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          if (img.height > img.width) {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.height;
+            canvas.height = img.width;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+            resolve({
+              dataUrl: canvas.toDataURL('image/jpeg', 0.94),
+              wasRotatedFromPortrait: true
+            });
+          } else {
+            resolve({ dataUrl, wasRotatedFromPortrait: false });
+          }
+        };
         img.onerror = () => resolve({ dataUrl, wasRotatedFromPortrait: false });
         img.src = dataUrl;
       });
@@ -3299,6 +3416,28 @@
       const moneda = entero === 1 ? 'LEMPIRA' : 'LEMPIRAS';
       return `${letras} ${moneda} CON ${centavosStr}/100`;
     }
+
+    // =========================================================================
+    // ARRANQUE INICIAL DE LA APLICACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      const badge = document.getElementById('cloudStatusBadge');
+      try {
+        await loadPublicStudioConfig();
+        await loadPricingConfig();
+        cargarPreferenciaFormatoSar();
+        if (badge) {
+          badge.textContent = '● Nube Protegida (foto_estudio)';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        }
+      } catch (err) {
+        console.error('Error en arranque:', err);
+        if (badge) {
+          badge.textContent = '● Modo Local';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        }
+      }
+    });
   </script>
 </body>
 </html>
