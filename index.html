@@ -713,21 +713,14 @@
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900">Encuadre y Edición de Fotografía (300 DPI)</h3>
-          <p id="cropOrientationInfo" class="text-[11px] text-slate-500">Formato horizontal por defecto (minilab)</p>
+          <p id="cropOrientationInfo" class="text-[11px] text-slate-500">Salida horizontal automática para minilab (300 DPI)</p>
         </div>
         <button type="button" onclick="closeCropModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <div class="bg-slate-900 rounded-xl p-4 flex items-center justify-center min-h-[260px]">
         <canvas id="cropPreviewCanvas" width="390" height="260" class="max-w-full rounded shadow"></canvas>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-600 mb-1">Orientación del Papel</label>
-          <select id="cropOrientationSelect" onchange="updateCropPreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold">
-            <option value="landscape" selected>Horizontal (Por defecto)</option>
-            <option value="portrait">Vertical</option>
-          </select>
-        </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label class="block font-bold text-slate-600 mb-1">Zoom</label>
           <input type="range" id="cropZoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateCropPreview()" class="w-full" />
@@ -1115,7 +1108,7 @@
               </div>
               <div class="flex items-center justify-between pt-1">
                 <button type="button" onclick="openCropModal(${idx})" class="text-xs font-bold text-sky-700 hover:underline">
-                  ✂️ Encuadrar / Borde (${(item.orientation || 'landscape') === 'portrait' ? 'Vertical' : 'Horizontal'} • ${item.borderStyle === 'none' ? 'Sin borde' : item.borderStyle})
+                  ✂️ Encuadrar / Borde (${item.borderStyle === 'none' ? 'Sin borde' : item.borderStyle})
                 </button>
                 <span class="text-xs font-extrabold text-slate-900">Subtotal: L ${lineTotal.toFixed(2)}</span>
               </div>
@@ -1189,23 +1182,67 @@
     }
 
     // =========================================================================
-    // MODAL DE ENCUADRE Y BORDES (POSICIÓN HORIZONTAL POR DEFECTO)
+    // MODAL DE ENCUADRE Y BORDES (SIEMPRE HORIZONTAL / AUTO-ROTACIÓN)
     // =========================================================================
-    function getOrientedDimensionsInches(sizeObj, orientation = 'landscape') {
+    function getLandscapeDimensionsInches(sizeObj) {
       const a = Number(sizeObj?.widthIn || 4);
       const b = Number(sizeObj?.heightIn || 6);
-      const longSide = Math.max(a, b);
-      const shortSide = Math.min(a, b);
-      return orientation === 'portrait'
-        ? { wIn: shortSide, hIn: longSide }
-        : { wIn: longSide, hIn: shortSide };
+      return {
+        wIn: Math.max(a, b),
+        hIn: Math.min(a, b)
+      };
+    }
+
+    function drawAutoLandscapePhoto(ctx, img, canvasW, canvasH, options = {}) {
+      const { zoom = 1, borderStyle = 'none', caption = '', isFinal300Dpi = false } = options;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      const pad = borderStyle === 'thin'
+        ? (isFinal300Dpi ? 60 : 14)
+        : (borderStyle === 'polaroid' ? (isFinal300Dpi ? 90 : 18) : 0);
+      const bottomPad = borderStyle === 'polaroid' ? (isFinal300Dpi ? 260 : 48) : pad;
+
+      const drawW = canvasW - pad * 2;
+      const drawH = canvasH - pad - bottomPad;
+      const isPortraitImg = img.height > img.width;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad, pad, drawW, drawH);
+      ctx.clip();
+
+      const centerX = pad + drawW / 2;
+      const centerY = pad + drawH / 2;
+      ctx.translate(centerX, centerY);
+
+      if (isPortraitImg) {
+        // Rotar 90° en sentido antihorario para encajar foto vertical en papel horizontal sin mutilar
+        ctx.rotate(-Math.PI / 2);
+        const scale = Math.max(drawW / img.height, drawH / img.width) * zoom;
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      } else {
+        const scale = Math.max(drawW / img.width, drawH / img.height) * zoom;
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      }
+      ctx.restore();
+
+      if (borderStyle === 'polaroid' && caption) {
+        ctx.fillStyle = '#1e293b';
+        ctx.font = isFinal300Dpi ? 'bold 68px Inter, sans-serif' : 'bold 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(caption, canvasW / 2, canvasH - (isFinal300Dpi ? 95 : 18));
+      }
     }
 
     function openCropModal(idx) {
       currentCropIndex = idx;
       const item = photoItems[idx];
       if (!item) return;
-      document.getElementById('cropOrientationSelect').value = item.orientation || 'landscape';
       document.getElementById('cropZoomRange').value = item.zoom || 1;
       document.getElementById('cropBorderSelect').value = item.borderStyle || 'none';
       document.getElementById('cropCaptionInput').value = item.caption || '';
@@ -1222,61 +1259,39 @@
       if (currentCropIndex < 0) return;
       const item = photoItems[currentCropIndex];
       const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
-      const orientation = document.getElementById('cropOrientationSelect')?.value || 'landscape';
       const zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
       const borderStyle = document.getElementById('cropBorderSelect').value;
       const caption = document.getElementById('cropCaptionInput').value;
 
       document.getElementById('polaroidCaptionBox').classList.toggle('hidden', borderStyle !== 'polaroid');
 
-      const { wIn, hIn } = getOrientedDimensionsInches(sizeObj, orientation);
+      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
       const infoEl = document.getElementById('cropOrientationInfo');
       if (infoEl) {
-        infoEl.textContent = `${orientation === 'landscape' ? 'Horizontal' : 'Vertical'}: ${wIn}×${hIn}" (${Math.round(wIn * 300)}×${Math.round(hIn * 300)} px a 300 DPI)`;
+        infoEl.textContent = `Horizontal fijo: ${wIn}×${hIn}" (${Math.round(wIn * 300)}×${Math.round(hIn * 300)} px a 300 DPI)`;
       }
 
       const canvas = document.getElementById('cropPreviewCanvas');
-      const maxDim = 380;
-      if (wIn >= hIn) {
-        canvas.width = maxDim;
-        canvas.height = Math.round(maxDim * (hIn / wIn));
-      } else {
-        canvas.height = 290;
-        canvas.width = Math.round(290 * (wIn / hIn));
-      }
+      const maxDim = 390;
+      canvas.width = maxDim;
+      canvas.height = Math.round(maxDim * (hIn / wIn));
 
       const ctx = canvas.getContext('2d');
       const img = new Image();
       img.onload = () => {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const pad = borderStyle === 'thin' ? 14 : (borderStyle === 'polaroid' ? 18 : 0);
-        const bottomPad = borderStyle === 'polaroid' ? 48 : pad;
-        const drawW = canvas.width - pad * 2;
-        const drawH = canvas.height - pad - bottomPad;
-
-        const scale = Math.max(drawW / img.width, drawH / img.height) * zoom;
-        const sw = drawW / scale;
-        const sh = drawH / scale;
-        const sx = (img.width - sw) / 2;
-        const sy = (img.height - sh) / 2;
-
-        ctx.drawImage(img, sx, sy, sw, sh, pad, pad, drawW, drawH);
-
-        if (borderStyle === 'polaroid' && caption) {
-          ctx.fillStyle = '#1e293b';
-          ctx.font = 'bold 13px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(caption, canvas.width / 2, canvas.height - 18);
-        }
+        drawAutoLandscapePhoto(ctx, img, canvas.width, canvas.height, {
+          zoom,
+          borderStyle,
+          caption,
+          isFinal300Dpi: false
+        });
       };
       img.src = item.dataUrl;
     }
 
     function saveCropChanges() {
       if (currentCropIndex < 0) return;
-      photoItems[currentCropIndex].orientation = document.getElementById('cropOrientationSelect')?.value || 'landscape';
+      photoItems[currentCropIndex].orientation = 'landscape';
       photoItems[currentCropIndex].zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
       photoItems[currentCropIndex].borderStyle = document.getElementById('cropBorderSelect').value;
       photoItems[currentCropIndex].caption = document.getElementById('cropCaptionInput').value;
@@ -1286,8 +1301,7 @@
 
     async function renderFinal300DpiDataUrl(item) {
       const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
-      const orientation = item.orientation || 'landscape';
-      const { wIn, hIn } = getOrientedDimensionsInches(sizeObj, orientation);
+      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
       const targetW = Math.round(wIn * 300);
       const targetH = Math.round(hIn * 300);
 
@@ -1298,31 +1312,12 @@
           canvas.width = targetW;
           canvas.height = targetH;
           const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, targetW, targetH);
-
-          const borderStyle = item.borderStyle || 'none';
-          const zoom = Number(item.zoom || 1);
-          const pad = borderStyle === 'thin' ? 60 : (borderStyle === 'polaroid' ? 90 : 0);
-          const bottomPad = borderStyle === 'polaroid' ? 260 : pad;
-          const drawW = targetW - pad * 2;
-          const drawH = targetH - pad - bottomPad;
-
-          const scale = Math.max(drawW / img.width, drawH / img.height) * zoom;
-          const sw = drawW / scale;
-          const sh = drawH / scale;
-          const sx = (img.width - sw) / 2;
-          const sy = (img.height - sh) / 2;
-
-          ctx.drawImage(img, sx, sy, sw, sh, pad, pad, drawW, drawH);
-
-          if (borderStyle === 'polaroid' && item.caption) {
-            ctx.fillStyle = '#1e293b';
-            ctx.font = 'bold 68px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(item.caption, targetW / 2, targetH - 95);
-          }
-
+          drawAutoLandscapePhoto(ctx, img, targetW, targetH, {
+            zoom: Number(item.zoom || 1),
+            borderStyle: item.borderStyle || 'none',
+            caption: item.caption || '',
+            isFinal300Dpi: true
+          });
           resolve(canvas.toDataURL('image/jpeg', 0.95));
         };
         img.onerror = () => resolve(item.dataUrl);
