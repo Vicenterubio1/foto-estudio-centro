@@ -593,7 +593,11 @@
       <div class="p-6 space-y-5">
         <div id="cashierOrdersWorkspace" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="cashierStatsLabel" class="text-xs font-semibold text-slate-600">0 órdenes pendientes de pago</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="cashierStatsLabel" class="text-xs font-semibold text-slate-600">0 órdenes pendientes</span>
+              <button type="button" id="cashierFilterPendingBtn" onclick="setCashierListFilter('pending')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Pendientes</button>
+              <button type="button" id="cashierFilterAllBtn" onclick="setCashierListFilter('all')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Todas</button>
+            </div>
             <div class="flex items-center gap-2">
               <button onclick="refreshOrdersFromCloud()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold hover:bg-slate-50">Actualizar</button>
               <button onclick="logoutCashierSession()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100">Cerrar sesión</button>
@@ -1276,6 +1280,7 @@
     let proPhotographers = [];
     let ordersStore = [];
     let productionStageFilter = 'all';
+    let cashierListFilter = 'pending';
 
     let uploadedPhotos = [];
     let deliveryMode = 'store';
@@ -2958,22 +2963,48 @@
       showToast('Sesión de Caja cerrada.');
     }
 
+    function setCashierListFilter(filter) {
+      cashierListFilter = filter;
+      const pBtn = document.getElementById('cashierFilterPendingBtn');
+      const aBtn = document.getElementById('cashierFilterAllBtn');
+      if (pBtn && aBtn) {
+        pBtn.className = filter === 'pending'
+          ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold';
+        aBtn.className = filter === 'all'
+          ? 'px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold';
+      }
+      renderCashierOrdersList();
+    }
+
     function renderCashierOrdersList() {
       const listEl = document.getElementById('cashierOrdersList');
       const statsEl = document.getElementById('cashierStatsLabel');
       if (!listEl) return;
 
-      const pendingCount = ordersStore.filter((o) => o.paymentStatus !== 'paid').length;
+      const isActionableInCashier = (o) =>
+        o.paymentStatus !== 'paid' || (!o.invoiceNumber && o.labStatus !== 'delivered');
+
+      const pendingCount = ordersStore.filter(isActionableInCashier).length;
       if (statsEl) {
-        statsEl.textContent = `${pendingCount} orden${pendingCount === 1 ? '' : 'es'} pendiente${pendingCount === 1 ? '' : 's'} de cobro • ${ordersStore.length} totales`;
+        statsEl.textContent = `${pendingCount} pendiente${pendingCount === 1 ? '' : 's'} • ${ordersStore.length} totales`;
       }
 
-      if (ordersStore.length === 0) {
-        listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">No hay órdenes registradas todavía.</div>';
+      const visibleOrders = cashierListFilter === 'all'
+        ? ordersStore
+        : ordersStore.filter(isActionableInCashier);
+
+      if (visibleOrders.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${
+          cashierListFilter === 'pending'
+            ? 'No hay órdenes pendientes de cobro ni de facturación.'
+            : 'No hay órdenes registradas todavía.'
+        }</div>`;
         return;
       }
 
-      listEl.innerHTML = ordersStore
+      listEl.innerHTML = visibleOrders
         .map((order) => {
           const isPaid = order.paymentStatus === 'paid';
           const modeLabel =
@@ -3010,7 +3041,7 @@
                        ${
                          !order.invoiceNumber
                            ? `<button type="button" onclick="openBillingForOrderFromCashier('${escapeHtml(order.id)}')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">🧾 Facturar</button>`
-                           : ''
+                           : `<span class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">✓ Facturada</span>`
                        }`
                     : `<button type="button" onclick="confirmOrderPaymentInCashier('${escapeHtml(order.id)}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xs">Confirmar Pago → Producción</button>`
                 }
@@ -3926,12 +3957,13 @@
           if (linkedOrd) {
             linkedOrd.invoiceNumber = numFacturaCompleto;
           }
-          if (supabaseClient) {
+          if (sessionAuth.staffPin || sessionAuth.adminPin) {
             try {
-              await supabaseClient
-                .from('orders')
-                .update({ invoice_number: numFacturaCompleto })
-                .eq('id', sarLinkedOrderId);
+              await callSupabaseRpc('staff_link_invoice_to_order', {
+                p_staff_pin: sessionAuth.staffPin || sessionAuth.adminPin,
+                p_order_id: sarLinkedOrderId,
+                p_invoice_number: numFacturaCompleto
+              });
             } catch (e) {}
           }
         }
@@ -3943,6 +3975,7 @@
         limpiarCarritoSar();
         await cargarHistorialFacturasSar();
         populateBillingOrdersDropdown();
+        renderCashierOrdersList();
         renderLabOrdersList();
 
         const formatoPref = document.getElementById('formato-impresion')?.value || 'TICKET';
