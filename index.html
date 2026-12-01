@@ -1325,59 +1325,6 @@
       });
     }
 
-    function closeCropModal() {
-      document.getElementById('cropModal').classList.add('hidden');
-      currentCropIndex = -1;
-    }
-
-    function updateCropPreview() {
-      if (currentCropIndex < 0) return;
-      const item = photoItems[currentCropIndex];
-      const zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
-      const borderStyle = document.getElementById('cropBorderSelect').value;
-      const caption = document.getElementById('cropCaptionInput').value;
-
-      document.getElementById('polaroidCaptionBox').classList.toggle('hidden', borderStyle !== 'polaroid');
-
-      const canvas = document.getElementById('cropPreviewCanvas');
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const pad = borderStyle === 'thin' ? 16 : (borderStyle === 'polaroid' ? 20 : 0);
-        const bottomPad = borderStyle === 'polaroid' ? 56 : pad;
-        const drawW = canvas.width - pad * 2;
-        const drawH = canvas.height - pad - bottomPad;
-
-        const scale = Math.max(drawW / img.width, drawH / img.height) * zoom;
-        const sw = drawW / scale;
-        const sh = drawH / scale;
-        const sx = (img.width - sw) / 2;
-        const sy = (img.height - sh) / 2;
-
-        ctx.drawImage(img, sx, sy, sw, sh, pad, pad, drawW, drawH);
-
-        if (borderStyle === 'polaroid' && caption) {
-          ctx.fillStyle = '#1e293b';
-          ctx.font = 'bold 14px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(caption, canvas.width / 2, canvas.height - 22);
-        }
-      };
-      img.src = item.dataUrl;
-    }
-
-    function saveCropChanges() {
-      if (currentCropIndex < 0) return;
-      photoItems[currentCropIndex].zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
-      photoItems[currentCropIndex].borderStyle = document.getElementById('cropBorderSelect').value;
-      photoItems[currentCropIndex].caption = document.getElementById('cropCaptionInput').value;
-      renderPhotoItems();
-      closeCropModal();
-    }
-
     // =========================================================================
     // ENVÍO DE ORDEN A SUPABASE
     // =========================================================================
