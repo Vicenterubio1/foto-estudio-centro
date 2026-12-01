@@ -1253,6 +1253,7 @@
     };
     let sarDb = null;
     let sarEmpresaActual = null;
+    let sarSucursalActual = null;
     let sarPuntoEmisionActual = null;
     let sarRangoCaiActual = null;
     let sarCatalogoProductos = [];
@@ -3391,6 +3392,16 @@
             .limit(1);
           if (errPto) throw errPto;
           sarPuntoEmisionActual = puntos?.[0] || null;
+          sarSucursalActual = sarPuntoEmisionActual?.sucursales || null;
+
+          if (!sarSucursalActual) {
+            const { data: sucs } = await client
+              .from('sucursales')
+              .select('*')
+              .eq('empresa_id', sarEmpresaActual.id)
+              .limit(1);
+            sarSucursalActual = sucs?.[0] || null;
+          }
 
           if (sarPuntoEmisionActual) {
             const { data: rangos, error: errCai } = await client
@@ -3847,14 +3858,20 @@
           sarRangoCaiActual.correlativo_actual = siguienteCorr;
         } else {
           const nextNum = Math.max(1, parseInt(sarState.nextNumber, 10) || 1);
-          const prefixMatch = String(sarState.rangeFrom || '000-001-01-00000001').match(/^(.*-)[0-9]+$/);
-          const prefix = prefixMatch ? prefixMatch[1] : '000-001-01-';
-          numFacturaCompleto = `${prefix}${String(nextNum).padStart(8, '0')}`;
+          const prefixMatch = String(sarState.rangeFrom || '').match(/^(.*-)\d+$/);
+          const pref = prefixMatch ? prefixMatch[1] : '000-001-01-';
+          numFacturaCompleto = `${pref}${String(nextNum).padStart(8, '0')}`;
           sarState.nextNumber = nextNum + 1;
+        }
+
+        const sucursalIdUsar = sarPuntoEmisionActual?.sucursal_id || sarSucursalActual?.id || null;
+        if (!sucursalIdUsar) {
+          throw new Error('No se encontró una sucursal activa para esta empresa en facturacion_sar.');
         }
 
         const facturaPayload = {
           empresa_id: sarEmpresaActual.id,
+          sucursal_id: sucursalIdUsar,
           punto_emision_id: sarPuntoEmisionActual?.id || null,
           rango_cai_id: sarRangoCaiActual?.id || null,
           numero_factura_completo: numFacturaCompleto,
