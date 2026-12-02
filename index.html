@@ -186,7 +186,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="headerLabName" class="text-lg font-extrabold tracking-tight text-white">Master Color</h1>
             <span id="cloudStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              ● Conectando...
+              ● Conectado
             </span>
             <span id="kioskModeBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
               🖥️ Modo Kiosko en Tienda
@@ -337,7 +337,6 @@
         <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
 
-      <!-- Selector rápido de rol -->
       <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
         <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
           💵 Caja
@@ -403,7 +402,7 @@
     </div>
   </div>
 
-  <!-- MODAL PRIVADO DE LABORATORIO / ERP (PRODUCCIÓN, FACTURACIÓN SAR Y ADMINISTRACIÓN) -->
+  <!-- MODAL PRIVADO DE LABORATORIO / ERP -->
   <div id="labPanelModal" class="hidden fixed inset-0 bg-slate-950/75 z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-slate-950 text-white px-6 py-4 flex items-center justify-between flex-wrap gap-3">
@@ -428,7 +427,6 @@
         </div>
       </div>
 
-      <!-- PESTAÑAS DEL PANEL ERP -->
       <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 flex-wrap">
         <button type="button" id="tabBtnCashierQuick" onclick="openCashierFromLab()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-2xs transition">
           💵 Caja
@@ -453,7 +451,6 @@
         </button>
       </div>
 
-      <!-- CONTENIDO DE PESTAÑAS -->
       <div class="p-6 overflow-y-auto custom-scroll flex-1 space-y-6">
 
         <!-- PESTAÑA 1: PRODUCCIÓN -->
@@ -472,7 +469,6 @@
 
         <!-- PESTAÑA 2: FACTURACIÓN SAR HONDURAS -->
         <div id="tabContentBilling" class="hidden space-y-5">
-          <!-- Cabecera fiscal SAR -->
           <div class="bg-slate-950 text-white rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
             <div>
               <div id="sar-hdr-empresa" class="text-sm font-extrabold">Master Color • RTN: ---</div>
@@ -493,9 +489,7 @@
 
           <div id="sar-alerta-msg" class="hidden p-3 rounded-xl text-xs font-bold"></div>
 
-          <!-- Formulario de Facturación SAR a ancho completo -->
           <div class="space-y-4">
-            <!-- 1. Datos del Cliente y Orden -->
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">1. Cliente y Orden de Laboratorio</h4>
@@ -556,7 +550,6 @@
               </div>
             </div>
 
-            <!-- 2. Detalle Factura SAR (Doc. Tipo 01) -->
             <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">2. Detalle Factura SAR (Doc. Tipo 01)</h4>
@@ -620,7 +613,6 @@
             </div>
           </div>
 
-          <!-- Historial de Facturas Emitidas SAR -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-sm font-extrabold text-slate-900">Facturas Emitidas (facturacion_sar.facturas)</h4>
@@ -750,7 +742,6 @@
         <canvas id="cropPreviewCanvas" width="420" height="280" class="max-w-full rounded shadow cursor-grab active:cursor-grabbing touch-none"></canvas>
       </div>
 
-      <!-- Barra de arrastre y centrar -->
       <div class="border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
         <span class="text-xs font-medium text-slate-600">Arrastra la fotografía en el marco para ajustar el encuadre</span>
         <button type="button" onclick="centerCropPan()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
@@ -758,7 +749,6 @@
         </button>
       </div>
 
-      <!-- Zoom y Filtro de color -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-center">
         <div>
           <label id="cropZoomLabel" class="block font-bold text-slate-700 mb-1.5">Zoom 100% (arrastra la foto para mover)</label>
@@ -775,7 +765,6 @@
         </div>
       </div>
 
-      <!-- Panel de Espejo, Borde y Texto -->
       <div class="border border-slate-200 rounded-2xl p-4 space-y-3.5 bg-slate-50/50 text-xs">
         <div class="flex items-center gap-2">
           <button type="button" id="btnCropMirror" onclick="toggleCropMirror()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition">
@@ -1872,7 +1861,6 @@
           return;
         }
 
-        // Intentar como Fotógrafo Pro
         const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
           p_username: userRaw,
           p_password: pass
@@ -3515,4 +3503,52 @@
         const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
         const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISEIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
         const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
-        const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS',
+        const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+        if (n === 0) return '';
+        if (n === 100) return 'CIEN';
+        let texto = '';
+        const c = Math.floor(n / 100);
+        const resto = n % 100;
+        if (c > 0) texto += centenas[c] + ' ';
+        if (resto >= 10 && resto <= 19) {
+          texto += especiales[resto - 10];
+        } else if (resto >= 21 && resto <= 29) {
+          texto += 'VEINTI' + unidades[resto - 20];
+        } else {
+          const d = Math.floor(resto / 10);
+          const u = resto % 10;
+          if (d > 0) texto += decenas[d] + (u > 0 ? ' Y ' : '');
+          if (u > 0) texto += unidades[u];
+        }
+        return texto.trim();
+      }
+
+      if (entero === 0) return `CERO LEMPIRAS CON ${centavosStr}/100`;
+      const millones = Math.floor(entero / 1000000);
+      const miles = Math.floor((entero % 1000000) / 1000);
+      const cientos = entero % 1000;
+      let res = '';
+      if (millones > 0) res += (millones === 1 ? 'UN MILLON ' : convertirGrupo(millones) + ' MILLONES ');
+      if (miles > 0) res += (miles === 1 ? 'MIL ' : convertirGrupo(miles) + ' MIL ');
+      if (cientos > 0) res += convertirGrupo(cientos);
+      return `${res.trim()} LEMPIRAS CON ${centavosStr}/100`;
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      cargarPreferenciaFormatoSar();
+      syncConsumidorFinalBtnState();
+      await loadPublicStudioConfig();
+      await loadPricingConfig();
+
+      const badge = document.getElementById('cloudStatusBadge');
+      if (badge) {
+        badge.textContent = '● Nube Activa (300 DPI)';
+      }
+    });
+  </script>
+</body>
+</html>
