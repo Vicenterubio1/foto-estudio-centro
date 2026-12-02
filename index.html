@@ -2169,7 +2169,12 @@
       }
 
       container.innerHTML = paidOrders.map((o) => {
-        const itemsSummary = o.items.map((it) => `${it.quantity}× ${it.sizeLabel} (${it.paperType})`).join(', ');
+        const itemsSummary = (o.items || []).map((it) => {
+          const qty = it.quantity || it.qty || 1;
+          const lbl = it.sizeLabel || it.sizeKey || it.size || 'Foto';
+          const pap = it.paperType || it.paper || 'Brillante';
+          return `${qty}× ${lbl} (${pap})`;
+        }).join(', ');
         return `
           <div class="border border-slate-200 rounded-2xl p-4 bg-white flex items-center justify-between flex-wrap gap-3">
             <div class="space-y-1">
@@ -2201,6 +2206,10 @@
 
               <button type="button" onclick="markOrderDelivered('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
                 ✅ Entregado
+              </button>
+
+              <button type="button" onclick="deleteOrderInLab('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                🗑️ Eliminar
               </button>
             </div>
           </div>
@@ -2261,11 +2270,37 @@
           p_staff_pin: activeStaffPin,
           p_order_id: orderId
         });
-        if (error) throw error;
-        showToast('Orden marcada como entregada e imágenes purgadas.');
+        if (error) {
+          // Respaldo automático si aún no se ha ejecutado el SQL actualizado en Supabase
+          const { error: fallbackErr } = await fotoDb.rpc('lab_update_production_stage', {
+            p_staff_pin: activeStaffPin,
+            p_order_id: orderId,
+            p_stage: 'entregado'
+          });
+          if (fallbackErr) throw error;
+        }
+        ordersStore = ordersStore.map((o) =>
+          o.id === orderId ? { ...o, status: 'entregado', productionStage: 'entregado' } : o
+        );
+        renderLabOrders();
+        showToast('Orden marcada como entregada y retirada de la cola.');
         await syncOrdersFromCloud(false);
       } catch (err) {
         showToast('Error al marcar entregada: ' + err.message);
+      }
+    }
+
+    async function deleteOrderInLab(orderId, orderCode) {
+      try {
+        const { error } = await fotoDb.rpc('cashier_cancel_order', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId
+        });
+        if (error) throw error;
+        showToast(`Orden ${orderCode} eliminada.`);
+        await syncOrdersFromCloud(false);
+      } catch (err) {
+        showToast('Error al eliminar orden: ' + err.message);
       }
     }
 
