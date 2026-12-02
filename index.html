@@ -643,7 +643,12 @@
         <!-- PESTAÑA 4: PRODUCTOS Y TARIFAS -->
         <div id="tabContentPricing" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-            <h4 class="text-sm font-extrabold text-slate-900">Agregar Nuevo Tamaño o Producto (300 DPI)</h4>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 id="pricingFormTitle" class="text-sm font-extrabold text-slate-900">Agregar Nuevo Tamaño o Producto (300 DPI)</h4>
+              <button type="button" id="btnCancelPricingEdit" onclick="cancelEditPricingItem()" class="hidden text-xs font-bold text-slate-600 hover:text-slate-900 underline">
+                Cancelar edición
+              </button>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
               <input type="text" id="newSizeKey" placeholder="Clave (ej. 11×14)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
               <input type="text" id="newSizeLabel" placeholder='Etiqueta (ej. 11×14")' class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
@@ -652,7 +657,7 @@
               <input type="number" id="newSizePrice" step="0.01" placeholder="Precio Público L" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
               <input type="number" id="newSizeProPrice" step="0.01" placeholder="Precio Pro L" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
             </div>
-            <button type="button" onclick="addPricingItem()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Agregar Producto</button>
+            <button type="button" id="btnSavePricingItem" onclick="addPricingItem()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Agregar Producto</button>
           </div>
           <div id="pricingAdminList" class="space-y-2"></div>
         </div>
@@ -2381,12 +2386,54 @@
         <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2 text-xs">
           <div>
             <strong>${escapeHtml(s.label)}</strong> (${escapeHtml(s.key)}) •
+            ${Number(s.widthIn)}×${Number(s.heightIn)}" •
             Público: <strong>L ${Number(s.price).toFixed(2)}</strong> •
             Pro: <strong>L ${Number(s.proPrice).toFixed(2)}</strong>
           </div>
-          <button type="button" onclick="deletePricingItem('${escapeHtml(s.key)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Quitar</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="editPricingItem('${escapeHtml(s.key)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold">✏️ Editar</button>
+            <button type="button" onclick="deletePricingItem('${escapeHtml(s.key)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Quitar</button>
+          </div>
         </div>
       `).join('');
+    }
+
+    function editPricingItem(sizeKey) {
+      const item = printSizes.find((s) => s.key === sizeKey);
+      if (!item) return;
+
+      const keyInput = document.getElementById('newSizeKey');
+      keyInput.value = item.key;
+      keyInput.readOnly = true;
+      keyInput.classList.add('bg-slate-100', 'text-slate-600');
+
+      document.getElementById('newSizeLabel').value = item.label;
+      document.getElementById('newSizeW').value = item.widthIn;
+      document.getElementById('newSizeH').value = item.heightIn;
+      document.getElementById('newSizePrice').value = item.price;
+      document.getElementById('newSizeProPrice').value = item.proPrice;
+
+      document.getElementById('pricingFormTitle').textContent = `Editando Producto: ${item.label}`;
+      document.getElementById('btnSavePricingItem').textContent = '💾 Guardar Cambios';
+      document.getElementById('btnCancelPricingEdit').classList.remove('hidden');
+      document.getElementById('newSizeLabel').focus();
+    }
+
+    function cancelEditPricingItem() {
+      const keyInput = document.getElementById('newSizeKey');
+      keyInput.value = '';
+      keyInput.readOnly = false;
+      keyInput.classList.remove('bg-slate-100', 'text-slate-600');
+
+      document.getElementById('newSizeLabel').value = '';
+      document.getElementById('newSizeW').value = '';
+      document.getElementById('newSizeH').value = '';
+      document.getElementById('newSizePrice').value = '';
+      document.getElementById('newSizeProPrice').value = '';
+
+      document.getElementById('pricingFormTitle').textContent = 'Agregar Nuevo Tamaño o Producto (300 DPI)';
+      document.getElementById('btnSavePricingItem').textContent = '+ Agregar Producto';
+      document.getElementById('btnCancelPricingEdit').classList.add('hidden');
     }
 
     async function addPricingItem() {
@@ -2413,13 +2460,10 @@
           p_pro_price: proPrice
         });
         if (error) throw error;
-        document.getElementById('newSizeKey').value = '';
-        document.getElementById('newSizeLabel').value = '';
-        document.getElementById('newSizePrice').value = '';
-        document.getElementById('newSizeProPrice').value = '';
+        cancelEditPricingItem();
         await loadPricingConfig();
         renderAdminPricingList();
-        showToast('Producto agregado al catálogo y a Facturación SAR.');
+        showToast('Catálogo actualizado y sincronizado con Facturación SAR.');
       } catch (err) {
         showToast(err.message);
       }
