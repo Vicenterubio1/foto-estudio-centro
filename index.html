@@ -332,15 +332,34 @@
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
-          <p class="text-xs text-slate-500">Ingresa tu usuario y contraseña asignados</p>
+          <p class="text-xs text-slate-500">Selecciona tu área o ingresa tu usuario asignado</p>
         </div>
         <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Selector rápido de rol -->
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
+          💵 Caja
+        </button>
+        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+          🖨️ Impresión
+        </button>
+        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+          🖥️ Kiosko
+        </button>
+        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+          ⚙️ Admin
+        </button>
+        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+          ⭐ Pro
+        </button>
       </div>
 
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
-          <input type="text" id="loginUsernameInput" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
@@ -1332,7 +1351,6 @@
       ctx.fillStyle = borderStyle === 'none' ? '#ffffff' : (borderColor || '#ffffff');
       ctx.fillRect(0, 0, canvasW, canvasH);
 
-      // Escala real: 152.4 mm = 6 pulgadas (ancho estándar)
       const pxPerMm = canvasW / 152.4;
       const baseBorderPx = borderStyle === 'none' ? 0 : Math.round(Number(borderMm || 5) * pxPerMm);
       const polaroidExtraPx = borderStyle === 'polaroid'
@@ -1346,7 +1364,6 @@
 
       if (borderStyle === 'polaroid') {
         if (wasRotatedFromPortrait) {
-          // Foto vertical acostada (cabeza a la derecha, pies a la izquierda): franja Polaroid en los pies (izquierda) o arriba (derecha)
           if (textPos === 'top') {
             padRight = polaroidExtraPx;
           } else {
@@ -1400,7 +1417,6 @@
         ctx.font = `bold ${scaledFontPx}px Inter, sans-serif`;
 
         if (wasRotatedFromPortrait) {
-          // Texto centrado y alineado con la orientación de la foto rotada (cabeza a la derecha, pies a la izquierda)
           const tx = textPos === 'top'
             ? (borderStyle === 'polaroid' ? canvasW - padRight / 2 : padLeft + drawW - scaledFontPx * 1.1)
             : (borderStyle === 'polaroid' ? padLeft / 2 : padLeft + scaledFontPx * 1.1);
@@ -1760,15 +1776,37 @@
     // =========================================================================
     // ACCESO UNIFICADO POR ROL (CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
     // =========================================================================
+    function selectLoginRole(role) {
+      const userInput = document.getElementById('loginUsernameInput');
+      const passInput = document.getElementById('loginPasswordInput');
+
+      document.querySelectorAll('.role-chip').forEach((btn) => {
+        btn.className = 'role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
+      });
+      const activeBtn = document.getElementById('roleBtn-' + role);
+      if (activeBtn) {
+        activeBtn.className = 'role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
+      }
+
+      if (role === 'pro') {
+        userInput.value = '';
+        userInput.placeholder = 'Escribe tu usuario Fotógrafo Pro';
+        userInput.focus();
+      } else {
+        userInput.value = role;
+        passInput.focus();
+      }
+    }
+
     function handleUnifiedAccessClick() {
       if (isKioskMode) {
         setKioskMode(false);
         return;
       }
-      document.getElementById('loginUsernameInput').value = '';
+      selectLoginRole('caja');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('loginUsernameInput').focus(), 50);
+      setTimeout(() => document.getElementById('loginPasswordInput').focus(), 50);
     }
 
     function closeLoginModal() {
@@ -1790,7 +1828,7 @@
       btn.textContent = 'Verificando...';
 
       try {
-        if (user === 'caja' || user === 'laboratorio' || user === 'lab' || user === 'kiosko') {
+        if (user === 'caja' || user === 'laboratorio' || user === 'lab' || user === 'impresion' || user === 'kiosko') {
           const { data: staffOk, error: errStaff } = await fotoDb.rpc('verify_staff_pin', { p_pin: pass });
           if (errStaff) throw errStaff;
           if (!staffOk) {
@@ -1816,7 +1854,7 @@
           return;
         }
 
-        if (user === 'admin') {
+        if (user === 'admin' || user === 'administrador') {
           const { data: adminOk, error: errAdmin } = await fotoDb.rpc('verify_admin_pin', { p_pin: pass });
           if (errAdmin) throw errAdmin;
           if (!adminOk) {
@@ -2291,7 +2329,6 @@
           p_order_id: orderId
         });
         if (error) {
-          // Respaldo automático si aún no se ha ejecutado el SQL actualizado en Supabase
           const { error: fallbackErr } = await fotoDb.rpc('lab_update_production_stage', {
             p_staff_pin: activeStaffPin,
             p_order_id: orderId,
@@ -2936,7 +2973,6 @@
       btn.textContent = 'Emitiendo factura SAR...';
 
       try {
-        // Obtener correlativo siguiente actualizado desde rangos_cai
         const { data: rangoDb, error: errRango } = await sarDb
           .from('rangos_cai')
           .select('*')
@@ -2955,7 +2991,6 @@
         const rangoTexto = `${prefijo}-${String(rangoDb.correlativo_inicial).padStart(8, '0')} al ${prefijo}-${String(rangoDb.correlativo_final).padStart(8, '0')}`;
         const textoLetras = numeroALetrasLempirasSar(totales.total);
 
-        // Resolver sucursal_id obligatoria
         let sucursalId = sarPuntoEmisionActual.sucursal_id || sarPuntoEmisionActual.sucursales?.id || null;
         if (!sucursalId) {
           const { data: sucList } = await sarDb
@@ -3006,7 +3041,6 @@
 
         if (errFac) throw errFac;
 
-        // Guardar detalle de ítems en factura_detalle
         const detalleRows = sarCarrito.map((it) => {
           const sub = Number(((it.cantidad * it.precio_unitario) - (it.descuento || 0)).toFixed(2));
           return {
@@ -3022,7 +3056,6 @@
         });
         await sarDb.from('factura_detalle').insert(detalleRows);
 
-        // Actualizar correlativo_actual en rangos_cai
         await sarDb
           .from('rangos_cai')
           .update({ correlativo_actual: siguienteNum })
@@ -3030,7 +3063,6 @@
 
         sarRangoCaiActual.correlativo_actual = siguienteNum;
 
-        // Vincular factura a la orden en foto_estudio mediante RPC protegido
         if (sarLinkedOrderId && activeStaffPin) {
           await fotoDb.rpc('staff_link_invoice_to_order', {
             p_staff_pin: activeStaffPin,
@@ -3362,7 +3394,6 @@
       showToast('Pulso de apertura enviado a la gaveta de dinero.');
     }
 
-    // Configuración de Empresa SAR y Rango CAI
     function abrirModalEmpresaSar() {
       if (sarEmpresaActual) {
         document.getElementById('emp-sar-rtn').value = sarEmpresaActual.rtn || '';
@@ -3484,67 +3515,4 @@
         const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
         const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISEIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
         const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
-        const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
-
-        if (n === 0) return '';
-        if (n === 100) return 'CIEN';
-
-        let texto = '';
-        const c = Math.floor(n / 100);
-        const resto = n % 100;
-        if (c > 0) texto += centenas[c] + ' ';
-        if (resto > 0) {
-          if (resto < 10) texto += unidades[resto];
-          else if (resto < 20) texto += especiales[resto - 10];
-          else if (resto < 30) texto += resto === 20 ? 'VEINTE' : 'VEINTI' + unidades[resto - 20];
-          else {
-            const d = Math.floor(resto / 10);
-            const u = resto % 10;
-            texto += decenas[d] + (u > 0 ? ' Y ' + unidades[u] : '');
-          }
-        }
-        return texto.trim();
-      }
-
-      function convertirEntero(num) {
-        if (num === 0) return 'CERO';
-        let res = '';
-        const millones = Math.floor(num / 1000000);
-        const restoM = num % 1000000;
-        const miles = Math.floor(restoM / 1000);
-        const cientos = restoM % 1000;
-        if (millones > 0) res += (millones === 1 ? 'UN MILLON' : convertirGrupo(millones) + ' MILLONES') + ' ';
-        if (miles > 0) res += (miles === 1 ? 'UN MIL' : convertirGrupo(miles) + ' MIL') + ' ';
-        if (cientos > 0) res += convertirGrupo(cientos);
-        return res.trim();
-      }
-
-      const letras = convertirEntero(entero);
-      const moneda = entero === 1 ? 'LEMPIRA' : 'LEMPIRAS';
-      return `${letras} ${moneda} CON ${centavosStr}/100`;
-    }
-
-    // =========================================================================
-    // ARRANQUE INICIAL DE LA APLICACIÓN
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      const badge = document.getElementById('cloudStatusBadge');
-      try {
-        await loadPublicStudioConfig();
-        await loadPricingConfig();
-        cargarPreferenciaFormatoSar();
-        if (badge) {
-          badge.textContent = '● Nube Protegida (foto_estudio)';
-          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        }
-      } catch (err) {
-        console.error('Error en arranque:', err);
-        if (badge) {
-          badge.textContent = '● Modo Local';
-          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        }
-      }
-    });
-  </script>
-</body>
-</html>
+        const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS',
