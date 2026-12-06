@@ -1163,6 +1163,7 @@
             id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
             dataUrl: normalized.dataUrl,
+            previewDataUrl: normalized.dataUrl,
             wasRotatedFromPortrait: normalized.wasRotatedFromPortrait,
             sizeKey: defaultSize.key,
             paperType: 'Brillante',
@@ -1205,6 +1206,7 @@
         const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
         const unitPrice = getUnitPriceForSize(sizeObj);
         const lineTotal = unitPrice * item.quantity;
+        const thumbSrc = item.previewDataUrl || item.dataUrl;
 
         const sizeOptions = printSizes.map((s) => {
           const p = getUnitPriceForSize(s);
@@ -1213,7 +1215,7 @@
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-4 items-center shadow-2xs">
-            <img src="${item.dataUrl}" alt="Vista previa horizontal" class="w-28 h-20 object-cover rounded-xl border border-slate-200 shrink-0 bg-slate-900" />
+            <img src="${thumbSrc}" alt="Vista previa horizontal" class="w-32 h-24 object-contain rounded-xl border border-slate-300 shrink-0 bg-slate-900 p-0.5" />
             <div class="flex-1 w-full space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-800 truncate max-w-xs">${escapeHtml(item.fileName)}</span>
@@ -1249,8 +1251,9 @@
       }).join('');
     }
 
-    function updatePhotoSize(idx, sizeKey) {
+    async function updatePhotoSize(idx, sizeKey) {
       photoItems[idx].sizeKey = sizeKey;
+      photoItems[idx].previewDataUrl = await renderPhotoPreviewDataUrl(photoItems[idx], 320);
       renderPhotoItems();
       recalculateSummary();
     }
@@ -1602,7 +1605,42 @@
       img.src = item.dataUrl;
     }
 
-    function saveCropChanges() {
+    async function renderPhotoPreviewDataUrl(item, maxDim = 320) {
+      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
+      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
+      const targetW = maxDim;
+      const targetH = Math.max(40, Math.round(maxDim * (hIn / wIn)));
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          drawAutoLandscapePhoto(ctx, img, targetW, targetH, {
+            zoom: Number(item.zoom || 1),
+            panX: Number(item.panX || 0),
+            panY: Number(item.panY || 0),
+            filter: item.filter || 'none',
+            mirror: Boolean(item.mirror),
+            borderStyle: item.borderStyle || 'none',
+            borderMm: Number(item.borderMm || 5),
+            borderColor: item.borderColor || '#ffffff',
+            caption: item.caption || '',
+            textPos: item.textPos || 'bottom',
+            fontSize: Number(item.fontSize || 18),
+            textColor: item.textColor || '#0f172a',
+            wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
+          });
+          resolve(canvas.toDataURL('image/jpeg', 0.88));
+        };
+        img.onerror = () => resolve(item.dataUrl);
+        img.src = item.dataUrl;
+      });
+    }
+
+    async function saveCropChanges() {
       if (currentCropIndex < 0) return;
       const it = photoItems[currentCropIndex];
       it.orientation = 'landscape';
@@ -1618,8 +1656,10 @@
       it.textPos = document.getElementById('cropTextPosSelect').value;
       it.fontSize = parseInt(document.getElementById('cropFontSizeRange').value || '18', 10);
       it.textColor = document.getElementById('cropTextColorInput').value;
+      it.previewDataUrl = await renderPhotoPreviewDataUrl(it, 320);
       renderPhotoItems();
       closeCropModal();
+      showToast('Miniatura actualizada con los cambios.');
     }
 
     async function renderFinal300DpiDataUrl(item) {
@@ -1872,7 +1912,6 @@
           return;
         }
 
-        // Intentar como Fotógrafo Pro
         const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
           p_username: userRaw,
           p_password: pass
@@ -2214,7 +2253,7 @@
     }
 
     // =========================================================================
-    // PRODUCCIÓN Y DESCARGA ZIP 300 DPI
+    // PRODUCCIÓN Y DESCARGA ZIP 300 DPI (UN ARCHIVO POR CADA COPIA)
     // =========================================================================
     function renderLabOrders() {
       const container = document.getElementById('labOrdersList');
@@ -2302,9 +2341,15 @@
       order.items.forEach((it, idx) => {
         if (it.dataUrl && it.dataUrl.includes(',')) {
           const base64 = it.dataUrl.split(',')[1];
-          const safeName = `${idx + 1}_${it.sizeKey}_${it.quantity}copias_${it.fileName || 'foto.jpg'}`;
-          zip.file(safeName, base64, { base64: true });
-          added++;
+          const copies = Math.max(1, parseInt(it.quantity || it.qty || 1, 10));
+          const rawFileName = (it.fileName || 'foto.jpg').replace(/[^\w.\-]+/g, '_');
+
+          for (let c = 1; c <= copies; c++) {
+            const copyTag = copies > 1 ? `copia${c}de${copies}_` : '';
+            const safeName = `${idx + 1}_${it.sizeKey}_${copyTag}${rawFileName}`;
+            zip.file(safeName, base64, { base64: true });
+            added++;
+          }
         }
       });
 
@@ -2320,6 +2365,7 @@
       a.download = `${order.orderCode}_${order.customerName.replace(/\s+/g, '_')}_300DPI.zip`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast(`ZIP descargado con ${added} archivo(s) listos para imprimir.`);
     }
 
     async function markOrderDelivered(orderId) {
