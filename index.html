@@ -2086,9 +2086,10 @@
 
       container.innerHTML = listToShow.map((o) => {
         const isPaid = o.paymentStatus === 'paid';
+        const isDelivered = o.status === 'entregado' || o.productionStage === 'entregado';
         const hasInvoice = Boolean(String(o.invoiceNumber || '').trim());
         return `
-          <div class="border ${isPaid ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
+          <div class="border ${isDelivered ? 'border-slate-300 bg-slate-100/80' : (isPaid ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40')} rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-extrabold text-slate-900">${escapeHtml(o.orderCode)}</span>
@@ -2113,6 +2114,11 @@
                 <button type="button" onclick="cancelOrderInCashier('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
                   🗑️ Quitar
                 </button>
+              ` : isDelivered ? `
+                <span class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold">📦 Entregado</span>
+                <button type="button" onclick="cancelOrderInCashier('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                  🗑️ Quitar
+                </button>
               ` : `
                 <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ En Producción</span>
                 ${!hasInvoice ? `
@@ -2120,9 +2126,6 @@
                     🧾 Facturar
                   </button>
                 ` : ''}
-                <button type="button" onclick="cancelOrderInCashier('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
-                  🗑️ Quitar
-                </button>
               `}
             </div>
           </div>
