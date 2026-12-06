@@ -2064,11 +2064,11 @@
       }
 
       const listToShow = cashierFilterMode === 'pending'
-        ? ordersStore.filter((o) => o.paymentStatus !== 'paid' || !String(o.invoiceNumber || '').trim())
+        ? ordersStore.filter((o) => o.paymentStatus !== 'paid')
         : ordersStore;
 
       if (listToShow.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No hay órdenes en esta vista.</div>`;
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No hay órdenes pendientes de cobro en Caja.</div>`;
         return;
       }
 
