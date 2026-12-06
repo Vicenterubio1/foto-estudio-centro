@@ -3043,8 +3043,10 @@
         }
 
         const prefijo = rangoDb.prefijo || '000-001-01';
+        const inicioNum = rangoDb.correlativo_inicial ?? rangoDb.rango_inicial ?? 1;
+        const finNum = rangoDb.correlativo_final ?? rangoDb.rango_final ?? 500;
         const numeroFacturaCompleto = `${prefijo}-${String(siguienteNum).padStart(8, '0')}`;
-        const rangoTexto = `${prefijo}-${String(rangoDb.correlativo_inicial).padStart(8, '0')} al ${prefijo}-${String(rangoDb.correlativo_final).padStart(8, '0')}`;
+        const rangoTexto = `${prefijo}-${String(inicioNum).padStart(8, '0')} al ${prefijo}-${String(finNum).padStart(8, '0')}`;
         const textoLetras = numeroALetrasLempirasSar(totales.total);
 
         let sucursalId = sarPuntoEmisionActual.sucursal_id || sarPuntoEmisionActual.sucursales?.id || null;
@@ -3252,8 +3254,11 @@
         const ind = it.tipo_impuesto === 'EXENTO' ? 'E' : 'G';
         return `
           <tr>
-            <td>${it.cantidad} x ${escapeHtml(it.descripcion)} (${ind})</td>
-            <td style="text-align:right;">${sub.toFixed(2)}</td>
+            <td style="padding-top:3px;">
+              <div>${escapeHtml(it.descripcion)} (${ind})</div>
+              <div style="font-size:10px; color:#333;">${it.cantidad} x L ${Number(it.precio_unitario).toFixed(2)} c/u</div>
+            </td>
+            <td style="text-align:right; vertical-align:bottom; padding-top:3px;">L ${sub.toFixed(2)}</td>
           </tr>
         `;
       }).join('');
@@ -3264,6 +3269,18 @@
         <div class="center">RTN: ${escapeHtml(emp.rtn)}</div>
         <div class="center">${escapeHtml(emp.direccion)}</div>
         ${emp.telefono ? `<div class="center">Tel: ${escapeHtml(emp.telefono)}</div>` : ''}
+        <div class="line"></div>
+        <div class="center bold">FACTURA</div>
+        <div>No.: <span class="bold">${escapeHtml(fac.numero_factura_completo)}</span></div>
+        <div>CAI: ${escapeHtml(fac.cai_utilizado)}</div>
+        <div>Rango Autorizado: ${escapeHtml(fac.rango_autorizado_texto)}</div>
+        <div>Fecha Límite Emisión: ${escapeHtml(fac.fecha_limite_emision)}</div>
+        <div>Fecha Emisión: ${escapeHtml(fechaEmision)}</div>
+        <div class="line"></div>
+        <div>Cliente: ${escapeHtml(fac.cliente_nombre)}</div>
+        <div>RTN Cliente: ${escapeHtml(fac.cliente_rtn)}</div>
+        ${fac.es_exonerada ? `<div>Orden Exenta: ${escapeHtml(fac.orden_compra_exenta)}</div><div>Constancia: ${escapeHtml(fac.constancia_registro_exonerados)}</div>` : ''}
+        ${htmlItems ? `<div class="line"></div><table><thead><tr><th>Descripción / P. Unit.</th><th style="text-align:right;">Total</th></tr></thead><tbody>${htmlItems}</tbody></table>` : ''}
         <div class="line"></div>
         <div class="center bold">FACTURA</div>
         <div>No.: <span class="bold">${escapeHtml(fac.numero_factura_completo)}</span></div>
