@@ -197,13 +197,6 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <div id="customerSessionBanner" class="hidden items-center gap-2 bg-sky-500/15 border border-sky-400/40 text-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
-          <span>👤 Cliente: <strong id="customerUserNameDisplay"></strong></span>
-          <button type="button" onclick="logoutCustomerSession()" class="ml-2 px-2 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/50 text-white text-[11px]">
-            Salir
-          </button>
-        </div>
-
         <div id="proSessionBanner" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
           <span>⭐ Tarifas Fotógrafo Pro: <strong id="proUserNameDisplay"></strong></span>
           <button type="button" onclick="logoutProSession()" class="ml-2 px-2 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/50 text-white text-[11px]">
@@ -347,10 +340,7 @@
       </div>
 
       <!-- Selector rápido de rol -->
-      <div id="loginRoleChipsRow" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-        <button type="button" id="roleBtn-cliente" onclick="selectLoginRole('cliente')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
-          👤 Cliente
-        </button>
+      <div id="loginRoleChipsRow" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
         <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
           💵 Caja
         </button>
@@ -368,11 +358,11 @@
         </button>
       </div>
 
-      <!-- Formulario de Login estándar / Cliente / Pro -->
+      <!-- Formulario de Login -->
       <div id="standardLoginFormBox" class="space-y-3">
         <div>
-          <label id="loginUsernameLabel" class="block text-xs font-bold text-slate-600 mb-1">Usuario o Teléfono</label>
-          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o teléfono" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+          <label id="loginUsernameLabel" class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
+          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
@@ -381,47 +371,6 @@
 
         <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
           Ingresar
-        </button>
-
-        <div id="customerRegisterPromptBox" class="pt-2 border-t border-slate-200 text-center">
-          <p class="text-xs text-slate-500 mb-1.5">¿Aún no tienes cuenta de cliente para guardar tus datos?</p>
-          <button type="button" onclick="toggleCustomerRegisterMode(true)" class="w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs transition">
-            ✨ Crear Cuenta de Cliente Nuevo
-          </button>
-        </div>
-      </div>
-
-      <!-- Formulario de Registro de Nuevo Cliente (Oculto en Modo Kiosko) -->
-      <div id="customerRegisterFormBox" class="hidden space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nombre completo *</label>
-          <input type="text" id="regCustName" placeholder="Ej. María Fernanda López" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / WhatsApp *</label>
-            <input type="tel" id="regCustPhone" maxlength="9" oninput="formatHnPhoneInput(this)" placeholder="9999-9999" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Correo (opcional)</label>
-            <input type="email" id="regCustEmail" placeholder="correo@ejemplo.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Dirección de entrega (opcional)</label>
-          <input type="text" id="regCustAddress" placeholder="Colonia, bloque, casa y referencia" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Crea tu contraseña (mín. 4 caracteres) *</label>
-          <input type="password" id="regCustPass" placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitCustomerRegistration()" />
-        </div>
-
-        <button type="button" id="btnSubmitCustomerReg" onclick="submitCustomerRegistration()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition">
-          Registrarme y Continuar
-        </button>
-
-        <button type="button" onclick="toggleCustomerRegisterMode(false)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-          ← Volver a Iniciar Sesión
         </button>
       </div>
     </div>
@@ -492,6 +441,9 @@
         </button>
         <button type="button" id="tabBtnBilling" onclick="switchLabTab('billing')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
           🧾 Facturación SAR Honduras
+        </button>
+        <button type="button" id="tabBtnCustomers" onclick="switchLabTab('customers')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
+          👥 Clientes
         </button>
         <button type="button" id="tabBtnPros" onclick="switchLabTab('pros')" class="hidden px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
           ⭐ Fotógrafos Pro
@@ -648,57 +600,57 @@
                   <div class="flex justify-between"><span>ISV 15%:</span><span id="lbl-isv15-sar">L 0.00</span></div>
                   <div class="flex justify-between"><span>ISV 18%:</span><span id="lbl-isv18-sar">L 0.00</span></div>
                   <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-300 pt-1.5 mt-1">
-                    <span>TOTAL A PAGAR:</span><span id="lbl-total-sar" class="text-sky-700">L 0.00</span>
-                  </div>
-                  <div id="lbl-letras-sar" class="text-[11px] italic text-slate-500 pt-1">SON: CERO LEMPIRAS CON 00/100</div>
-                </div>
-
-                <div class="space-y-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Formato de Impresión</label>
-                    <select id="formato-impresion-sar" onchange="guardarPreferenciaFormatoSar()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
-                      <option value="TICKET">Ticket Térmico 80mm</option>
-                      <option value="CARTA">Tamaño Carta (Letter)</option>
-                    </select>
-                  </div>
-
-                  <button type="button" id="btn-emitir-sar" onclick="emitirFacturaSarOficial()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
-                    🧾 EMITIR FACTURA SAR
-                  </button>
-                </div>
-              </div>
+        <!-- PESTAÑA 3: DIRECTORIO Y ESTADÍSTICAS DE CLIENTES -->
+        <div id="tabContentCustomers" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Total Clientes Registrados</div>
+              <div id="statTotalCustomers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Órdenes Totales Acumuladas</div>
+              <div id="statTotalCustomerOrders" class="text-2xl font-extrabold text-sky-700 mt-1">0</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <div class="text-xs font-semibold text-slate-500">Clientes Recurrentes (2+ órdenes)</div>
+              <div id="statRepeatCustomers" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
             </div>
           </div>
 
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <h4 class="text-sm font-extrabold text-slate-900">Facturas Emitidas (facturacion_sar.facturas)</h4>
-              <div class="flex items-center gap-2">
-                <input type="text" id="buscar-factura-sar" oninput="filtrarHistorialSar()" placeholder="Buscar N° factura, cliente o RTN..." class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 w-56" />
-                <button type="button" onclick="cargarHistorialFacturasSar()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Actualizar</button>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">Base de Datos de Clientes (Registro Automático por Pedido)</h4>
+                <p class="text-xs text-slate-500">Cada pedido enviado registra o actualiza automáticamente la ficha del cliente por su teléfono.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="text" id="searchCustomersInput" oninput="filterCustomersTable()" placeholder="Buscar nombre o teléfono..." class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 w-52" />
+                <button type="button" onclick="loadCustomersDirectory(true)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🔄 Actualizar</button>
+                <button type="button" onclick="exportCustomersCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📥 Exportar CSV</button>
               </div>
             </div>
-            <div class="overflow-x-auto max-h-60 custom-scroll">
+
+            <div class="overflow-x-auto max-h-96 custom-scroll">
               <table class="w-full text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
                   <tr>
-                    <th class="p-2 text-left">N° Factura</th>
-                    <th class="p-2 text-left">Fecha</th>
-                    <th class="p-2 text-left">Cliente</th>
-                    <th class="p-2 text-left">RTN</th>
-                    <th class="p-2 text-right">Total</th>
-                    <th class="p-2 text-right">Reimprimir</th>
+                    <th class="p-2.5 text-left">Cliente</th>
+                    <th class="p-2.5 text-left">Teléfono / WhatsApp</th>
+                    <th class="p-2.5 text-left">Última Dirección</th>
+                    <th class="p-2.5 text-center">Órdenes</th>
+                    <th class="p-2.5 text-right">Total Comprado</th>
+                    <th class="p-2.5 text-left">Último Pedido</th>
                   </tr>
                 </thead>
-                <tbody id="tabla-historial-sar">
-                  <tr><td colspan="6" class="p-4 text-center text-slate-400">Cargando facturas...</td></tr>
+                <tbody id="customersDirectoryTableBody">
+                  <tr><td colspan="6" class="p-4 text-center text-slate-400">Cargando clientes...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- PESTAÑA 3: FOTÓGRAFOS PRO -->
+        <!-- PESTAÑA 4: FOTÓGRAFOS PRO -->
         <div id="tabContentPros" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <h4 class="text-sm font-extrabold text-slate-900">Registrar Nuevo Fotógrafo Pro</h4>
@@ -1061,9 +1013,9 @@
 
     let photoItems = [];
     let ordersStore = [];
+    let customersStore = [];
     let orderMode = 'pickup';
     let isKioskMode = false;
-    let activeCustomerUser = null;
     let activeProUser = null;
     let activeStaffPin = '';
     let activeAdminPin = '';
@@ -1814,139 +1766,18 @@
 
     function resetCurrentOrder() {
       photoItems = [];
-      if (activeCustomerUser) {
-        fillCustomerCheckoutFields(activeCustomerUser);
-      } else {
-        document.getElementById('custName').value = '';
-        document.getElementById('custPhone').value = '';
-        document.getElementById('custAddress').value = '';
-      }
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custAddress').value = '';
       document.getElementById('custNotes').value = '';
       document.getElementById('orderSuccessBox').classList.add('hidden');
       renderPhotoItems();
       recalculateSummary();
     }
 
-    function fillCustomerCheckoutFields(cust) {
-      if (!cust) return;
-      const nameEl = document.getElementById('custName');
-      const phoneEl = document.getElementById('custPhone');
-      const addrEl = document.getElementById('custAddress');
-      if (nameEl) nameEl.value = cust.name || '';
-      if (phoneEl) {
-        phoneEl.value = cust.phone || '';
-        formatHnPhoneInput(phoneEl);
-      }
-      if (addrEl && cust.address) {
-        addrEl.value = cust.address;
-      }
-    }
-
-    function applyCustomerSessionUI(cust) {
-      activeCustomerUser = cust;
-      const banner = document.getElementById('customerSessionBanner');
-      const nameDisp = document.getElementById('customerUserNameDisplay');
-      if (cust && banner && nameDisp) {
-        nameDisp.textContent = cust.name;
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-        fillCustomerCheckoutFields(cust);
-      } else if (banner) {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }
-    }
-
-    function logoutCustomerSession() {
-      activeCustomerUser = null;
-      applyCustomerSessionUI(null);
-      showToast('Sesión de cliente cerrada.');
-    }
-
     // =========================================================================
-    // ACCESO UNIFICADO POR ROL (CLIENTE, CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
+    // ACCESO UNIFICADO POR ROL (CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
     // =========================================================================
-    function toggleCustomerRegisterMode(showRegister) {
-      if (isKioskMode && showRegister) {
-        showToast('El registro de nuevos clientes no está disponible en Modo Kiosko.');
-        return;
-      }
-      const stdBox = document.getElementById('standardLoginFormBox');
-      const regBox = document.getElementById('customerRegisterFormBox');
-      const chipsRow = document.getElementById('loginRoleChipsRow');
-      const titleEl = document.getElementById('loginModalTitle');
-      const subEl = document.getElementById('loginModalSubtitle');
-
-      if (showRegister) {
-        stdBox.classList.add('hidden');
-        chipsRow.classList.add('hidden');
-        regBox.classList.remove('hidden');
-        titleEl.textContent = 'Registro de Cliente Nuevo';
-        subEl.textContent = 'Crea tu perfil para autocompletar tus datos en futuros pedidos';
-        setTimeout(() => document.getElementById('regCustName')?.focus(), 50);
-      } else {
-        regBox.classList.add('hidden');
-        chipsRow.classList.remove('hidden');
-        stdBox.classList.remove('hidden');
-        titleEl.textContent = 'Acceso al Sistema';
-        subEl.textContent = 'Selecciona tu área o ingresa con tu cuenta';
-      }
-    }
-
-    async function submitCustomerRegistration() {
-      if (isKioskMode) {
-        showToast('El registro no está habilitado en Modo Kiosko.');
-        return;
-      }
-      const name = document.getElementById('regCustName').value.trim();
-      const phoneInput = document.getElementById('regCustPhone');
-      formatHnPhoneInput(phoneInput);
-      const phone = phoneInput.value.trim();
-      const phoneDigits = phone.replace(/\D/g, '');
-      const email = document.getElementById('regCustEmail').value.trim();
-      const address = document.getElementById('regCustAddress').value.trim();
-      const password = document.getElementById('regCustPass').value;
-
-      if (!name || phoneDigits.length !== 8) {
-        showToast('Ingresa tu nombre completo y un teléfono válido de 8 dígitos.');
-        return;
-      }
-      if (!password || password.length < 4) {
-        showToast('Crea una contraseña de al menos 4 caracteres.');
-        return;
-      }
-
-      const btn = document.getElementById('btnSubmitCustomerReg');
-      btn.disabled = true;
-      btn.textContent = 'Registrando cuenta...';
-
-      try {
-        const { data, error } = await fotoDb.rpc('register_customer_account', {
-          p_name: name,
-          p_phone: phone,
-          p_email: email,
-          p_address: address,
-          p_password: password
-        });
-        if (error) throw error;
-
-        applyCustomerSessionUI(data);
-        document.getElementById('regCustName').value = '';
-        document.getElementById('regCustPhone').value = '';
-        document.getElementById('regCustEmail').value = '';
-        document.getElementById('regCustAddress').value = '';
-        document.getElementById('regCustPass').value = '';
-        closeLoginModal();
-        showToast(`¡Bienvenido ${data.name}! Tu cuenta ha sido registrada.`);
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || 'No se pudo completar el registro.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Registrarme y Continuar';
-      }
-    }
-
     function selectLoginRole(role) {
       const userInput = document.getElementById('loginUsernameInput');
       const passInput = document.getElementById('loginPasswordInput');
@@ -1960,12 +1791,7 @@
         activeBtn.className = 'role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
       }
 
-      if (role === 'cliente') {
-        labelEl.textContent = 'Teléfono o Correo registrado';
-        userInput.value = '';
-        userInput.placeholder = 'Ej. 9999-9999 o correo@ejemplo.com';
-        userInput.focus();
-      } else if (role === 'pro') {
+      if (role === 'pro') {
         labelEl.textContent = 'Usuario Fotógrafo Pro';
         userInput.value = '';
         userInput.placeholder = 'Escribe tu usuario Fotógrafo Pro';
@@ -1982,18 +1808,14 @@
         setKioskMode(false);
         return;
       }
-      toggleCustomerRegisterMode(false);
-      const regPrompt = document.getElementById('customerRegisterPromptBox');
-      if (regPrompt) regPrompt.classList.toggle('hidden', isKioskMode);
-      selectLoginRole('cliente');
+      selectLoginRole('caja');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('loginUsernameInput').focus(), 50);
+      setTimeout(() => document.getElementById('loginPasswordInput').focus(), 50);
     }
 
     function closeLoginModal() {
       document.getElementById('loginModal').classList.add('hidden');
-      toggleCustomerRegisterMode(false);
     }
 
     async function submitUnifiedLogin() {
@@ -2002,7 +1824,7 @@
       const pass = document.getElementById('loginPasswordInput').value;
 
       if (!user || !pass) {
-        showToast('Ingresa tu usuario/teléfono y contraseña.');
+        showToast('Ingresa tu usuario y contraseña.');
         return;
       }
 
@@ -2072,19 +1894,7 @@
           return;
         }
 
-        const { data: custData, error: errCust } = await fotoDb.rpc('verify_customer_login', {
-          p_identifier: userRaw,
-          p_password: pass
-        });
-        if (errCust) throw errCust;
-        if (custData && custData.id) {
-          applyCustomerSessionUI(custData);
-          closeLoginModal();
-          showToast(`¡Hola de nuevo, ${custData.name}! Tus datos se han cargado.`);
-          return;
-        }
-
-        showToast('Usuario, teléfono o contraseña no válidos.');
+        showToast('Usuario o contraseña no válidos.');
       } catch (err) {
         console.error(err);
         showToast(err.message || 'Error al iniciar sesión.');
@@ -2099,22 +1909,16 @@
       const badge = document.getElementById('kioskModeBadge');
       const btn = document.getElementById('btnUnifiedAccess');
       const deliveryGrp = document.getElementById('deliveryOptionsGroup');
-      const regPrompt = document.getElementById('customerRegisterPromptBox');
 
       if (enabled) {
-        if (activeCustomerUser) {
-          applyCustomerSessionUI(null);
-        }
         badge.classList.remove('hidden');
         deliveryGrp.classList.add('hidden');
-        if (regPrompt) regPrompt.classList.add('hidden');
         setOrderMode('pickup');
         btn.textContent = '🔓 Salir Kiosko';
-        showToast('Modo Kiosko en Tienda activado (registro de clientes deshabilitado).');
+        showToast('Modo Kiosko en Tienda activado.');
       } else {
         badge.classList.add('hidden');
         deliveryGrp.classList.remove('hidden');
-        if (regPrompt) regPrompt.classList.remove('hidden');
         btn.textContent = '🔑 Acceso';
         showToast('Modo Kiosko desactivado.');
       }
@@ -2344,7 +2148,7 @@
     }
 
     function switchLabTab(tab) {
-      const tabs = ['production', 'billing', 'pros', 'pricing', 'studio', 'security'];
+      const tabs = ['production', 'billing', 'customers', 'pros', 'pricing', 'studio', 'security'];
       tabs.forEach((t) => {
         const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
         const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -2353,6 +2157,127 @@
             ? 'px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold'
             : 'px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold';
         }
+        if (content) {
+          content.classList.toggle('hidden', t !== tab);
+        }
+      });
+
+      if (tab === 'billing') {
+        populateBillingOrdersDropdown();
+        populateSarCatalogDropdown();
+        syncOrdersFromCloud(false);
+        cargarHistorialFacturasSar();
+      } else if (tab === 'customers') {
+        loadCustomersDirectory(false);
+      } else if (tab === 'pros') {
+        loadAdminPhotographers();
+      } else if (tab === 'pricing') {
+        renderAdminPricingList();
+      } else if (tab === 'studio') {
+        document.getElementById('adminLabName').value = studioConfig.labName;
+        document.getElementById('adminLabInfo').value = studioConfig.labInfo;
+        document.getElementById('adminShippingCost').value = studioConfig.shippingCost;
+        document.getElementById('adminBankAccounts').value = studioConfig.bankAccounts.join('\n');
+      }
+    }
+
+    // =========================================================================
+    // DIRECTORIO Y MÉTRICAS DE CLIENTES (CRM AUTOMÁTICO)
+    // =========================================================================
+    async function loadCustomersDirectory(notify = false) {
+      if (!activeStaffPin) return;
+      const tbody = document.getElementById('customersDirectoryTableBody');
+      try {
+        const { data, error } = await fotoDb.rpc('staff_list_customers', { p_staff_pin: activeStaffPin });
+        if (error) throw error;
+        customersStore = data || [];
+
+        const totalCustomers = customersStore.length;
+        const totalOrders = customersStore.reduce((acc, c) => acc + Number(c.orders_count || 0), 0);
+        const repeatCustomers = customersStore.filter((c) => Number(c.orders_count || 0) >= 2).length;
+
+        document.getElementById('statTotalCustomers').textContent = String(totalCustomers);
+        document.getElementById('statTotalCustomerOrders').textContent = String(totalOrders);
+        document.getElementById('statRepeatCustomers').textContent = String(repeatCustomers);
+
+        filterCustomersTable();
+        if (notify) showToast(`Directorio actualizado (${totalCustomers} clientes).`);
+      } catch (err) {
+        console.error(err);
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-600">Ejecuta el script clientes_registro.sql en Supabase para activar esta tabla.</td></tr>`;
+        }
+        if (notify) showToast(err.message || 'Error cargando clientes.');
+      }
+    }
+
+    function filterCustomersTable() {
+      const tbody = document.getElementById('customersDirectoryTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('searchCustomersInput')?.value || '').trim().toLowerCase();
+
+      const filtered = customersStore.filter((c) =>
+        !q ||
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.phone || '').toLowerCase().includes(q) ||
+        (c.address || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay clientes registrados que coincidan con la búsqueda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c) => {
+        const lastDate = c.last_order_at ? new Date(c.last_order_at).toLocaleDateString('es-HN') : '---';
+        const phoneDigits = String(c.phone || '').replace(/\D/g, '');
+        const waLink = phoneDigits.length === 8 ? `https://wa.me/504${phoneDigits}` : '';
+        return `
+          <tr class="border-b border-slate-100 hover:bg-slate-50/70">
+            <td class="p-2.5 font-bold text-slate-900">${escapeHtml(c.name)}</td>
+            <td class="p-2.5 font-mono">
+              ${waLink
+                ? `<a href="${waLink}" target="_blank" rel="noopener" class="text-emerald-700 hover:underline font-bold">📱 ${escapeHtml(c.phone)}</a>`
+                : escapeHtml(c.phone)}
+            </td>
+            <td class="p-2.5 text-slate-600">${escapeHtml(c.address || 'Retiro en tienda')}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 font-extrabold">${Number(c.orders_count || 0)}</span>
+            </td>
+            <td class="p-2.5 text-right font-extrabold text-slate-900">L ${Number(c.total_spent || 0).toFixed(2)}</td>
+            <td class="p-2.5 text-slate-500">
+              <span class="font-bold text-slate-700">${escapeHtml(c.last_order_code || '-')}</span> • ${escapeHtml(lastDate)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCustomersCsv() {
+      if (!customersStore.length) {
+        showToast('No hay clientes para exportar.');
+        return;
+      }
+      const headers = ['Nombre', 'Telefono', 'Direccion', 'Ordenes', 'Total Comprado (L)', 'Ultimo Codigo', 'Ultima Fecha'];
+      const rows = customersStore.map((c) => [
+        `"${String(c.name || '').replace(/"/g, '""')}"`,
+        `"${String(c.phone || '')}"`,
+        `"${String(c.address || '').replace(/"/g, '""')}"`,
+        Number(c.orders_count || 0),
+        Number(c.total_spent || 0).toFixed(2),
+        `"${String(c.last_order_code || '')}"`,
+        `"${c.last_order_at ? new Date(c.last_order_at).toLocaleString('es-HN') : ''}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clientes_${studioConfig.labName.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Archivo CSV de clientes descargado.');
+    }
         if (content) {
           content.classList.toggle('hidden', t !== tab);
         }
