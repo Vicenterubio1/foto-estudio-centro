@@ -600,6 +600,56 @@
                   <div class="flex justify-between"><span>ISV 15%:</span><span id="lbl-isv15-sar">L 0.00</span></div>
                   <div class="flex justify-between"><span>ISV 18%:</span><span id="lbl-isv18-sar">L 0.00</span></div>
                   <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-300 pt-1.5 mt-1">
+                    <span>TOTAL A PAGAR:</span><span id="lbl-total-sar" class="text-sky-700">L 0.00</span>
+                  </div>
+                  <div id="lbl-letras-sar" class="text-[11px] italic text-slate-500 pt-1">SON: CERO LEMPIRAS CON 00/100</div>
+                </div>
+
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Formato de Impresión</label>
+                    <select id="formato-impresion-sar" onchange="guardarPreferenciaFormatoSar()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                      <option value="TICKET">Ticket Térmico 80mm</option>
+                      <option value="CARTA">Tamaño Carta (Letter)</option>
+                    </select>
+                  </div>
+
+                  <button type="button" id="btn-emitir-sar" onclick="emitirFacturaSarOficial()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">
+                    🧾 EMITIR FACTURA SAR
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h4 class="text-sm font-extrabold text-slate-900">Facturas Emitidas (facturacion_sar.facturas)</h4>
+              <div class="flex items-center gap-2">
+                <input type="text" id="buscar-factura-sar" oninput="filtrarHistorialSar()" placeholder="Buscar N° factura, cliente o RTN..." class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 w-56" />
+                <button type="button" onclick="cargarHistorialFacturasSar()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Actualizar</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-60 custom-scroll">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="p-2 text-left">N° Factura</th>
+                    <th class="p-2 text-left">Fecha</th>
+                    <th class="p-2 text-left">Cliente</th>
+                    <th class="p-2 text-left">RTN</th>
+                    <th class="p-2 text-right">Total</th>
+                    <th class="p-2 text-right">Reimprimir</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-historial-sar">
+                  <tr><td colspan="6" class="p-4 text-center text-slate-400">Cargando facturas...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
         <!-- PESTAÑA 3: DIRECTORIO Y ESTADÍSTICAS DE CLIENTES -->
         <div id="tabContentCustomers" class="hidden space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -664,7 +714,7 @@
           <div id="proPhotographersList" class="space-y-2"></div>
         </div>
 
-        <!-- PESTAÑA 4: PRODUCTOS Y TARIFAS -->
+        <!-- PESTAÑA 5: PRODUCTOS Y TARIFAS -->
         <div id="tabContentPricing" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
@@ -686,7 +736,7 @@
           <div id="pricingAdminList" class="space-y-2"></div>
         </div>
 
-        <!-- PESTAÑA 5: ESTUDIO Y BANCOS -->
+        <!-- PESTAÑA 6: ESTUDIO Y BANCOS -->
         <div id="tabContentStudio" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 text-xs">
             <h4 class="text-sm font-extrabold text-slate-900">Datos del Estudio y Tarifa de Envío</h4>
@@ -714,7 +764,7 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 6: CLAVES DE SEGURIDAD -->
+        <!-- PESTAÑA 7: CLAVES DE SEGURIDAD -->
         <div id="tabContentSecurity" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 text-xs max-w-lg">
             <h4 class="text-sm font-extrabold text-slate-900">Actualizar Contraseñas del Sistema</h4>
@@ -751,7 +801,6 @@
         <canvas id="cropPreviewCanvas" width="420" height="280" class="max-w-full rounded shadow cursor-grab active:cursor-grabbing touch-none"></canvas>
       </div>
 
-      <!-- Barra de arrastre y centrar -->
       <div class="border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
         <span class="text-xs font-medium text-slate-600">Arrastra la fotografía en el marco para ajustar el encuadre</span>
         <button type="button" onclick="centerCropPan()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
@@ -759,7 +808,6 @@
         </button>
       </div>
 
-      <!-- Zoom y Filtro de color -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-center">
         <div>
           <label id="cropZoomLabel" class="block font-bold text-slate-700 mb-1.5">Zoom 100% (arrastra la foto para mover)</label>
@@ -776,7 +824,6 @@
         </div>
       </div>
 
-      <!-- Panel de Espejo, Borde y Texto -->
       <div class="border border-slate-200 rounded-2xl p-4 space-y-3.5 bg-slate-50/50 text-xs">
         <div class="flex items-center gap-2">
           <button type="button" id="btnCropMirror" onclick="toggleCropMirror()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition">
@@ -2277,27 +2324,6 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('Archivo CSV de clientes descargado.');
-    }
-        if (content) {
-          content.classList.toggle('hidden', t !== tab);
-        }
-      });
-
-      if (tab === 'billing') {
-        populateBillingOrdersDropdown();
-        populateSarCatalogDropdown();
-        syncOrdersFromCloud(false);
-        cargarHistorialFacturasSar();
-      } else if (tab === 'pros') {
-        loadAdminPhotographers();
-      } else if (tab === 'pricing') {
-        renderAdminPricingList();
-      } else if (tab === 'studio') {
-        document.getElementById('adminLabName').value = studioConfig.labName;
-        document.getElementById('adminLabInfo').value = studioConfig.labInfo;
-        document.getElementById('adminShippingCost').value = studioConfig.shippingCost;
-        document.getElementById('adminBankAccounts').value = studioConfig.bankAccounts.join('\n');
-      }
     }
 
     async function toggleAdminUnlock() {
