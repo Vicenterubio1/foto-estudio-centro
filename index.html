@@ -2759,12 +2759,13 @@
       if (!sel) return;
       const currentVal = sel.value;
       const unbilledOrders = ordersStore.filter(
-        (o) => o.paymentStatus === 'paid' && !String(o.invoiceNumber || '').trim()
+        (o) => !String(o.invoiceNumber || '').trim() && o.status !== 'cancelado'
       );
 
       sel.innerHTML = `<option value="">Importar orden (${unbilledOrders.length} pendientes)</option>` +
         unbilledOrders.map((o) => {
-          return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)})</option>`;
+          const estadoTag = o.paymentStatus === 'paid' ? 'Pagada' : 'Pendiente cobro';
+          return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)}) [${estadoTag}]</option>`;
         }).join('');
 
       if (currentVal && unbilledOrders.some((o) => o.id === currentVal)) {
@@ -3110,6 +3111,13 @@
         sarRangoCaiActual.correlativo_actual = siguienteNum;
 
         if (sarLinkedOrderId && activeStaffPin) {
+          const linkedOrder = ordersStore.find((o) => o.id === sarLinkedOrderId);
+          if (linkedOrder && linkedOrder.paymentStatus !== 'paid') {
+            await fotoDb.rpc('cashier_confirm_payment', {
+              p_staff_pin: activeStaffPin,
+              p_order_id: sarLinkedOrderId
+            });
+          }
           await fotoDb.rpc('staff_link_invoice_to_order', {
             p_staff_pin: activeStaffPin,
             p_order_id: sarLinkedOrderId,
