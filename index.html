@@ -196,11 +196,20 @@
         </div>
       </div>
 
-      <div id="proSessionBanner" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
-        <span>⭐ Tarifas Fotógrafo Pro: <strong id="proUserNameDisplay"></strong></span>
-        <button type="button" onclick="logoutProSession()" class="ml-2 px-2 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/50 text-white text-[11px]">
-          Salir Pro
-        </button>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="customerSessionBanner" class="hidden items-center gap-2 bg-sky-500/15 border border-sky-400/40 text-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
+          <span>👤 Cliente: <strong id="customerUserNameDisplay"></strong></span>
+          <button type="button" onclick="logoutCustomerSession()" class="ml-2 px-2 py-0.5 rounded bg-sky-500/30 hover:bg-sky-500/50 text-white text-[11px]">
+            Salir
+          </button>
+        </div>
+
+        <div id="proSessionBanner" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
+          <span>⭐ Tarifas Fotógrafo Pro: <strong id="proUserNameDisplay"></strong></span>
+          <button type="button" onclick="logoutProSession()" class="ml-2 px-2 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/50 text-white text-[11px]">
+            Salir Pro
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -331,45 +340,90 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
-          <p class="text-xs text-slate-500">Selecciona tu área o ingresa tu usuario asignado</p>
+          <h3 id="loginModalTitle" class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
+          <p id="loginModalSubtitle" class="text-xs text-slate-500">Selecciona tu área o ingresa con tu cuenta</p>
         </div>
         <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
 
       <!-- Selector rápido de rol -->
-      <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
+      <div id="loginRoleChipsRow" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+        <button type="button" id="roleBtn-cliente" onclick="selectLoginRole('cliente')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+          👤 Cliente
+        </button>
+        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
           💵 Caja
         </button>
-        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           🖨️ Impresión
         </button>
-        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           🖥️ Kiosko
         </button>
-        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           ⚙️ Admin
         </button>
-        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           ⭐ Pro
         </button>
       </div>
 
-      <div class="space-y-3">
+      <!-- Formulario de Login estándar / Cliente / Pro -->
+      <div id="standardLoginFormBox" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
-          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+          <label id="loginUsernameLabel" class="block text-xs font-bold text-slate-600 mb-1">Usuario o Teléfono</label>
+          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o teléfono" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
           <input type="password" id="loginPasswordInput" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
+
+        <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
+          Ingresar
+        </button>
+
+        <div id="customerRegisterPromptBox" class="pt-2 border-t border-slate-200 text-center">
+          <p class="text-xs text-slate-500 mb-1.5">¿Aún no tienes cuenta de cliente para guardar tus datos?</p>
+          <button type="button" onclick="toggleCustomerRegisterMode(true)" class="w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs transition">
+            ✨ Crear Cuenta de Cliente Nuevo
+          </button>
+        </div>
       </div>
 
-      <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
-        Ingresar
-      </button>
+      <!-- Formulario de Registro de Nuevo Cliente (Oculto en Modo Kiosko) -->
+      <div id="customerRegisterFormBox" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nombre completo *</label>
+          <input type="text" id="regCustName" placeholder="Ej. María Fernanda López" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+            <input type="tel" id="regCustPhone" maxlength="9" oninput="formatHnPhoneInput(this)" placeholder="9999-9999" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Correo (opcional)</label>
+            <input type="email" id="regCustEmail" placeholder="correo@ejemplo.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Dirección de entrega (opcional)</label>
+          <input type="text" id="regCustAddress" placeholder="Colonia, bloque, casa y referencia" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Crea tu contraseña (mín. 4 caracteres) *</label>
+          <input type="password" id="regCustPass" placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitCustomerRegistration()" />
+        </div>
+
+        <button type="button" id="btnSubmitCustomerReg" onclick="submitCustomerRegistration()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition">
+          Registrarme y Continuar
+        </button>
+
+        <button type="button" onclick="toggleCustomerRegisterMode(false)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          ← Volver a Iniciar Sesión
+        </button>
+      </div>
     </div>
   </div>
 
@@ -472,7 +526,6 @@
 
         <!-- PESTAÑA 2: FACTURACIÓN SAR HONDURAS -->
         <div id="tabContentBilling" class="hidden space-y-5">
-          <!-- Cabecera fiscal SAR -->
           <div class="bg-slate-950 text-white rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
             <div>
               <div id="sar-hdr-empresa" class="text-sm font-extrabold">Master Color • RTN: ---</div>
@@ -493,20 +546,13 @@
 
           <div id="sar-alerta-msg" class="hidden p-3 rounded-xl text-xs font-bold"></div>
 
-          <!-- Formulario de Facturación SAR a ancho completo -->
           <div class="space-y-4">
-            <!-- 1. Datos del Cliente y Orden -->
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">1. Cliente y Orden de Laboratorio</h4>
-                <div class="flex items-center gap-1.5">
-                  <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="text-xs px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 font-bold text-sky-900">
-                    <option value="">Importar orden (0 pendientes)</option>
-                  </select>
-                  <button type="button" onclick="syncOrdersFromCloud(true)" title="Actualizar lista de órdenes" class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white hover:bg-sky-50 text-sky-900 text-xs font-bold">
-                    🔄
-                  </button>
-                </div>
+                <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="text-xs px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 font-bold text-sky-900">
+                  <option value="">Importar orden (0 pendientes)</option>
+                </select>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -561,7 +607,6 @@
               </div>
             </div>
 
-            <!-- 2. Detalle Factura SAR (Doc. Tipo 01) -->
             <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">2. Detalle Factura SAR (Doc. Tipo 01)</h4>
@@ -625,7 +670,6 @@
             </div>
           </div>
 
-          <!-- Historial de Facturas Emitidas SAR -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-sm font-extrabold text-slate-900">Facturas Emitidas (facturacion_sar.facturas)</h4>
@@ -1019,6 +1063,7 @@
     let ordersStore = [];
     let orderMode = 'pickup';
     let isKioskMode = false;
+    let activeCustomerUser = null;
     let activeProUser = null;
     let activeStaffPin = '';
     let activeAdminPin = '';
@@ -1168,7 +1213,6 @@
             id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
             dataUrl: normalized.dataUrl,
-            previewDataUrl: normalized.dataUrl,
             wasRotatedFromPortrait: normalized.wasRotatedFromPortrait,
             sizeKey: defaultSize.key,
             paperType: 'Brillante',
@@ -1211,7 +1255,6 @@
         const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
         const unitPrice = getUnitPriceForSize(sizeObj);
         const lineTotal = unitPrice * item.quantity;
-        const thumbSrc = item.previewDataUrl || item.dataUrl;
 
         const sizeOptions = printSizes.map((s) => {
           const p = getUnitPriceForSize(s);
@@ -1220,7 +1263,7 @@
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-4 items-center shadow-2xs">
-            <img src="${thumbSrc}" alt="Vista previa horizontal" class="w-32 h-24 object-contain rounded-xl border border-slate-300 shrink-0 bg-slate-900 p-0.5" />
+            <img src="${item.dataUrl}" alt="Vista previa horizontal" class="w-28 h-20 object-cover rounded-xl border border-slate-200 shrink-0 bg-slate-900" />
             <div class="flex-1 w-full space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-800 truncate max-w-xs">${escapeHtml(item.fileName)}</span>
@@ -1256,9 +1299,8 @@
       }).join('');
     }
 
-    async function updatePhotoSize(idx, sizeKey) {
+    function updatePhotoSize(idx, sizeKey) {
       photoItems[idx].sizeKey = sizeKey;
-      photoItems[idx].previewDataUrl = await renderPhotoPreviewDataUrl(photoItems[idx], 320);
       renderPhotoItems();
       recalculateSummary();
     }
@@ -1610,42 +1652,7 @@
       img.src = item.dataUrl;
     }
 
-    async function renderPhotoPreviewDataUrl(item, maxDim = 320) {
-      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
-      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
-      const targetW = maxDim;
-      const targetH = Math.max(40, Math.round(maxDim * (hIn / wIn)));
-
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
-          const ctx = canvas.getContext('2d');
-          drawAutoLandscapePhoto(ctx, img, targetW, targetH, {
-            zoom: Number(item.zoom || 1),
-            panX: Number(item.panX || 0),
-            panY: Number(item.panY || 0),
-            filter: item.filter || 'none',
-            mirror: Boolean(item.mirror),
-            borderStyle: item.borderStyle || 'none',
-            borderMm: Number(item.borderMm || 5),
-            borderColor: item.borderColor || '#ffffff',
-            caption: item.caption || '',
-            textPos: item.textPos || 'bottom',
-            fontSize: Number(item.fontSize || 18),
-            textColor: item.textColor || '#0f172a',
-            wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
-          });
-          resolve(canvas.toDataURL('image/jpeg', 0.88));
-        };
-        img.onerror = () => resolve(item.dataUrl);
-        img.src = item.dataUrl;
-      });
-    }
-
-    async function saveCropChanges() {
+    function saveCropChanges() {
       if (currentCropIndex < 0) return;
       const it = photoItems[currentCropIndex];
       it.orientation = 'landscape';
@@ -1661,10 +1668,8 @@
       it.textPos = document.getElementById('cropTextPosSelect').value;
       it.fontSize = parseInt(document.getElementById('cropFontSizeRange').value || '18', 10);
       it.textColor = document.getElementById('cropTextColorInput').value;
-      it.previewDataUrl = await renderPhotoPreviewDataUrl(it, 320);
       renderPhotoItems();
       closeCropModal();
-      showToast('Miniatura actualizada con los cambios.');
     }
 
     async function renderFinal300DpiDataUrl(item) {
@@ -1809,35 +1814,164 @@
 
     function resetCurrentOrder() {
       photoItems = [];
-      document.getElementById('custName').value = '';
-      document.getElementById('custPhone').value = '';
-      document.getElementById('custAddress').value = '';
+      if (activeCustomerUser) {
+        fillCustomerCheckoutFields(activeCustomerUser);
+      } else {
+        document.getElementById('custName').value = '';
+        document.getElementById('custPhone').value = '';
+        document.getElementById('custAddress').value = '';
+      }
       document.getElementById('custNotes').value = '';
       document.getElementById('orderSuccessBox').classList.add('hidden');
       renderPhotoItems();
       recalculateSummary();
     }
 
+    function fillCustomerCheckoutFields(cust) {
+      if (!cust) return;
+      const nameEl = document.getElementById('custName');
+      const phoneEl = document.getElementById('custPhone');
+      const addrEl = document.getElementById('custAddress');
+      if (nameEl) nameEl.value = cust.name || '';
+      if (phoneEl) {
+        phoneEl.value = cust.phone || '';
+        formatHnPhoneInput(phoneEl);
+      }
+      if (addrEl && cust.address) {
+        addrEl.value = cust.address;
+      }
+    }
+
+    function applyCustomerSessionUI(cust) {
+      activeCustomerUser = cust;
+      const banner = document.getElementById('customerSessionBanner');
+      const nameDisp = document.getElementById('customerUserNameDisplay');
+      if (cust && banner && nameDisp) {
+        nameDisp.textContent = cust.name;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        fillCustomerCheckoutFields(cust);
+      } else if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    }
+
+    function logoutCustomerSession() {
+      activeCustomerUser = null;
+      applyCustomerSessionUI(null);
+      showToast('Sesión de cliente cerrada.');
+    }
+
     // =========================================================================
-    // ACCESO UNIFICADO POR ROL (CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
+    // ACCESO UNIFICADO POR ROL (CLIENTE, CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
     // =========================================================================
+    function toggleCustomerRegisterMode(showRegister) {
+      if (isKioskMode && showRegister) {
+        showToast('El registro de nuevos clientes no está disponible en Modo Kiosko.');
+        return;
+      }
+      const stdBox = document.getElementById('standardLoginFormBox');
+      const regBox = document.getElementById('customerRegisterFormBox');
+      const chipsRow = document.getElementById('loginRoleChipsRow');
+      const titleEl = document.getElementById('loginModalTitle');
+      const subEl = document.getElementById('loginModalSubtitle');
+
+      if (showRegister) {
+        stdBox.classList.add('hidden');
+        chipsRow.classList.add('hidden');
+        regBox.classList.remove('hidden');
+        titleEl.textContent = 'Registro de Cliente Nuevo';
+        subEl.textContent = 'Crea tu perfil para autocompletar tus datos en futuros pedidos';
+        setTimeout(() => document.getElementById('regCustName')?.focus(), 50);
+      } else {
+        regBox.classList.add('hidden');
+        chipsRow.classList.remove('hidden');
+        stdBox.classList.remove('hidden');
+        titleEl.textContent = 'Acceso al Sistema';
+        subEl.textContent = 'Selecciona tu área o ingresa con tu cuenta';
+      }
+    }
+
+    async function submitCustomerRegistration() {
+      if (isKioskMode) {
+        showToast('El registro no está habilitado en Modo Kiosko.');
+        return;
+      }
+      const name = document.getElementById('regCustName').value.trim();
+      const phoneInput = document.getElementById('regCustPhone');
+      formatHnPhoneInput(phoneInput);
+      const phone = phoneInput.value.trim();
+      const phoneDigits = phone.replace(/\D/g, '');
+      const email = document.getElementById('regCustEmail').value.trim();
+      const address = document.getElementById('regCustAddress').value.trim();
+      const password = document.getElementById('regCustPass').value;
+
+      if (!name || phoneDigits.length !== 8) {
+        showToast('Ingresa tu nombre completo y un teléfono válido de 8 dígitos.');
+        return;
+      }
+      if (!password || password.length < 4) {
+        showToast('Crea una contraseña de al menos 4 caracteres.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitCustomerReg');
+      btn.disabled = true;
+      btn.textContent = 'Registrando cuenta...';
+
+      try {
+        const { data, error } = await fotoDb.rpc('register_customer_account', {
+          p_name: name,
+          p_phone: phone,
+          p_email: email,
+          p_address: address,
+          p_password: password
+        });
+        if (error) throw error;
+
+        applyCustomerSessionUI(data);
+        document.getElementById('regCustName').value = '';
+        document.getElementById('regCustPhone').value = '';
+        document.getElementById('regCustEmail').value = '';
+        document.getElementById('regCustAddress').value = '';
+        document.getElementById('regCustPass').value = '';
+        closeLoginModal();
+        showToast(`¡Bienvenido ${data.name}! Tu cuenta ha sido registrada.`);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'No se pudo completar el registro.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Registrarme y Continuar';
+      }
+    }
+
     function selectLoginRole(role) {
       const userInput = document.getElementById('loginUsernameInput');
       const passInput = document.getElementById('loginPasswordInput');
+      const labelEl = document.getElementById('loginUsernameLabel');
 
       document.querySelectorAll('.role-chip').forEach((btn) => {
-        btn.className = 'role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
+        btn.className = 'role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
       });
       const activeBtn = document.getElementById('roleBtn-' + role);
       if (activeBtn) {
-        activeBtn.className = 'role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
+        activeBtn.className = 'role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
       }
 
-      if (role === 'pro') {
+      if (role === 'cliente') {
+        labelEl.textContent = 'Teléfono o Correo registrado';
+        userInput.value = '';
+        userInput.placeholder = 'Ej. 9999-9999 o correo@ejemplo.com';
+        userInput.focus();
+      } else if (role === 'pro') {
+        labelEl.textContent = 'Usuario Fotógrafo Pro';
         userInput.value = '';
         userInput.placeholder = 'Escribe tu usuario Fotógrafo Pro';
         userInput.focus();
       } else {
+        labelEl.textContent = 'Usuario';
         userInput.value = role;
         passInput.focus();
       }
@@ -1848,14 +1982,18 @@
         setKioskMode(false);
         return;
       }
-      selectLoginRole('caja');
+      toggleCustomerRegisterMode(false);
+      const regPrompt = document.getElementById('customerRegisterPromptBox');
+      if (regPrompt) regPrompt.classList.toggle('hidden', isKioskMode);
+      selectLoginRole('cliente');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('loginPasswordInput').focus(), 50);
+      setTimeout(() => document.getElementById('loginUsernameInput').focus(), 50);
     }
 
     function closeLoginModal() {
       document.getElementById('loginModal').classList.add('hidden');
+      toggleCustomerRegisterMode(false);
     }
 
     async function submitUnifiedLogin() {
@@ -1864,7 +2002,7 @@
       const pass = document.getElementById('loginPasswordInput').value;
 
       if (!user || !pass) {
-        showToast('Ingresa tu usuario y contraseña.');
+        showToast('Ingresa tu usuario/teléfono y contraseña.');
         return;
       }
 
@@ -1934,7 +2072,19 @@
           return;
         }
 
-        showToast('Usuario o contraseña no válidos.');
+        const { data: custData, error: errCust } = await fotoDb.rpc('verify_customer_login', {
+          p_identifier: userRaw,
+          p_password: pass
+        });
+        if (errCust) throw errCust;
+        if (custData && custData.id) {
+          applyCustomerSessionUI(custData);
+          closeLoginModal();
+          showToast(`¡Hola de nuevo, ${custData.name}! Tus datos se han cargado.`);
+          return;
+        }
+
+        showToast('Usuario, teléfono o contraseña no válidos.');
       } catch (err) {
         console.error(err);
         showToast(err.message || 'Error al iniciar sesión.');
@@ -1949,16 +2099,22 @@
       const badge = document.getElementById('kioskModeBadge');
       const btn = document.getElementById('btnUnifiedAccess');
       const deliveryGrp = document.getElementById('deliveryOptionsGroup');
+      const regPrompt = document.getElementById('customerRegisterPromptBox');
 
       if (enabled) {
+        if (activeCustomerUser) {
+          applyCustomerSessionUI(null);
+        }
         badge.classList.remove('hidden');
         deliveryGrp.classList.add('hidden');
+        if (regPrompt) regPrompt.classList.add('hidden');
         setOrderMode('pickup');
         btn.textContent = '🔓 Salir Kiosko';
-        showToast('Modo Kiosko en Tienda activado.');
+        showToast('Modo Kiosko en Tienda activado (registro de clientes deshabilitado).');
       } else {
         badge.classList.add('hidden');
         deliveryGrp.classList.remove('hidden');
+        if (regPrompt) regPrompt.classList.remove('hidden');
         btn.textContent = '🔑 Acceso';
         showToast('Modo Kiosko desactivado.');
       }
