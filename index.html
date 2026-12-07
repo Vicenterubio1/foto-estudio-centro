@@ -175,6 +175,11 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
+  <!-- BANNER DE SUSPENSIÓN SAAS (SI EL CLIENTE TIENE SUSCRIPCIÓN SUSPENDIDA) -->
+  <div id="suspendedBanner" class="hidden bg-rose-600 text-white px-4 py-3 text-center text-xs font-bold">
+    ⚠️ La suscripción de este laboratorio se encuentra suspendida temporalmente. Contacta a soporte de Vértice Apps para reactivar el servicio.
+  </div>
+
   <!-- BARRA SUPERIOR -->
   <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
@@ -340,21 +345,24 @@
       </div>
 
       <!-- Selector rápido de rol -->
-      <div id="loginRoleChipsRow" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
+      <div id="loginRoleChipsRow" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-1 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
           💵 Caja
         </button>
-        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           🖨️ Impresión
         </button>
-        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           🖥️ Kiosko
         </button>
-        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           ⚙️ Admin
         </button>
-        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           ⭐ Pro
+        </button>
+        <button type="button" id="roleBtn-superadmin" onclick="selectLoginRole('superadmin')" class="role-chip py-2 px-1 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-[11px] text-center transition">
+          👑 SaaS
         </button>
       </div>
 
@@ -362,7 +370,7 @@
       <div id="standardLoginFormBox" class="space-y-3">
         <div>
           <label id="loginUsernameLabel" class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
-          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko, pro o superadmin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
@@ -372,6 +380,143 @@
         <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
           Ingresar
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONSOLA SUPERADMIN SAAS (VÉRTICE APPS — GESTIÓN MULTI-LABORATORIOS) -->
+  <div id="superAdminModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-white px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-[11px] font-extrabold">VÉRTICE APPS SAAS</span>
+            <h3 class="text-base font-extrabold">Consola Maestra — Laboratorios Clientes y Suscripciones</h3>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">Administra tus clientes contratados, planes, ingresos recurrentes (MRR) y enlaces por laboratorio</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="loadSaasTenantsList(true)" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">🔄 Actualizar</button>
+          <button type="button" onclick="closeSuperAdminModal()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Cerrar</button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll flex-1 space-y-6">
+        <!-- Métricas Globales SaaS -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Total Laboratorios Clientes</div>
+            <div id="saasStatTotalTenants" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-emerald-700">Clientes Activos</div>
+            <div id="saasStatActiveTenants" class="text-2xl font-extrabold text-emerald-800 mt-1">0</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-amber-700">En Prueba / Suspendidos</div>
+            <div id="saasStatTrialSuspended" class="text-2xl font-extrabold text-amber-800 mt-1">0</div>
+          </div>
+          <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-indigo-700">Ingreso Mensual Recurrente (MRR)</div>
+            <div id="saasStatMrr" class="text-2xl font-extrabold text-indigo-900 mt-1">L 0.00</div>
+          </div>
+        </div>
+
+        <!-- Formulario para Crear o Editar Laboratorio Cliente -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 id="saasTenantFormTitle" class="text-sm font-extrabold text-slate-900">+ Registrar Nuevo Laboratorio Cliente</h4>
+            <button type="button" id="btnCancelSaasEdit" onclick="resetSaasTenantForm()" class="hidden text-xs font-bold text-slate-600 hover:underline">Cancelar edición</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">ID URL / Slug * (sin espacios)</label>
+              <input type="text" id="saasTenantId" placeholder="ej. fotoluz" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Nombre del Laboratorio *</label>
+              <input type="text" id="saasTenantLabName" placeholder="Ej. Foto Estudio Luz" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Dueño / Contacto</label>
+              <input type="text" id="saasTenantOwner" placeholder="Nombre del propietario" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Teléfono / WhatsApp</label>
+              <input type="text" id="saasTenantPhone" placeholder="9999-9999" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Plan Contratado</label>
+              <select id="saasTenantPlan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="Básico">Básico</option>
+                <option value="Pro" selected>Pro (300 DPI + SAR)</option>
+                <option value="Enterprise">Enterprise Multi-Sucursal</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Moneda</label>
+              <select id="saasTenantCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="L">L (Lempiras)</option>
+                <option value="$">$ (USD)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Cuota Mensual</label>
+              <input type="number" id="saasTenantFee" value="1500" step="0.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Estado Suscripción</label>
+              <select id="saasTenantStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="activo">✅ Activo</option>
+                <option value="prueba">⏳ Prueba Gratis</option>
+                <option value="suspendido">⛔ Suspendido</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Próximo Cobro</label>
+              <input type="date" id="saasTenantNextBill" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Clave Caja Inicial</label>
+              <input type="text" id="saasTenantStaffPin" value="Caja_2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-3 pt-1">
+            <input type="text" id="saasTenantNotes" placeholder="Notas comerciales o detalles del contrato..." class="flex-1 min-w-[240px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs" />
+            <button type="button" onclick="saveSaasTenant()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs">
+              💾 Guardar Laboratorio Cliente
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabla de Laboratorios Clientes -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">Laboratorios Registrados en la Plataforma</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="p-2.5 text-left">Laboratorio / URL</th>
+                  <th class="p-2.5 text-left">Propietario</th>
+                  <th class="p-2.5 text-center">Plan</th>
+                  <th class="p-2.5 text-right">Tarifa</th>
+                  <th class="p-2.5 text-center">Estado</th>
+                  <th class="p-2.5 text-center">Uso (Órdenes / Clientes)</th>
+                  <th class="p-2.5 text-left">Próx. Cobro</th>
+                  <th class="p-2.5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="saasTenantsTableBody">
+                <tr><td colspan="8" class="p-4 text-center text-slate-400">Cargando laboratorios...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1023,13 +1168,24 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN DE MARCA Y CONEXIÓN SUPABASE
+    // CONFIGURACIÓN DE MARCA, MULTI-TENANT (URL ?lab=...) Y SUPABASE
     // =========================================================================
     const DEVELOPER_BRAND_NAME = 'Vértice Apps';
     const DEVELOPER_CONTACT_EMAIL = 'contacto@verticeapps.com';
 
     const DEFAULT_SUPABASE_URL = 'https://txmnqxxxulrowbpkkmmh.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_yRC66EjpAC9UrP7EgLVxAQ_Yt6Xm6mC';
+
+    function resolveCurrentTenantId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramSlug = (params.get('lab') || params.get('cliente') || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (paramSlug) return paramSlug;
+      } catch (_) {}
+      return 'mastercolor';
+    }
+
+    const CURRENT_TENANT_ID = resolveCurrentTenantId();
 
     const fotoDb = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, {
       db: { schema: 'foto_estudio' }
@@ -1046,7 +1202,8 @@
       labName: 'Master Color',
       labInfo: 'El Maestro del Color',
       shippingCost: 80,
-      bankAccounts: ['BAC Credomatic: 745896321 — Master Color', 'Ficohsa: 2000145896 — Master Color']
+      bankAccounts: ['BAC Credomatic: 745896321 — Master Color', 'Ficohsa: 2000145896 — Master Color'],
+      subscriptionStatus: 'activo'
     };
 
     let printSizes = [
@@ -1061,11 +1218,13 @@
     let photoItems = [];
     let ordersStore = [];
     let customersStore = [];
+    let saasTenantsStore = [];
     let orderMode = 'pickup';
     let isKioskMode = false;
     let activeProUser = null;
     let activeStaffPin = '';
     let activeAdminPin = '';
+    let activeSuperAdminPin = '';
     let isAdminUnlocked = false;
     let cashierFilterMode = 'pending';
     let currentCropIndex = -1;
@@ -1124,16 +1283,27 @@
 
     async function loadPublicStudioConfig() {
       try {
-        const { data, error } = await fotoDb
+        let { data, error } = await fotoDb
           .from('studio_public_info')
           .select('*')
+          .eq('tenant_id', CURRENT_TENANT_ID)
           .limit(1);
+
+        if (error || !data || data.length === 0) {
+          const fallback = await fotoDb
+            .from('studio_public_info')
+            .select('*')
+            .limit(1);
+          data = fallback.data;
+          error = fallback.error;
+        }
 
         if (!error && data && data.length > 0) {
           const row = data[0];
           studioConfig.labName = row.lab_name || studioConfig.labName;
           studioConfig.labInfo = row.lab_info || studioConfig.labInfo;
           studioConfig.shippingCost = Number(row.shipping_cost ?? studioConfig.shippingCost);
+          studioConfig.subscriptionStatus = row.subscription_status || 'activo';
           if (Array.isArray(row.bank_accounts) && row.bank_accounts.length > 0) {
             studioConfig.bankAccounts = row.bank_accounts;
           }
@@ -1142,19 +1312,39 @@
         console.warn('Usando configuración local de estudio:', err);
       }
 
+      document.title = `${studioConfig.labName} — Impresión Fotográfica 300 DPI`;
       document.getElementById('headerLabName').textContent = studioConfig.labName;
       document.getElementById('headerLabInfo').textContent = studioConfig.labInfo;
       document.getElementById('footerStudioName').textContent = studioConfig.labName;
       document.getElementById('footerDevBrand').textContent = DEVELOPER_BRAND_NAME;
+
+      const isSuspended = studioConfig.subscriptionStatus === 'suspendido';
+      document.getElementById('suspendedBanner').classList.toggle('hidden', !isSuspended);
+      const submitBtn = document.getElementById('btnSubmitOrder');
+      if (submitBtn) {
+        submitBtn.disabled = isSuspended;
+        submitBtn.classList.toggle('opacity-50', isSuspended);
+      }
+
       renderBankAccounts();
     }
 
     async function loadPricingConfig() {
       try {
-        const { data, error } = await fotoDb
+        let { data, error } = await fotoDb
           .from('pricing_config')
           .select('*')
+          .eq('tenant_id', CURRENT_TENANT_ID)
           .order('price', { ascending: true });
+
+        if (error || !data || data.length === 0) {
+          const fallback = await fotoDb
+            .from('pricing_config')
+            .select('*')
+            .order('price', { ascending: true });
+          data = fallback.data;
+          error = fallback.error;
+        }
 
         if (!error && data && data.length > 0) {
           printSizes = data.map((r) => ({
@@ -1717,9 +1907,13 @@
     }
 
     // =========================================================================
-    // ENVÍO DE ORDEN A SUPABASE
+    // ENVÍO DE ORDEN A SUPABASE (AISLADA POR TENANT_ID)
     // =========================================================================
     async function submitCustomerOrder() {
+      if (studioConfig.subscriptionStatus === 'suspendido') {
+        showToast('Este laboratorio está suspendido temporalmente.');
+        return;
+      }
       if (photoItems.length === 0) {
         showToast('Agrega al menos una fotografía antes de enviar.');
         return;
@@ -1774,6 +1968,7 @@
         }
 
         const payload = {
+          tenant_id: CURRENT_TENANT_ID,
           order_code: orderCode,
           customer_name: name,
           customer_phone: phone,
@@ -1823,7 +2018,7 @@
     }
 
     // =========================================================================
-    // ACCESO UNIFICADO POR ROL (CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
+    // ACCESO UNIFICADO POR ROL (CAJA, LAB, KIOSKO, ADMIN, PRO, SUPERADMIN SAAS)
     // =========================================================================
     function selectLoginRole(role) {
       const userInput = document.getElementById('loginUsernameInput');
@@ -1831,11 +2026,14 @@
       const labelEl = document.getElementById('loginUsernameLabel');
 
       document.querySelectorAll('.role-chip').forEach((btn) => {
-        btn.className = 'role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
+        const isSaasBtn = btn.id === 'roleBtn-superadmin';
+        btn.className = isSaasBtn
+          ? 'role-chip py-2 px-1 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-[11px] text-center transition'
+          : 'role-chip py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
       });
       const activeBtn = document.getElementById('roleBtn-' + role);
       if (activeBtn) {
-        activeBtn.className = 'role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
+        activeBtn.className = 'role-chip py-2 px-1 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
       }
 
       if (role === 'pro') {
@@ -1843,6 +2041,10 @@
         userInput.value = '';
         userInput.placeholder = 'Escribe tu usuario Fotógrafo Pro';
         userInput.focus();
+      } else if (role === 'superadmin') {
+        labelEl.textContent = 'Usuario Maestro SaaS';
+        userInput.value = 'superadmin';
+        passInput.focus();
       } else {
         labelEl.textContent = 'Usuario';
         userInput.value = role;
@@ -1880,8 +2082,26 @@
       btn.textContent = 'Verificando...';
 
       try {
+        // 0. Consola SuperAdmin SaaS (Vértice Apps)
+        if (user === 'superadmin' || user === 'saas' || user === 'vertice') {
+          const { data: saasOk, error: errSaas } = await fotoDb.rpc('verify_superadmin_pin', { p_pin: pass });
+          if (errSaas) throw errSaas;
+          if (!saasOk) {
+            showToast('Contraseña maestra SuperAdmin incorrecta.');
+            return;
+          }
+          activeSuperAdminPin = pass;
+          closeLoginModal();
+          openSuperAdminModal();
+          return;
+        }
+
+        // 1. Personal operativo
         if (user === 'caja' || user === 'laboratorio' || user === 'lab' || user === 'impresion' || user === 'kiosko') {
-          const { data: staffOk, error: errStaff } = await fotoDb.rpc('verify_staff_pin', { p_pin: pass });
+          const { data: staffOk, error: errStaff } = await fotoDb.rpc('verify_staff_pin', {
+            p_pin: pass,
+            p_tenant_id: CURRENT_TENANT_ID
+          });
           if (errStaff) throw errStaff;
           if (!staffOk) {
             showToast('Contraseña operativa incorrecta.');
@@ -1906,8 +2126,12 @@
           return;
         }
 
+        // 2. Administración del Laboratorio
         if (user === 'admin' || user === 'administrador') {
-          const { data: adminOk, error: errAdmin } = await fotoDb.rpc('verify_admin_pin', { p_pin: pass });
+          const { data: adminOk, error: errAdmin } = await fotoDb.rpc('verify_admin_pin', {
+            p_pin: pass,
+            p_tenant_id: CURRENT_TENANT_ID
+          });
           if (errAdmin) throw errAdmin;
           if (!adminOk) {
             showToast('Contraseña de administración incorrecta.');
@@ -1924,9 +2148,11 @@
           return;
         }
 
+        // 3. Fotógrafo Pro
         const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
           p_username: userRaw,
-          p_password: pass
+          p_password: pass,
+          p_tenant_id: CURRENT_TENANT_ID
         });
         if (errPro) throw errPro;
         if (proData && proData.active) {
@@ -1948,6 +2174,195 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Ingresar';
+      }
+    }
+
+    // =========================================================================
+    // CONSOLA SUPERADMIN SAAS (VÉRTICE APPS)
+    // =========================================================================
+    function openSuperAdminModal() {
+      resetSaasTenantForm();
+      document.getElementById('superAdminModal').classList.remove('hidden');
+      loadSaasTenantsList(false);
+    }
+
+    function closeSuperAdminModal() {
+      document.getElementById('superAdminModal').classList.add('hidden');
+    }
+
+    function resetSaasTenantForm() {
+      const idEl = document.getElementById('saasTenantId');
+      idEl.value = '';
+      idEl.readOnly = false;
+      idEl.classList.remove('bg-slate-100', 'text-slate-600');
+
+      document.getElementById('saasTenantLabName').value = '';
+      document.getElementById('saasTenantOwner').value = '';
+      document.getElementById('saasTenantPhone').value = '';
+      document.getElementById('saasTenantPlan').value = 'Pro';
+      document.getElementById('saasTenantCurrency').value = 'L';
+      document.getElementById('saasTenantFee').value = '1500';
+      document.getElementById('saasTenantStatus').value = 'activo';
+
+      const nextMonth = new Date();
+      nextMonth.setDate(nextMonth.getDate() + 30);
+      document.getElementById('saasTenantNextBill').value = nextMonth.toISOString().slice(0, 10);
+      document.getElementById('saasTenantStaffPin').value = 'Caja_2026';
+      document.getElementById('saasTenantNotes').value = '';
+
+      document.getElementById('saasTenantFormTitle').textContent = '+ Registrar Nuevo Laboratorio Cliente';
+      document.getElementById('btnCancelSaasEdit').classList.add('hidden');
+    }
+
+    function editSaasTenant(tenantId) {
+      const t = saasTenantsStore.find((x) => x.id === tenantId);
+      if (!t) return;
+
+      const idEl = document.getElementById('saasTenantId');
+      idEl.value = t.id;
+      idEl.readOnly = true;
+      idEl.classList.add('bg-slate-100', 'text-slate-600');
+
+      document.getElementById('saasTenantLabName').value = t.lab_name || '';
+      document.getElementById('saasTenantOwner').value = t.owner_name || '';
+      document.getElementById('saasTenantPhone').value = t.owner_phone || '';
+      document.getElementById('saasTenantPlan').value = t.plan_name || 'Pro';
+      document.getElementById('saasTenantCurrency').value = t.currency || 'L';
+      document.getElementById('saasTenantFee').value = Number(t.monthly_fee || 0);
+      document.getElementById('saasTenantStatus').value = t.status || 'activo';
+      document.getElementById('saasTenantNextBill').value = t.next_billing_date || '';
+      document.getElementById('saasTenantNotes').value = t.notes || '';
+
+      document.getElementById('saasTenantFormTitle').textContent = `Editando Laboratorio: ${t.lab_name} (?lab=${t.id})`;
+      document.getElementById('btnCancelSaasEdit').classList.remove('hidden');
+    }
+
+    async function loadSaasTenantsList(notify = false) {
+      if (!activeSuperAdminPin) return;
+      const tbody = document.getElementById('saasTenantsTableBody');
+      try {
+        const { data, error } = await fotoDb.rpc('superadmin_list_tenants', {
+          p_master_pin: activeSuperAdminPin
+        });
+        if (error) throw error;
+        saasTenantsStore = data || [];
+
+        const total = saasTenantsStore.length;
+        const activeCount = saasTenantsStore.filter((t) => t.status === 'activo').length;
+        const otherCount = total - activeCount;
+        const mrrLempiras = saasTenantsStore
+          .filter((t) => t.status === 'activo')
+          .reduce((sum, t) => sum + (t.currency === '$' ? Number(t.monthly_fee || 0) * 25 : Number(t.monthly_fee || 0)), 0);
+
+        document.getElementById('saasStatTotalTenants').textContent = String(total);
+        document.getElementById('saasStatActiveTenants').textContent = String(activeCount);
+        document.getElementById('saasStatTrialSuspended').textContent = String(otherCount);
+        document.getElementById('saasStatMrr').textContent = `L ${mrrLempiras.toFixed(2)}`;
+
+        if (saasTenantsStore.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">No hay laboratorios registrados aún.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = saasTenantsStore.map((t) => {
+          const statusBadge = t.status === 'activo'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ Activo</span>'
+            : (t.status === 'prueba'
+              ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">⏳ Prueba</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">⛔ Suspendido</span>');
+
+          return `
+            <tr class="border-b border-slate-100 hover:bg-slate-50/80">
+              <td class="p-2.5">
+                <div class="font-extrabold text-slate-900">${escapeHtml(t.lab_name)}</div>
+                <div class="text-[11px] font-mono text-sky-700">?lab=${escapeHtml(t.id)}</div>
+              </td>
+              <td class="p-2.5">
+                <div class="font-semibold text-slate-800">${escapeHtml(t.owner_name || '-')}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(t.owner_phone || '')}</div>
+              </td>
+              <td class="p-2.5 text-center">
+                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">${escapeHtml(t.plan_name)}</span>
+              </td>
+              <td class="p-2.5 text-right font-extrabold text-slate-900">${escapeHtml(t.currency || 'L')} ${Number(t.monthly_fee || 0).toFixed(2)}/mes</td>
+              <td class="p-2.5 text-center">${statusBadge}</td>
+              <td class="p-2.5 text-center text-slate-600">
+                <strong>${Number(t.orders_count || 0)}</strong> órd. / <strong>${Number(t.customers_count || 0)}</strong> cli.
+              </td>
+              <td class="p-2.5 font-mono text-slate-600">${escapeHtml(t.next_billing_date || '-')}</td>
+              <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+                <button type="button" onclick="copyTenantShareLink('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold">🔗 Copiar Link</button>
+                <button type="button" onclick="editSaasTenant('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">✏️ Editar</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (notify) showToast(`Lista SaaS actualizada (${total} laboratorios).`);
+      } catch (err) {
+        console.error(err);
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-rose-600">Ejecuta el script saas_multitenant.sql en Supabase para activar la consola multi-cliente.</td></tr>';
+        }
+        if (notify) showToast(err.message);
+      }
+    }
+
+    async function saveSaasTenant() {
+      const slug = document.getElementById('saasTenantId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const labName = document.getElementById('saasTenantLabName').value.trim();
+      const ownerName = document.getElementById('saasTenantOwner').value.trim();
+      const ownerPhone = document.getElementById('saasTenantPhone').value.trim();
+      const planName = document.getElementById('saasTenantPlan').value;
+      const currency = document.getElementById('saasTenantCurrency').value;
+      const fee = parseFloat(document.getElementById('saasTenantFee').value || '0');
+      const status = document.getElementById('saasTenantStatus').value;
+      const nextBill = document.getElementById('saasTenantNextBill').value || null;
+      const staffPin = document.getElementById('saasTenantStaffPin').value.trim() || 'Caja_2026';
+      const notes = document.getElementById('saasTenantNotes').value.trim();
+
+      if (!slug || !labName) {
+        showToast('Completa el ID URL (slug) y el nombre del laboratorio.');
+        return;
+      }
+
+      try {
+        const { error } = await fotoDb.rpc('superadmin_upsert_tenant', {
+          p_master_pin: activeSuperAdminPin,
+          p_id: slug,
+          p_lab_name: labName,
+          p_owner_name: ownerName,
+          p_owner_phone: ownerPhone,
+          p_owner_email: '',
+          p_plan_name: planName,
+          p_billing_cycle: 'Mensual',
+          p_monthly_fee: fee,
+          p_currency: currency,
+          p_status: status,
+          p_next_billing_date: nextBill,
+          p_notes: notes,
+          p_initial_staff_pin: staffPin,
+          p_initial_admin_pin: 'Admin_2026'
+        });
+        if (error) throw error;
+
+        resetSaasTenantForm();
+        await loadSaasTenantsList(false);
+        showToast(`Laboratorio "${labName}" guardado. Enlace: ?lab=${slug}`);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Error guardando laboratorio.');
+      }
+    }
+
+    function copyTenantShareLink(slug) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?lab=${encodeURIComponent(slug)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl);
+        showToast(`Enlace copiado: ${shareUrl}`);
+      } else {
+        showToast(`Enlace del cliente: ${shareUrl}`);
       }
     }
 
@@ -1992,7 +2407,7 @@
     }
 
     // =========================================================================
-    // SINCRONIZACIÓN DE ÓRDENES DESDE NUBE (RPC PROTEGIDO)
+    // SINCRONIZACIÓN DE ÓRDENES DESDE NUBE (RPC PROTEGIDO POR TENANT_ID)
     // =========================================================================
     function mapDbRowToOrder(r) {
       let parsedItems = [];
@@ -2026,7 +2441,10 @@
     async function syncOrdersFromCloud(notify = false) {
       if (!activeStaffPin) return;
       try {
-        const { data, error } = await fotoDb.rpc('get_orders_for_staff', { p_staff_pin: activeStaffPin });
+        const { data, error } = await fotoDb.rpc('get_orders_for_staff', {
+          p_staff_pin: activeStaffPin,
+          p_tenant_id: CURRENT_TENANT_ID
+        });
         if (error) throw error;
         ordersStore = (data || []).map(mapDbRowToOrder);
         renderCashierOrders();
@@ -2232,13 +2650,16 @@
     }
 
     // =========================================================================
-    // DIRECTORIO Y MÉTRICAS DE CLIENTES (CRM AUTOMÁTICO)
+    // DIRECTORIO Y MÉTRICAS DE CLIENTES (CRM AUTOMÁTICO POR TENANT_ID)
     // =========================================================================
     async function loadCustomersDirectory(notify = false) {
       if (!activeStaffPin) return;
       const tbody = document.getElementById('customersDirectoryTableBody');
       try {
-        const { data, error } = await fotoDb.rpc('staff_list_customers', { p_staff_pin: activeStaffPin });
+        const { data, error } = await fotoDb.rpc('staff_list_customers', {
+          p_staff_pin: activeStaffPin,
+          p_tenant_id: CURRENT_TENANT_ID
+        });
         if (error) throw error;
         customersStore = data || [];
 
@@ -2255,7 +2676,7 @@
       } catch (err) {
         console.error(err);
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-600">Ejecuta el script clientes_registro.sql en Supabase para activar esta tabla.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-600">Ejecuta el script saas_multitenant.sql en Supabase para activar esta tabla.</td></tr>`;
         }
         if (notify) showToast(err.message || 'Error cargando clientes.');
       }
@@ -2343,7 +2764,10 @@
       if (!pin) return;
 
       try {
-        const { data: ok, error } = await fotoDb.rpc('verify_admin_pin', { p_pin: pin });
+        const { data: ok, error } = await fotoDb.rpc('verify_admin_pin', {
+          p_pin: pin,
+          p_tenant_id: CURRENT_TENANT_ID
+        });
         if (error) throw error;
         if (!ok) {
           showToast('Contraseña de administración incorrecta.');
@@ -2536,13 +2960,16 @@
     }
 
     // =========================================================================
-    // ADMINISTRACIÓN: FOTÓGRAFOS PRO, TARIFAS Y ESTUDIO
+    // ADMINISTRACIÓN: FOTÓGRAFOS PRO, TARIFAS Y ESTUDIO (MULTI-TENANT)
     // =========================================================================
     async function loadAdminPhotographers() {
       if (!isAdminUnlocked) return;
       const container = document.getElementById('proPhotographersList');
       try {
-        const { data, error } = await fotoDb.rpc('admin_list_photographers', { p_admin_pin: activeAdminPin });
+        const { data, error } = await fotoDb.rpc('admin_list_photographers', {
+          p_admin_pin: activeAdminPin,
+          p_tenant_id: CURRENT_TENANT_ID
+        });
         if (error) throw error;
         container.innerHTML = (data || []).map((p) => `
           <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
@@ -2569,7 +2996,8 @@
           p_id: 'pro-' + Date.now(),
           p_name: name,
           p_username: username,
-          p_password: password
+          p_password: password,
+          p_tenant_id: CURRENT_TENANT_ID
         });
         if (error) throw error;
         document.getElementById('newProName').value = '';
@@ -2586,7 +3014,8 @@
       try {
         const { error } = await fotoDb.rpc('admin_delete_photographer', {
           p_admin_pin: activeAdminPin,
-          p_username: username
+          p_username: username,
+          p_tenant_id: CURRENT_TENANT_ID
         });
         if (error) throw error;
         showToast('Fotógrafo eliminado.');
@@ -2674,7 +3103,8 @@
           p_width_in: w,
           p_height_in: h,
           p_price: price,
-          p_pro_price: proPrice
+          p_pro_price: proPrice,
+          p_tenant_id: CURRENT_TENANT_ID
         });
         if (error) throw error;
         cancelEditPricingItem();
@@ -2690,7 +3120,8 @@
       try {
         const { error } = await fotoDb.rpc('admin_delete_pricing', {
           p_admin_pin: activeAdminPin,
-          p_size_key: sizeKey
+          p_size_key: sizeKey,
+          p_tenant_id: CURRENT_TENANT_ID
         });
         if (error) throw error;
         await loadPricingConfig();
@@ -2720,7 +3151,8 @@
           p_shipping_cost: shippingCost,
           p_bank_accounts: bankAccounts,
           p_new_staff_pin: newStaffPin,
-          p_new_admin_pin: newAdminPin
+          p_new_admin_pin: newAdminPin,
+          p_tenant_id: CURRENT_TENANT_ID
         });
         if (error) throw error;
 
@@ -2768,11 +3200,22 @@
     // =========================================================================
     async function inicializarPosSar() {
       try {
-        const { data: empresas, error: errEmp } = await sarDb
+        let { data: empresas, error: errEmp } = await sarDb
           .from('empresas')
           .select('*')
+          .eq('tenant_id', CURRENT_TENANT_ID)
           .eq('activa', true)
           .limit(1);
+
+        if (errEmp || !empresas || empresas.length === 0) {
+          const fallback = await sarDb
+            .from('empresas')
+            .select('*')
+            .eq('activa', true)
+            .limit(1);
+          empresas = fallback.data;
+          errEmp = fallback.error;
+        }
 
         if (errEmp) throw errEmp;
         if (empresas && empresas.length > 0) {
@@ -3736,7 +4179,9 @@
 
       const badge = document.getElementById('cloudStatusBadge');
       if (badge) {
-        badge.textContent = '● Nube Activa (300 DPI)';
+        badge.textContent = CURRENT_TENANT_ID === 'mastercolor'
+          ? '● Nube Activa (300 DPI)'
+          : `● Nube Activa (${CURRENT_TENANT_ID})`;
       }
     });
   </script>
