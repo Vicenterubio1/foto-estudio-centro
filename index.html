@@ -29,15 +29,15 @@
       width: 76mm;
       margin: 0 auto;
       font-family: 'Courier New', Courier, monospace;
-      font-size: 13.5px;
+      font-size: 11px;
       color: #000;
-      line-height: 1.38;
+      line-height: 1.3;
     }
     #ticket-80mm .center { text-align: center; }
     #ticket-80mm .bold { font-weight: bold; }
-    #ticket-80mm .line { border-top: 1px dashed #000; margin: 7px 0; }
-    #ticket-80mm table { width: 100%; font-size: 13px; border-collapse: collapse; }
-    #ticket-80mm th, #ticket-80mm td { padding: 3px 0; border: none; background: none; }
+    #ticket-80mm .line { border-top: 1px dashed #000; margin: 6px 0; }
+    #ticket-80mm table { width: 100%; font-size: 10.5px; border-collapse: collapse; }
+    #ticket-80mm th, #ticket-80mm td { padding: 2px 0; border: none; background: none; }
     #qrcode { display: flex; justify-content: center; margin: 8px 0; }
 
     #factura-carta {
@@ -196,13 +196,11 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <div id="proSessionBanner" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
-          <span>⭐ Tarifas Fotógrafo Pro: <strong id="proUserNameDisplay"></strong></span>
-          <button type="button" onclick="logoutProSession()" class="ml-2 px-2 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/50 text-white text-[11px]">
-            Salir Pro
-          </button>
-        </div>
+      <div id="proSessionBanner" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        <span>⭐ Tarifas Fotógrafo Pro: <strong id="proUserNameDisplay"></strong></span>
+        <button type="button" onclick="logoutProSession()" class="ml-2 px-2 py-0.5 rounded bg-amber-500/30 hover:bg-amber-500/50 text-white text-[11px]">
+          Salir Pro
+        </button>
       </div>
     </div>
   </header>
@@ -333,46 +331,45 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 id="loginModalTitle" class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
-          <p id="loginModalSubtitle" class="text-xs text-slate-500">Selecciona tu área o ingresa con tu cuenta</p>
+          <h3 class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
+          <p class="text-xs text-slate-500">Selecciona tu área o ingresa tu usuario asignado</p>
         </div>
         <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
 
       <!-- Selector rápido de rol -->
-      <div id="loginRoleChipsRow" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-1.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
           💵 Caja
         </button>
-        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           🖨️ Impresión
         </button>
-        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           🖥️ Kiosko
         </button>
-        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           ⚙️ Admin
         </button>
-        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
           ⭐ Pro
         </button>
       </div>
 
-      <!-- Formulario de Login -->
-      <div id="standardLoginFormBox" class="space-y-3">
+      <div class="space-y-3">
         <div>
-          <label id="loginUsernameLabel" class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
           <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
-          <input type="password" id="loginPasswordInput" placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+          <input type="password" id="loginPasswordInput" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
         </div>
-
-        <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
-          Ingresar
-        </button>
       </div>
+
+      <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
+        Ingresar
+      </button>
     </div>
   </div>
 
@@ -442,9 +439,6 @@
         <button type="button" id="tabBtnBilling" onclick="switchLabTab('billing')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
           🧾 Facturación SAR Honduras
         </button>
-        <button type="button" id="tabBtnCustomers" onclick="switchLabTab('customers')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
-          👥 Clientes
-        </button>
         <button type="button" id="tabBtnPros" onclick="switchLabTab('pros')" class="hidden px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold">
           ⭐ Fotógrafos Pro
         </button>
@@ -478,6 +472,7 @@
 
         <!-- PESTAÑA 2: FACTURACIÓN SAR HONDURAS -->
         <div id="tabContentBilling" class="hidden space-y-5">
+          <!-- Cabecera fiscal SAR -->
           <div class="bg-slate-950 text-white rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
             <div>
               <div id="sar-hdr-empresa" class="text-sm font-extrabold">Master Color • RTN: ---</div>
@@ -498,13 +493,20 @@
 
           <div id="sar-alerta-msg" class="hidden p-3 rounded-xl text-xs font-bold"></div>
 
+          <!-- Formulario de Facturación SAR a ancho completo -->
           <div class="space-y-4">
+            <!-- 1. Datos del Cliente y Orden -->
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">1. Cliente y Orden de Laboratorio</h4>
-                <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="text-xs px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 font-bold text-sky-900">
-                  <option value="">Importar orden (0 pendientes)</option>
-                </select>
+                <div class="flex items-center gap-1.5">
+                  <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="text-xs px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 font-bold text-sky-900">
+                    <option value="">Importar orden (0 pendientes)</option>
+                  </select>
+                  <button type="button" onclick="syncOrdersFromCloud(true)" title="Actualizar lista de órdenes" class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white hover:bg-sky-50 text-sky-900 text-xs font-bold">
+                    🔄
+                  </button>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -559,6 +561,7 @@
               </div>
             </div>
 
+            <!-- 2. Detalle Factura SAR (Doc. Tipo 01) -->
             <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">2. Detalle Factura SAR (Doc. Tipo 01)</h4>
@@ -622,6 +625,7 @@
             </div>
           </div>
 
+          <!-- Historial de Facturas Emitidas SAR -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-sm font-extrabold text-slate-900">Facturas Emitidas (facturacion_sar.facturas)</h4>
@@ -650,71 +654,21 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 3: DIRECTORIO Y ESTADÍSTICAS DE CLIENTES -->
-        <div id="tabContentCustomers" class="hidden space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-              <div class="text-xs font-semibold text-slate-500">Total Clientes Registrados</div>
-              <div id="statTotalCustomers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-              <div class="text-xs font-semibold text-slate-500">Órdenes Totales Acumuladas</div>
-              <div id="statTotalCustomerOrders" class="text-2xl font-extrabold text-sky-700 mt-1">0</div>
-            </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-              <div class="text-xs font-semibold text-slate-500">Clientes Recurrentes (2+ órdenes)</div>
-              <div id="statRepeatCustomers" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
-            </div>
-          </div>
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h4 class="text-sm font-extrabold text-slate-900">Base de Datos de Clientes (Registro Automático por Pedido)</h4>
-                <p class="text-xs text-slate-500">Cada pedido enviado registra o actualiza automáticamente la ficha del cliente por su teléfono.</p>
-              </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <input type="text" id="searchCustomersInput" oninput="filterCustomersTable()" placeholder="Buscar nombre o teléfono..." class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 w-52" />
-                <button type="button" onclick="loadCustomersDirectory(true)" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">🔄 Actualizar</button>
-                <button type="button" onclick="exportCustomersCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📥 Exportar CSV</button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto max-h-96 custom-scroll">
-              <table class="w-full text-xs">
-                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
-                  <tr>
-                    <th class="p-2.5 text-left">Cliente</th>
-                    <th class="p-2.5 text-left">Teléfono / WhatsApp</th>
-                    <th class="p-2.5 text-left">Última Dirección</th>
-                    <th class="p-2.5 text-center">Órdenes</th>
-                    <th class="p-2.5 text-right">Total Comprado</th>
-                    <th class="p-2.5 text-left">Último Pedido</th>
-                  </tr>
-                </thead>
-                <tbody id="customersDirectoryTableBody">
-                  <tr><td colspan="6" class="p-4 text-center text-slate-400">Cargando clientes...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- PESTAÑA 4: FOTÓGRAFOS PRO -->
+        <!-- PESTAÑA 3: FOTÓGRAFOS PRO -->
         <div id="tabContentPros" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <h4 class="text-sm font-extrabold text-slate-900">Registrar Nuevo Fotógrafo Pro</h4>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
               <input type="text" id="newProName" placeholder="Nombre del Fotógrafo" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
               <input type="text" id="newProUser" placeholder="Usuario (ej. carlos.foto)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
-              <input type="password" id="newProPass" placeholder="Contraseña (ej. 1234)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <input type="password" id="newProPass" placeholder="Contraseña" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
               <button type="button" onclick="addProPhotographer()" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+ Guardar Fotógrafo</button>
             </div>
           </div>
           <div id="proPhotographersList" class="space-y-2"></div>
         </div>
 
-        <!-- PESTAÑA 5: PRODUCTOS Y TARIFAS -->
+        <!-- PESTAÑA 4: PRODUCTOS Y TARIFAS -->
         <div id="tabContentPricing" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
@@ -736,7 +690,7 @@
           <div id="pricingAdminList" class="space-y-2"></div>
         </div>
 
-        <!-- PESTAÑA 6: ESTUDIO Y BANCOS -->
+        <!-- PESTAÑA 5: ESTUDIO Y BANCOS -->
         <div id="tabContentStudio" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 text-xs">
             <h4 class="text-sm font-extrabold text-slate-900">Datos del Estudio y Tarifa de Envío</h4>
@@ -764,17 +718,17 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 7: CLAVES DE SEGURIDAD -->
+        <!-- PESTAÑA 6: CLAVES DE SEGURIDAD -->
         <div id="tabContentSecurity" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 text-xs max-w-lg">
             <h4 class="text-sm font-extrabold text-slate-900">Actualizar Contraseñas del Sistema</h4>
             <div>
               <label class="block font-bold text-slate-600 mb-1">Nueva Contraseña Operativa (Caja / Laboratorio / Kiosko)</label>
-              <input type="password" id="adminNewStaffPin" placeholder="Ej. 1234 (Dejar vacío para mantener)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <input type="password" id="adminNewStaffPin" placeholder="Dejar vacío para mantener la actual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
             </div>
             <div>
               <label class="block font-bold text-slate-600 mb-1">Nueva Contraseña de Administración</label>
-              <input type="password" id="adminNewAdminPin" placeholder="Ej. 1234 (Dejar vacío para mantener)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <input type="password" id="adminNewAdminPin" placeholder="Dejar vacío para mantener la actual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
             </div>
             <button type="button" onclick="saveStudioSettings()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
               🔐 Actualizar Claves
@@ -801,6 +755,7 @@
         <canvas id="cropPreviewCanvas" width="420" height="280" class="max-w-full rounded shadow cursor-grab active:cursor-grabbing touch-none"></canvas>
       </div>
 
+      <!-- Barra de arrastre y centrar -->
       <div class="border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
         <span class="text-xs font-medium text-slate-600">Arrastra la fotografía en el marco para ajustar el encuadre</span>
         <button type="button" onclick="centerCropPan()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
@@ -808,6 +763,7 @@
         </button>
       </div>
 
+      <!-- Zoom y Filtro de color -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs items-center">
         <div>
           <label id="cropZoomLabel" class="block font-bold text-slate-700 mb-1.5">Zoom 100% (arrastra la foto para mover)</label>
@@ -824,6 +780,7 @@
         </div>
       </div>
 
+      <!-- Panel de Espejo, Borde y Texto -->
       <div class="border border-slate-200 rounded-2xl p-4 space-y-3.5 bg-slate-50/50 text-xs">
         <div class="flex items-center gap-2">
           <button type="button" id="btnCropMirror" onclick="toggleCropMirror()" class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition">
@@ -989,7 +946,7 @@
   </div>
 
   <!-- PULSO ESC/POS PARA GAVETA DE DINERO -->
-  <div id="kick-drawer" aria-hidden="true">p�ú</div>
+  <div id="kick-drawer" aria-hidden="true">&#27;p&#0;&#25;&#250;</div>
 
   <!-- MODAL TICKET 80MM -->
   <div id="modal-ticket" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -1060,7 +1017,6 @@
 
     let photoItems = [];
     let ordersStore = [];
-    let customersStore = [];
     let orderMode = 'pickup';
     let isKioskMode = false;
     let activeProUser = null;
@@ -1089,11 +1045,11 @@
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     let toastTimer = null;
@@ -1212,6 +1168,7 @@
             id: 'ph-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
             fileName: file.name,
             dataUrl: normalized.dataUrl,
+            previewDataUrl: normalized.dataUrl,
             wasRotatedFromPortrait: normalized.wasRotatedFromPortrait,
             sizeKey: defaultSize.key,
             paperType: 'Brillante',
@@ -1254,6 +1211,7 @@
         const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
         const unitPrice = getUnitPriceForSize(sizeObj);
         const lineTotal = unitPrice * item.quantity;
+        const thumbSrc = item.previewDataUrl || item.dataUrl;
 
         const sizeOptions = printSizes.map((s) => {
           const p = getUnitPriceForSize(s);
@@ -1262,7 +1220,7 @@
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-4 items-center shadow-2xs">
-            <img src="${item.dataUrl}" alt="Vista previa horizontal" class="w-28 h-20 object-cover rounded-xl border border-slate-200 shrink-0 bg-slate-900" />
+            <img src="${thumbSrc}" alt="Vista previa horizontal" class="w-32 h-24 object-contain rounded-xl border border-slate-300 shrink-0 bg-slate-900 p-0.5" />
             <div class="flex-1 w-full space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-800 truncate max-w-xs">${escapeHtml(item.fileName)}</span>
@@ -1298,8 +1256,9 @@
       }).join('');
     }
 
-    function updatePhotoSize(idx, sizeKey) {
+    async function updatePhotoSize(idx, sizeKey) {
       photoItems[idx].sizeKey = sizeKey;
+      photoItems[idx].previewDataUrl = await renderPhotoPreviewDataUrl(photoItems[idx], 320);
       renderPhotoItems();
       recalculateSummary();
     }
@@ -1548,3 +1507,2140 @@
       if (document.getElementById('cropBorderSelect').value === 'none') {
         document.getElementById('cropBorderSelect').value = 'thin';
       }
+      updateCropPreview();
+    }
+
+    function setCropTextColor(hex) {
+      document.getElementById('cropTextColorInput').value = hex;
+      updateCropPreview();
+    }
+
+    function applyQuickCaption(text) {
+      document.getElementById('cropCaptionInput').value = text;
+      if (document.getElementById('cropBorderSelect').value === 'none') {
+        document.getElementById('cropBorderSelect').value = 'polaroid';
+      }
+      updateCropPreview();
+    }
+
+    function openCropModal(idx) {
+      currentCropIndex = idx;
+      const item = photoItems[idx];
+      if (!item) return;
+
+      initCropCanvasDragHandlers();
+      cropEditorState.panX = Number(item.panX || 0);
+      cropEditorState.panY = Number(item.panY || 0);
+      cropEditorState.mirror = Boolean(item.mirror);
+
+      document.getElementById('cropZoomRange').value = item.zoom || 1;
+      document.getElementById('cropFilterSelect').value = item.filter || 'none';
+      document.getElementById('cropBorderSelect').value = item.borderStyle || 'none';
+      document.getElementById('cropBorderWidthRange').value = item.borderMm || 5;
+      document.getElementById('cropBorderColorInput').value = item.borderColor || '#ffffff';
+      document.getElementById('cropCaptionInput').value = item.caption || '';
+      document.getElementById('cropTextPosSelect').value = item.textPos || 'bottom';
+      document.getElementById('cropFontSizeRange').value = item.fontSize || 18;
+      document.getElementById('cropTextColorInput').value = item.textColor || '#0f172a';
+
+      const btnMirror = document.getElementById('btnCropMirror');
+      if (btnMirror) {
+        btnMirror.className = cropEditorState.mirror
+          ? 'px-3.5 py-1.5 rounded-xl border border-sky-600 bg-sky-50 font-bold text-sky-900 transition'
+          : 'px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 font-bold text-slate-800 transition';
+      }
+
+      document.getElementById('cropModal').classList.remove('hidden');
+      updateCropPreview();
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.add('hidden');
+      currentCropIndex = -1;
+    }
+
+    function updateCropPreview() {
+      if (currentCropIndex < 0) return;
+      const item = photoItems[currentCropIndex];
+      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
+      const zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
+      const filter = document.getElementById('cropFilterSelect').value;
+      const borderStyle = document.getElementById('cropBorderSelect').value;
+      const borderMm = parseInt(document.getElementById('cropBorderWidthRange').value || '5', 10);
+      const borderColor = document.getElementById('cropBorderColorInput').value;
+      const caption = document.getElementById('cropCaptionInput').value;
+      const textPos = document.getElementById('cropTextPosSelect').value;
+      const fontSize = parseInt(document.getElementById('cropFontSizeRange').value || '18', 10);
+      const textColor = document.getElementById('cropTextColorInput').value;
+
+      document.getElementById('cropZoomLabel').textContent = `Zoom ${Math.round(zoom * 100)}% (arrastra la foto para mover)`;
+      document.getElementById('cropBorderWidthLabel').textContent = `Grosor (${borderMm} mm)`;
+      document.getElementById('cropFontSizeLabel').textContent = `Tamaño (${fontSize}px):`;
+
+      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
+      const infoEl = document.getElementById('cropOrientationInfo');
+      if (infoEl) {
+        infoEl.textContent = `Horizontal fijo: ${wIn}×${hIn}" (${Math.round(wIn * 300)}×${Math.round(hIn * 300)} px a 300 DPI)`;
+      }
+
+      const canvas = document.getElementById('cropPreviewCanvas');
+      const maxDim = 420;
+      canvas.width = maxDim;
+      canvas.height = Math.round(maxDim * (hIn / wIn));
+
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        drawAutoLandscapePhoto(ctx, img, canvas.width, canvas.height, {
+          zoom,
+          panX: cropEditorState.panX,
+          panY: cropEditorState.panY,
+          filter,
+          mirror: cropEditorState.mirror,
+          borderStyle,
+          borderMm,
+          borderColor,
+          caption,
+          textPos,
+          fontSize,
+          textColor,
+          wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
+        });
+      };
+      img.src = item.dataUrl;
+    }
+
+    async function renderPhotoPreviewDataUrl(item, maxDim = 320) {
+      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
+      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
+      const targetW = maxDim;
+      const targetH = Math.max(40, Math.round(maxDim * (hIn / wIn)));
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          drawAutoLandscapePhoto(ctx, img, targetW, targetH, {
+            zoom: Number(item.zoom || 1),
+            panX: Number(item.panX || 0),
+            panY: Number(item.panY || 0),
+            filter: item.filter || 'none',
+            mirror: Boolean(item.mirror),
+            borderStyle: item.borderStyle || 'none',
+            borderMm: Number(item.borderMm || 5),
+            borderColor: item.borderColor || '#ffffff',
+            caption: item.caption || '',
+            textPos: item.textPos || 'bottom',
+            fontSize: Number(item.fontSize || 18),
+            textColor: item.textColor || '#0f172a',
+            wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
+          });
+          resolve(canvas.toDataURL('image/jpeg', 0.88));
+        };
+        img.onerror = () => resolve(item.dataUrl);
+        img.src = item.dataUrl;
+      });
+    }
+
+    async function saveCropChanges() {
+      if (currentCropIndex < 0) return;
+      const it = photoItems[currentCropIndex];
+      it.orientation = 'landscape';
+      it.zoom = parseFloat(document.getElementById('cropZoomRange').value || '1');
+      it.panX = cropEditorState.panX;
+      it.panY = cropEditorState.panY;
+      it.filter = document.getElementById('cropFilterSelect').value;
+      it.mirror = cropEditorState.mirror;
+      it.borderStyle = document.getElementById('cropBorderSelect').value;
+      it.borderMm = parseInt(document.getElementById('cropBorderWidthRange').value || '5', 10);
+      it.borderColor = document.getElementById('cropBorderColorInput').value;
+      it.caption = document.getElementById('cropCaptionInput').value;
+      it.textPos = document.getElementById('cropTextPosSelect').value;
+      it.fontSize = parseInt(document.getElementById('cropFontSizeRange').value || '18', 10);
+      it.textColor = document.getElementById('cropTextColorInput').value;
+      it.previewDataUrl = await renderPhotoPreviewDataUrl(it, 320);
+      renderPhotoItems();
+      closeCropModal();
+      showToast('Miniatura actualizada con los cambios.');
+    }
+
+    async function renderFinal300DpiDataUrl(item) {
+      const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
+      const { wIn, hIn } = getLandscapeDimensionsInches(sizeObj);
+      const targetW = Math.round(wIn * 300);
+      const targetH = Math.round(hIn * 300);
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          drawAutoLandscapePhoto(ctx, img, targetW, targetH, {
+            zoom: Number(item.zoom || 1),
+            panX: Number(item.panX || 0),
+            panY: Number(item.panY || 0),
+            filter: item.filter || 'none',
+            mirror: Boolean(item.mirror),
+            borderStyle: item.borderStyle || 'none',
+            borderMm: Number(item.borderMm || 5),
+            borderColor: item.borderColor || '#ffffff',
+            caption: item.caption || '',
+            textPos: item.textPos || 'bottom',
+            fontSize: Number(item.fontSize || 18),
+            textColor: item.textColor || '#0f172a',
+            wasRotatedFromPortrait: Boolean(item.wasRotatedFromPortrait)
+          });
+          resolve(canvas.toDataURL('image/jpeg', 0.94));
+        };
+        img.onerror = () => resolve(item.dataUrl);
+        img.src = item.dataUrl;
+      });
+    }
+
+    function formatHnPhoneInput(el) {
+      if (!el) return;
+      const digits = el.value.replace(/\D/g, '').slice(0, 8);
+      if (digits.length > 4) {
+        el.value = digits.slice(0, 4) + '-' + digits.slice(4);
+      } else {
+        el.value = digits;
+      }
+    }
+
+    // =========================================================================
+    // ENVÍO DE ORDEN A SUPABASE
+    // =========================================================================
+    async function submitCustomerOrder() {
+      if (photoItems.length === 0) {
+        showToast('Agrega al menos una fotografía antes de enviar.');
+        return;
+      }
+
+      const name = document.getElementById('custName').value.trim();
+      const phoneInput = document.getElementById('custPhone');
+      formatHnPhoneInput(phoneInput);
+      const phone = phoneInput.value.trim();
+      const phoneDigits = phone.replace(/\D/g, '');
+      const address = document.getElementById('custAddress').value.trim();
+      const notes = document.getElementById('custNotes').value.trim();
+
+      if (!name || phoneDigits.length !== 8) {
+        showToast('Ingresa tu nombre y un teléfono válido de 8 dígitos (ej. 9999-9999).');
+        return;
+      }
+
+      if (!isKioskMode && orderMode === 'delivery' && !address) {
+        showToast('Ingresa la dirección exacta para el envío a domicilio.');
+        return;
+      }
+
+      const totals = recalculateSummary();
+      const prefix = isKioskMode ? 'K' : 'WEB';
+      const orderCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+      btn.textContent = 'Procesando a 300 DPI...';
+
+      try {
+        const itemsPayload = [];
+        for (const it of photoItems) {
+          const sizeObj = printSizes.find((s) => s.key === it.sizeKey) || printSizes[0];
+          const unitPrice = getUnitPriceForSize(sizeObj);
+          const finalDataUrl = await renderFinal300DpiDataUrl(it);
+          itemsPayload.push({
+            fileName: it.fileName,
+            sizeKey: it.sizeKey,
+            sizeLabel: sizeObj.label,
+            paperType: it.paperType,
+            quantity: it.quantity,
+            orientation: it.orientation || 'landscape',
+            unitPrice,
+            subtotal: Number((unitPrice * it.quantity).toFixed(2)),
+            zoom: it.zoom,
+            borderStyle: it.borderStyle,
+            caption: it.caption,
+            dataUrl: finalDataUrl
+          });
+        }
+
+        const payload = {
+          order_code: orderCode,
+          customer_name: name,
+          customer_phone: phone,
+          delivery_address: (!isKioskMode && orderMode === 'delivery') ? address : '',
+          order_notes: notes,
+          items_json: JSON.stringify(itemsPayload),
+          subtotal: Number(totals.subtotal.toFixed(2)),
+          shipping_cost: Number(totals.shipping.toFixed(2)),
+          grand_total: Number(totals.total.toFixed(2)),
+          payment_status: 'verifying',
+          status: 'pendiente_caja',
+          production_stage: 'en_cola',
+          storage_cleaned: false
+        };
+
+        const { error } = await fotoDb.from('orders').insert([payload]);
+        if (error) throw error;
+
+        document.getElementById('createdOrderCode').textContent = orderCode;
+        document.getElementById('createdOrderInstructions').textContent = isKioskMode
+          ? 'Pasa ahora a Caja con tu nombre o código para pagar en mostrador y enviar tu orden a impresión.'
+          : 'Tu pedido fue enviado. Una vez verificado el pago en Caja iniciará su impresión a 300 DPI.';
+        document.getElementById('orderSuccessBox').classList.remove('hidden');
+
+        photoItems = [];
+        renderPhotoItems();
+        recalculateSummary();
+        showToast(`¡Orden ${orderCode} enviada con éxito!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al enviar orden: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar Pedido a Impresión';
+      }
+    }
+
+    function resetCurrentOrder() {
+      photoItems = [];
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custAddress').value = '';
+      document.getElementById('custNotes').value = '';
+      document.getElementById('orderSuccessBox').classList.add('hidden');
+      renderPhotoItems();
+      recalculateSummary();
+    }
+
+    // =========================================================================
+    // ACCESO UNIFICADO POR ROL (CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
+    // =========================================================================
+    function selectLoginRole(role) {
+      const userInput = document.getElementById('loginUsernameInput');
+      const passInput = document.getElementById('loginPasswordInput');
+
+      document.querySelectorAll('.role-chip').forEach((btn) => {
+        btn.className = 'role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
+      });
+      const activeBtn = document.getElementById('roleBtn-' + role);
+      if (activeBtn) {
+        activeBtn.className = 'role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
+      }
+
+      if (role === 'pro') {
+        userInput.value = '';
+        userInput.placeholder = 'Escribe tu usuario Fotógrafo Pro';
+        userInput.focus();
+      } else {
+        userInput.value = role;
+        passInput.focus();
+      }
+    }
+
+    function handleUnifiedAccessClick() {
+      if (isKioskMode) {
+        setKioskMode(false);
+        return;
+      }
+      selectLoginRole('caja');
+      document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('loginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('loginPasswordInput').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    async function submitUnifiedLogin() {
+      const userRaw = document.getElementById('loginUsernameInput').value.trim();
+      const user = userRaw.toLowerCase();
+      const pass = document.getElementById('loginPasswordInput').value;
+
+      if (!user || !pass) {
+        showToast('Ingresa tu usuario y contraseña.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitUnifiedLogin');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      try {
+        if (user === 'caja' || user === 'laboratorio' || user === 'lab' || user === 'impresion' || user === 'kiosko') {
+          const { data: staffOk, error: errStaff } = await fotoDb.rpc('verify_staff_pin', { p_pin: pass });
+          if (errStaff) throw errStaff;
+          if (!staffOk) {
+            showToast('Contraseña operativa incorrecta.');
+            return;
+          }
+
+          activeStaffPin = pass;
+          closeLoginModal();
+
+          if (user === 'kiosko') {
+            setKioskMode(true);
+            return;
+          }
+
+          await syncOrdersFromCloud(false);
+
+          if (user === 'caja') {
+            openCashierModal();
+          } else {
+            openLabPanelModal('production');
+          }
+          return;
+        }
+
+        if (user === 'admin' || user === 'administrador') {
+          const { data: adminOk, error: errAdmin } = await fotoDb.rpc('verify_admin_pin', { p_pin: pass });
+          if (errAdmin) throw errAdmin;
+          if (!adminOk) {
+            showToast('Contraseña de administración incorrecta.');
+            return;
+          }
+
+          activeAdminPin = pass;
+          if (!activeStaffPin) activeStaffPin = 'Master_Color_Elvin';
+          isAdminUnlocked = true;
+          closeLoginModal();
+          await syncOrdersFromCloud(false);
+          openLabPanelModal('production');
+          applyAdminUnlockUI();
+          return;
+        }
+
+        const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
+          p_username: userRaw,
+          p_password: pass
+        });
+        if (errPro) throw errPro;
+        if (proData && proData.active) {
+          activeProUser = proData;
+          document.getElementById('proUserNameDisplay').textContent = proData.name;
+          document.getElementById('proSessionBanner').classList.remove('hidden');
+          document.getElementById('proSessionBanner').classList.add('flex');
+          closeLoginModal();
+          renderPhotoItems();
+          recalculateSummary();
+          showToast(`Bienvenido ${proData.name}. Tarifas Pro activadas.`);
+          return;
+        }
+
+        showToast('Usuario o contraseña no válidos.');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Error al iniciar sesión.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+      }
+    }
+
+    function setKioskMode(enabled) {
+      isKioskMode = enabled;
+      const badge = document.getElementById('kioskModeBadge');
+      const btn = document.getElementById('btnUnifiedAccess');
+      const deliveryGrp = document.getElementById('deliveryOptionsGroup');
+
+      if (enabled) {
+        badge.classList.remove('hidden');
+        deliveryGrp.classList.add('hidden');
+        setOrderMode('pickup');
+        btn.textContent = '🔓 Salir Kiosko';
+        showToast('Modo Kiosko en Tienda activado.');
+      } else {
+        badge.classList.add('hidden');
+        deliveryGrp.classList.remove('hidden');
+        btn.textContent = '🔑 Acceso';
+        showToast('Modo Kiosko desactivado.');
+      }
+      recalculateSummary();
+    }
+
+    function logoutProSession() {
+      activeProUser = null;
+      document.getElementById('proSessionBanner').classList.add('hidden');
+      document.getElementById('proSessionBanner').classList.remove('flex');
+      renderPhotoItems();
+      recalculateSummary();
+      showToast('Sesión Fotógrafo Pro cerrada.');
+    }
+
+    function logoutStaffSession() {
+      activeStaffPin = '';
+      activeAdminPin = '';
+      isAdminUnlocked = false;
+      ordersStore = [];
+      closeCashierModal();
+      closeLabPanelModal();
+      showToast('Sesión operativa cerrada.');
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE ÓRDENES DESDE NUBE (RPC PROTEGIDO)
+    // =========================================================================
+    function mapDbRowToOrder(r) {
+      let parsedItems = [];
+      try {
+        parsedItems = typeof r.items_json === 'string' ? JSON.parse(r.items_json) : (r.items_json || []);
+      } catch (_) {
+        parsedItems = [];
+      }
+      const inferredMode = r.order_mode || (String(r.order_code || '').startsWith('K-') ? 'kiosk' : (r.delivery_address ? 'delivery' : 'pickup'));
+
+      return {
+        id: String(r.id),
+        orderCode: r.order_code || 'ORD',
+        customerName: r.customer_name || 'Cliente',
+        customerPhone: r.customer_phone || '',
+        orderMode: inferredMode,
+        deliveryAddress: r.delivery_address || '',
+        notes: r.order_notes || '',
+        items: parsedItems,
+        subtotal: Number(r.subtotal || 0),
+        shippingCost: Number(r.shipping_cost || 0),
+        total: Number(r.grand_total || 0),
+        paymentStatus: r.payment_status || 'verifying',
+        status: r.status || 'pendiente_caja',
+        productionStage: r.production_stage || 'en_cola',
+        invoiceNumber: r.invoice_number || '',
+        createdAt: r.created_at
+      };
+    }
+
+    async function syncOrdersFromCloud(notify = false) {
+      if (!activeStaffPin) return;
+      try {
+        const { data, error } = await fotoDb.rpc('get_orders_for_staff', { p_staff_pin: activeStaffPin });
+        if (error) throw error;
+        ordersStore = (data || []).map(mapDbRowToOrder);
+        renderCashierOrders();
+        renderLabOrders();
+        populateBillingOrdersDropdown();
+        if (notify) showToast('Órdenes sincronizadas desde la nube.');
+      } catch (err) {
+        console.error(err);
+        if (notify) showToast('Error sincronizando: ' + err.message);
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO DE CAJA
+    // =========================================================================
+    function openCashierModal() {
+      document.getElementById('cashierModal').classList.remove('hidden');
+      renderCashierOrders();
+    }
+
+    function closeCashierModal() {
+      document.getElementById('cashierModal').classList.add('hidden');
+    }
+
+    function setCashierFilter(mode) {
+      cashierFilterMode = mode;
+      const btnP = document.getElementById('btnCashierFilterPending');
+      const btnA = document.getElementById('btnCashierFilterAll');
+      if (mode === 'pending') {
+        btnP.className = 'px-3 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs';
+        btnA.className = 'px-3 py-1 rounded-lg text-slate-600 font-semibold';
+      } else {
+        btnA.className = 'px-3 py-1 rounded-lg bg-white text-slate-900 font-bold shadow-2xs';
+        btnP.className = 'px-3 py-1 rounded-lg text-slate-600 font-semibold';
+      }
+      renderCashierOrders();
+    }
+
+    function renderCashierOrders() {
+      const container = document.getElementById('cashierOrdersList');
+      const countEl = document.getElementById('cashierSummaryCount');
+      if (!container) return;
+
+      const pendingCount = ordersStore.filter((o) => o.paymentStatus !== 'paid').length;
+      if (countEl) {
+        countEl.textContent = `${pendingCount} pendientes de cobro • ${ordersStore.length} totales`;
+      }
+
+      const listToShow = cashierFilterMode === 'pending'
+        ? ordersStore.filter((o) => o.paymentStatus !== 'paid')
+        : ordersStore;
+
+      if (listToShow.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No hay órdenes pendientes de cobro en Caja.</div>`;
+        return;
+      }
+
+      container.innerHTML = listToShow.map((o) => {
+        const isPaid = o.paymentStatus === 'paid';
+        const hasInvoice = Boolean(String(o.invoiceNumber || '').trim());
+        return `
+          <div class="border ${isPaid ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/40'} rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(o.orderCode)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                  ${o.orderMode === 'kiosk' ? '🏪 En Tienda / Kiosko' : (o.orderMode === 'delivery' ? '🛵 Envío' : '🏪 Retiro')}
+                </span>
+                ${hasInvoice ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">🧾 ${escapeHtml(o.invoiceNumber)}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-600">
+                <strong>${escapeHtml(o.customerName)}</strong> • Tel: ${escapeHtml(o.customerPhone)}
+              </div>
+              <div class="text-xs text-slate-500">
+                ${o.items.length} archivo(s) • Total: <strong class="text-slate-900">L ${o.total.toFixed(2)}</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              ${!isPaid ? `
+                <button type="button" onclick="confirmPaymentInCashier('${escapeHtml(o.id)}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                  🖨️ Enviar a imprimir
+                </button>
+                <button type="button" onclick="cancelOrderInCashier('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                  🗑️ Quitar
+                </button>
+              ` : `
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ En Producción</span>
+                ${!hasInvoice ? `
+                  <button type="button" onclick="openBillingForOrderFromCashier('${escapeHtml(o.id)}')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+                    🧾 Facturar
+                  </button>
+                ` : ''}
+                <button type="button" onclick="cancelOrderInCashier('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                  🗑️ Quitar
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function confirmPaymentInCashier(orderId) {
+      try {
+        const { error } = await fotoDb.rpc('cashier_confirm_payment', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId
+        });
+        if (error) throw error;
+        showToast('Pago confirmado. Orden enviada a Producción.');
+        await syncOrdersFromCloud(false);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al confirmar pago: ' + err.message);
+      }
+    }
+
+    async function cancelOrderInCashier(orderId, orderCode) {
+      try {
+        const { error } = await fotoDb.rpc('cashier_cancel_order', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId
+        });
+        if (error) throw error;
+        showToast(`Orden ${orderCode} eliminada de Caja.`);
+        await syncOrdersFromCloud(false);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al quitar orden: ' + err.message);
+      }
+    }
+
+    function openBillingForOrderFromCashier(orderId) {
+      closeCashierModal();
+      openLabPanelModal('billing');
+      setTimeout(() => {
+        const sel = document.getElementById('billOrderSelect');
+        if (sel) sel.value = orderId;
+        cargarOrdenEnCarritoSar(orderId);
+      }, 150);
+    }
+
+    function openCashierFromLab() {
+      closeLabPanelModal();
+      openCashierModal();
+      syncOrdersFromCloud(false);
+    }
+
+    function openLabFromCashier() {
+      closeCashierModal();
+      openLabPanelModal('production');
+    }
+
+    // =========================================================================
+    // PANEL DE LABORATORIO / ERP Y ADMINISTRACIÓN
+    // =========================================================================
+    function openLabPanelModal(initialTab = 'production') {
+      document.getElementById('labPanelModal').classList.remove('hidden');
+      switchLabTab(initialTab);
+      inicializarPosSar();
+    }
+
+    function closeLabPanelModal() {
+      document.getElementById('labPanelModal').classList.add('hidden');
+    }
+
+    function switchLabTab(tab) {
+      const tabs = ['production', 'billing', 'pros', 'pricing', 'studio', 'security'];
+      tabs.forEach((t) => {
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        const content = document.getElementById('tabContent' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold'
+            : 'px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold';
+        }
+        if (content) {
+          content.classList.toggle('hidden', t !== tab);
+        }
+      });
+
+      if (tab === 'billing') {
+        populateBillingOrdersDropdown();
+        populateSarCatalogDropdown();
+        syncOrdersFromCloud(false);
+        cargarHistorialFacturasSar();
+      } else if (tab === 'pros') {
+        loadAdminPhotographers();
+      } else if (tab === 'pricing') {
+        renderAdminPricingList();
+      } else if (tab === 'studio') {
+        document.getElementById('adminLabName').value = studioConfig.labName;
+        document.getElementById('adminLabInfo').value = studioConfig.labInfo;
+        document.getElementById('adminShippingCost').value = studioConfig.shippingCost;
+        document.getElementById('adminBankAccounts').value = studioConfig.bankAccounts.join('\n');
+      }
+    }
+
+    async function toggleAdminUnlock() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        activeAdminPin = '';
+        applyAdminUnlockUI();
+        switchLabTab('production');
+        showToast('Modo Administrar bloqueado.');
+        return;
+      }
+
+      const pin = prompt('Ingresa la contraseña de Administración:');
+      if (!pin) return;
+
+      try {
+        const { data: ok, error } = await fotoDb.rpc('verify_admin_pin', { p_pin: pin });
+        if (error) throw error;
+        if (!ok) {
+          showToast('Contraseña de administración incorrecta.');
+          return;
+        }
+        activeAdminPin = pin;
+        isAdminUnlocked = true;
+        applyAdminUnlockUI();
+        showToast('Modo Administrar desbloqueado.');
+      } catch (err) {
+        showToast(err.message || 'Error validando clave de administración.');
+      }
+    }
+
+    function applyAdminUnlockUI() {
+      const adminTabs = ['tabBtnPros', 'tabBtnPricing', 'tabBtnStudio', 'tabBtnSecurity', 'btnSarConfigEmpresa', 'btnSarConfigCai'];
+      adminTabs.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isAdminUnlocked);
+      });
+
+      const badge = document.getElementById('adminUnlockedBadge');
+      const btn = document.getElementById('btnToggleAdminUnlock');
+      if (badge) badge.classList.toggle('hidden', !isAdminUnlocked);
+      if (btn) btn.textContent = isAdminUnlocked ? '🔓 Bloquear Admin' : '🔒 Administrar';
+    }
+
+    // =========================================================================
+    // PRODUCCIÓN Y DESCARGA ZIP 300 DPI (UN ARCHIVO POR CADA COPIA)
+    // =========================================================================
+    function renderLabOrders() {
+      const container = document.getElementById('labOrdersList');
+      if (!container) return;
+
+      const paidOrders = ordersStore.filter((o) => o.paymentStatus === 'paid' && o.status !== 'entregado');
+      if (paidOrders.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No hay órdenes pagadas pendientes en producción.</div>`;
+        return;
+      }
+
+      container.innerHTML = paidOrders.map((o) => {
+        const itemsSummary = (o.items || []).map((it) => {
+          const qty = it.quantity || it.qty || 1;
+          const lbl = it.sizeLabel || it.sizeKey || it.size || 'Foto';
+          const pap = it.paperType || it.paper || 'Brillante';
+          return `${qty}× ${lbl} (${pap})`;
+        }).join(', ');
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-white flex items-center justify-between flex-wrap gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(o.orderCode)}</span>
+                <span class="text-xs font-bold text-slate-700">${escapeHtml(o.customerName)}</span>
+                ${o.invoiceNumber ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">🧾 ${escapeHtml(o.invoiceNumber)}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-600">${escapeHtml(itemsSummary)}</div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <select onchange="updateLabStage('${escapeHtml(o.id)}', this.value)" class="text-xs px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 font-bold">
+                <option value="en_cola" ${o.productionStage === 'en_cola' ? 'selected' : ''}>⏳ En Cola</option>
+                <option value="imprimiendo" ${o.productionStage === 'imprimiendo' ? 'selected' : ''}>🖨️ Imprimiendo</option>
+                <option value="corte_empaque" ${o.productionStage === 'corte_empaque' ? 'selected' : ''}>✂️ Corte / Acabado</option>
+                <option value="listo_retiro" ${o.productionStage === 'listo_retiro' ? 'selected' : ''}>📦 Listo para Entrega</option>
+              </select>
+
+              <button type="button" onclick="downloadOrderZip('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                ⬇️ ZIP 300 DPI
+              </button>
+
+              ${!o.invoiceNumber ? `
+                <button type="button" onclick="openBillingForOrderFromLab('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+                  🧾 Facturar
+                </button>
+              ` : ''}
+
+              <button type="button" onclick="markOrderDelivered('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                ✅ Entregado
+              </button>
+
+              <button type="button" onclick="deleteOrderInLab('${escapeHtml(o.id)}', '${escapeHtml(o.orderCode)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                🗑️ Eliminar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateLabStage(orderId, stage) {
+      try {
+        const { error } = await fotoDb.rpc('lab_update_production_stage', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId,
+          p_stage: stage
+        });
+        if (error) throw error;
+        showToast('Etapa de producción actualizada.');
+      } catch (err) {
+        showToast('Error actualizando etapa: ' + err.message);
+      }
+    }
+
+    async function downloadOrderZip(orderId) {
+      const order = ordersStore.find((o) => o.id === orderId);
+      if (!order) return;
+      if (typeof JSZip === 'undefined') {
+        showToast('Librería ZIP no disponible.');
+        return;
+      }
+
+      const zip = new JSZip();
+      let added = 0;
+      order.items.forEach((it, idx) => {
+        if (it.dataUrl && it.dataUrl.includes(',')) {
+          const base64 = it.dataUrl.split(',')[1];
+          const copies = Math.max(1, parseInt(it.quantity || it.qty || 1, 10));
+          const rawFileName = (it.fileName || 'foto.jpg').replace(/[^\w.\-]+/g, '_');
+
+          for (let c = 1; c <= copies; c++) {
+            const copyTag = copies > 1 ? `copia${c}de${copies}_` : '';
+            const safeName = `${idx + 1}_${it.sizeKey}_${copyTag}${rawFileName}`;
+            zip.file(safeName, base64, { base64: true });
+            added++;
+          }
+        }
+      });
+
+      if (added === 0) {
+        showToast('Esta orden ya fue entregada y sus imágenes fueron purgadas.');
+        return;
+      }
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${order.orderCode}_${order.customerName.replace(/\s+/g, '_')}_300DPI.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`ZIP descargado con ${added} archivo(s) listos para imprimir.`);
+    }
+
+    async function markOrderDelivered(orderId) {
+      try {
+        const { error } = await fotoDb.rpc('lab_mark_delivered', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId
+        });
+        if (error) {
+          const { error: fallbackErr } = await fotoDb.rpc('lab_update_production_stage', {
+            p_staff_pin: activeStaffPin,
+            p_order_id: orderId,
+            p_stage: 'entregado'
+          });
+          if (fallbackErr) throw error;
+        }
+        ordersStore = ordersStore.map((o) =>
+          o.id === orderId ? { ...o, status: 'entregado', productionStage: 'entregado' } : o
+        );
+        renderLabOrders();
+        showToast('Orden marcada como entregada y retirada de la cola.');
+        await syncOrdersFromCloud(false);
+      } catch (err) {
+        showToast('Error al marcar entregada: ' + err.message);
+      }
+    }
+
+    async function deleteOrderInLab(orderId, orderCode) {
+      try {
+        const { error } = await fotoDb.rpc('cashier_cancel_order', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId
+        });
+        if (error) throw error;
+        showToast(`Orden ${orderCode} eliminada.`);
+        await syncOrdersFromCloud(false);
+      } catch (err) {
+        showToast('Error al eliminar orden: ' + err.message);
+      }
+    }
+
+    function openBillingForOrderFromLab(orderId) {
+      switchLabTab('billing');
+      setTimeout(() => {
+        const sel = document.getElementById('billOrderSelect');
+        if (sel) sel.value = orderId;
+        cargarOrdenEnCarritoSar(orderId);
+      }, 100);
+    }
+
+    // =========================================================================
+    // ADMINISTRACIÓN: FOTÓGRAFOS PRO, TARIFAS Y ESTUDIO
+    // =========================================================================
+    async function loadAdminPhotographers() {
+      if (!isAdminUnlocked) return;
+      const container = document.getElementById('proPhotographersList');
+      try {
+        const { data, error } = await fotoDb.rpc('admin_list_photographers', { p_admin_pin: activeAdminPin });
+        if (error) throw error;
+        container.innerHTML = (data || []).map((p) => `
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
+            <div><strong>${escapeHtml(p.name)}</strong> • Usuario: <span class="font-mono">${escapeHtml(p.username)}</span></div>
+            <button type="button" onclick="deleteProPhotographer('${escapeHtml(p.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Eliminar</button>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-400">No hay fotógrafos Pro registrados.</p>';
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function addProPhotographer() {
+      const name = document.getElementById('newProName').value.trim();
+      const username = document.getElementById('newProUser').value.trim();
+      const password = document.getElementById('newProPass').value;
+      if (!name || !username || !password) {
+        showToast('Completa nombre, usuario y contraseña del fotógrafo.');
+        return;
+      }
+      try {
+        const { error } = await fotoDb.rpc('admin_add_photographer', {
+          p_admin_pin: activeAdminPin,
+          p_id: 'pro-' + Date.now(),
+          p_name: name,
+          p_username: username,
+          p_password: password
+        });
+        if (error) throw error;
+        document.getElementById('newProName').value = '';
+        document.getElementById('newProUser').value = '';
+        document.getElementById('newProPass').value = '';
+        showToast('Fotógrafo Pro guardado.');
+        loadAdminPhotographers();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteProPhotographer(username) {
+      try {
+        const { error } = await fotoDb.rpc('admin_delete_photographer', {
+          p_admin_pin: activeAdminPin,
+          p_username: username
+        });
+        if (error) throw error;
+        showToast('Fotógrafo eliminado.');
+        loadAdminPhotographers();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderAdminPricingList() {
+      const container = document.getElementById('pricingAdminList');
+      if (!container) return;
+      container.innerHTML = printSizes.map((s) => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div>
+            <strong>${escapeHtml(s.label)}</strong> (${escapeHtml(s.key)}) •
+            ${Number(s.widthIn)}×${Number(s.heightIn)}" •
+            Público: <strong>L ${Number(s.price).toFixed(2)}</strong> •
+            Pro: <strong>L ${Number(s.proPrice).toFixed(2)}</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="editPricingItem('${escapeHtml(s.key)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold">✏️ Editar</button>
+            <button type="button" onclick="deletePricingItem('${escapeHtml(s.key)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Quitar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editPricingItem(sizeKey) {
+      const item = printSizes.find((s) => s.key === sizeKey);
+      if (!item) return;
+
+      const keyInput = document.getElementById('newSizeKey');
+      keyInput.value = item.key;
+      keyInput.readOnly = true;
+      keyInput.classList.add('bg-slate-100', 'text-slate-600');
+
+      document.getElementById('newSizeLabel').value = item.label;
+      document.getElementById('newSizeW').value = item.widthIn;
+      document.getElementById('newSizeH').value = item.heightIn;
+      document.getElementById('newSizePrice').value = item.price;
+      document.getElementById('newSizeProPrice').value = item.proPrice;
+
+      document.getElementById('pricingFormTitle').textContent = `Editando Producto: ${item.label}`;
+      document.getElementById('btnSavePricingItem').textContent = '💾 Guardar Cambios';
+      document.getElementById('btnCancelPricingEdit').classList.remove('hidden');
+      document.getElementById('newSizeLabel').focus();
+    }
+
+    function cancelEditPricingItem() {
+      const keyInput = document.getElementById('newSizeKey');
+      keyInput.value = '';
+      keyInput.readOnly = false;
+      keyInput.classList.remove('bg-slate-100', 'text-slate-600');
+
+      document.getElementById('newSizeLabel').value = '';
+      document.getElementById('newSizeW').value = '';
+      document.getElementById('newSizeH').value = '';
+      document.getElementById('newSizePrice').value = '';
+      document.getElementById('newSizeProPrice').value = '';
+
+      document.getElementById('pricingFormTitle').textContent = 'Agregar Nuevo Tamaño o Producto (300 DPI)';
+      document.getElementById('btnSavePricingItem').textContent = '+ Agregar Producto';
+      document.getElementById('btnCancelPricingEdit').classList.add('hidden');
+    }
+
+    async function addPricingItem() {
+      const key = document.getElementById('newSizeKey').value.trim();
+      const label = document.getElementById('newSizeLabel').value.trim();
+      const w = parseFloat(document.getElementById('newSizeW').value || '4');
+      const h = parseFloat(document.getElementById('newSizeH').value || '6');
+      const price = parseFloat(document.getElementById('newSizePrice').value);
+      const proPrice = parseFloat(document.getElementById('newSizeProPrice').value || price);
+
+      if (!key || !label || isNaN(price) || price <= 0) {
+        showToast('Completa clave, etiqueta y precio público.');
+        return;
+      }
+
+      try {
+        const { error } = await fotoDb.rpc('admin_upsert_pricing', {
+          p_admin_pin: activeAdminPin,
+          p_size_key: key,
+          p_label: label,
+          p_width_in: w,
+          p_height_in: h,
+          p_price: price,
+          p_pro_price: proPrice
+        });
+        if (error) throw error;
+        cancelEditPricingItem();
+        await loadPricingConfig();
+        renderAdminPricingList();
+        showToast('Catálogo actualizado y sincronizado con Facturación SAR.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deletePricingItem(sizeKey) {
+      try {
+        const { error } = await fotoDb.rpc('admin_delete_pricing', {
+          p_admin_pin: activeAdminPin,
+          p_size_key: sizeKey
+        });
+        if (error) throw error;
+        await loadPricingConfig();
+        renderAdminPricingList();
+        showToast('Producto eliminado.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function saveStudioSettings() {
+      const labName = document.getElementById('adminLabName').value.trim() || studioConfig.labName;
+      const labInfo = document.getElementById('adminLabInfo').value.trim() || studioConfig.labInfo;
+      const shippingCost = parseFloat(document.getElementById('adminShippingCost').value || '0');
+      const bankAccounts = document.getElementById('adminBankAccounts').value
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const newStaffPin = document.getElementById('adminNewStaffPin').value.trim() || null;
+      const newAdminPin = document.getElementById('adminNewAdminPin').value.trim() || null;
+
+      try {
+        const { error } = await fotoDb.rpc('admin_save_studio_settings', {
+          p_admin_pin: activeAdminPin,
+          p_lab_name: labName,
+          p_lab_info: labInfo,
+          p_shipping_cost: shippingCost,
+          p_bank_accounts: bankAccounts,
+          p_new_staff_pin: newStaffPin,
+          p_new_admin_pin: newAdminPin
+        });
+        if (error) throw error;
+
+        if (newStaffPin) activeStaffPin = newStaffPin;
+        if (newAdminPin) activeAdminPin = newAdminPin;
+        document.getElementById('adminNewStaffPin').value = '';
+        document.getElementById('adminNewAdminPin').value = '';
+
+        await loadPublicStudioConfig();
+        renderBankAccounts();
+        actualizarEncabezadoSar();
+        showToast('Configuración del estudio guardada.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // =========================================================================
+    // MODAL LEAD COMERCIAL
+    // =========================================================================
+    function openLeadModal() {
+      document.getElementById('leadModal').classList.remove('hidden');
+    }
+
+    function closeLeadModal() {
+      document.getElementById('leadModal').classList.add('hidden');
+    }
+
+    function submitLeadRequest() {
+      const lab = document.getElementById('leadLabName').value.trim();
+      const contact = document.getElementById('leadContact').value.trim();
+      if (!lab || !contact) {
+        showToast('Ingresa el nombre de tu laboratorio y tu contacto.');
+        return;
+      }
+      const subject = encodeURIComponent(`Solicitud Plataforma Fotográfica — ${lab}`);
+      const body = encodeURIComponent(`Hola ${DEVELOPER_BRAND_NAME},\n\nMe interesa implementar la app para mi laboratorio:\n- Estudio: ${lab}\n- Contacto: ${contact}`);
+      window.open(`mailto:${DEVELOPER_CONTACT_EMAIL}?subject=${subject}&body=${body}`, '_blank');
+      closeLeadModal();
+      showToast('¡Gracias! Abriendo correo para contactar a Vértice Apps.');
+    }
+
+    // =========================================================================
+    // MÓDULO INTEGRADO: POS FACTURACIÓN SAR HONDURAS (esquema facturacion_sar)
+    // =========================================================================
+    async function inicializarPosSar() {
+      try {
+        const { data: empresas, error: errEmp } = await sarDb
+          .from('empresas')
+          .select('*')
+          .eq('activa', true)
+          .limit(1);
+
+        if (errEmp) throw errEmp;
+        if (empresas && empresas.length > 0) {
+          sarEmpresaActual = empresas[0];
+        }
+
+        if (sarEmpresaActual) {
+          const { data: puntos } = await sarDb
+            .from('puntos_emision')
+            .select('*, sucursales(*)')
+            .eq('empresa_id', sarEmpresaActual.id)
+            .eq('activo', true)
+            .limit(1);
+
+          if (puntos && puntos.length > 0) {
+            sarPuntoEmisionActual = puntos[0];
+            const { data: rangos } = await sarDb
+              .from('rangos_cai')
+              .select('*')
+              .eq('punto_emision_id', sarPuntoEmisionActual.id)
+              .eq('tipo_documento', '01')
+              .eq('activo', true)
+              .limit(1);
+
+            if (rangos && rangos.length > 0) {
+              sarRangoCaiActual = rangos[0];
+            }
+          }
+        }
+
+        actualizarEncabezadoSar();
+        populateSarCatalogDropdown();
+        populateBillingOrdersDropdown();
+        await cargarHistorialFacturasSar();
+      } catch (err) {
+        console.error('Error inicializando módulo SAR:', err);
+      }
+    }
+
+    function getDatosFiscalesEmpresaActual() {
+      const nombreComercial = studioConfig.labName || sarEmpresaActual?.nombre_comercial || 'Master Color';
+      const razonSocial = sarEmpresaActual?.razon_social || studioConfig.labName || 'Master Color';
+      const rtn = sarEmpresaActual?.rtn || '08019026123456';
+      const direccion = studioConfig.labInfo || sarEmpresaActual?.direccion_matriz || 'Honduras';
+      const telefono = sarEmpresaActual?.telefono || '';
+      return { nombreComercial, razonSocial, rtn, direccion, telefono };
+    }
+
+    function actualizarEncabezadoSar() {
+      const emp = getDatosFiscalesEmpresaActual();
+      const hdrEmp = document.getElementById('sar-hdr-empresa');
+      const hdrCai = document.getElementById('sar-hdr-cai');
+      if (hdrEmp) hdrEmp.textContent = `${emp.nombreComercial} • RTN: ${emp.rtn}`;
+      if (hdrCai) {
+        hdrCai.textContent = sarRangoCaiActual
+          ? `CAI: ${sarRangoCaiActual.cai} | Límite: ${sarRangoCaiActual.fecha_limite_emision}`
+          : 'CAI: Pendiente de configurar';
+      }
+    }
+
+    function toggleConsumidorFinalSar() {
+      const nomEl = document.getElementById('cli-nombre');
+      const rtnEl = document.getElementById('cli-rtn');
+      if (!nomEl) return;
+
+      const isCurrentlyActive = nomEl.value.trim().toUpperCase() === 'CONSUMIDOR FINAL';
+      if (isCurrentlyActive) {
+        nomEl.value = '';
+        nomEl.readOnly = false;
+        nomEl.classList.remove('bg-slate-100', 'text-slate-700');
+        nomEl.classList.add('bg-white');
+        nomEl.focus();
+      } else {
+        nomEl.value = 'CONSUMIDOR FINAL';
+        nomEl.readOnly = true;
+        nomEl.classList.remove('bg-white');
+        nomEl.classList.add('bg-slate-100', 'text-slate-700');
+        if (rtnEl) rtnEl.value = '';
+      }
+      syncConsumidorFinalBtnState();
+    }
+
+    function syncConsumidorFinalBtnState() {
+      const nomEl = document.getElementById('cli-nombre');
+      const btn = document.getElementById('btn-consumidor-final');
+      if (!nomEl || !btn) return;
+
+      const isActive = nomEl.value.trim().toUpperCase() === 'CONSUMIDOR FINAL';
+      if (isActive) {
+        btn.textContent = '✓ Consumidor Final: ON';
+        btn.className = 'text-[11px] font-bold text-white bg-sky-600 hover:bg-sky-500 px-2 py-0.5 rounded-lg border border-sky-700 shadow-2xs transition';
+      } else {
+        nomEl.readOnly = false;
+        nomEl.classList.remove('bg-slate-100', 'text-slate-700');
+        nomEl.classList.add('bg-white');
+        btn.textContent = 'Consumidor Final: OFF';
+        btn.className = 'text-[11px] font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-lg border border-sky-200 transition';
+      }
+    }
+
+    function populateBillingOrdersDropdown() {
+      const sel = document.getElementById('billOrderSelect');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const unbilledOrders = ordersStore.filter(
+        (o) => !String(o.invoiceNumber || '').trim() && o.status !== 'cancelado'
+      );
+
+      sel.innerHTML = `<option value="">Importar orden (${unbilledOrders.length} pendientes)</option>` +
+        unbilledOrders.map((o) => {
+          const estadoTag = o.paymentStatus === 'paid' ? 'Pagada' : 'Pendiente cobro';
+          return `<option value="${escapeHtml(o.id)}">${escapeHtml(o.orderCode)} — ${escapeHtml(o.customerName)} (L ${Number(o.total).toFixed(2)}) [${estadoTag}]</option>`;
+        }).join('');
+
+      if (currentVal && unbilledOrders.some((o) => o.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function populateSarCatalogDropdown() {
+      const sel = document.getElementById('sarCatalogSelect');
+      if (!sel) return;
+      const options = [];
+      printSizes.forEach((s) => {
+        const basePub = Number((Number(s.price || 0) / 1.15).toFixed(2));
+        options.push(`<option value="${escapeHtml(s.key)}|pub">${escapeHtml(s.label)} — Público (Base L ${basePub.toFixed(2)} + ISV)</option>`);
+        if (s.proPrice && Number(s.proPrice) !== Number(s.price)) {
+          const basePro = Number((Number(s.proPrice) / 1.15).toFixed(2));
+          options.push(`<option value="${escapeHtml(s.key)}|pro">${escapeHtml(s.label)} — Pro (Base L ${basePro.toFixed(2)} + ISV)</option>`);
+        }
+      });
+      sel.innerHTML = `<option value="">— Elegir producto de Productos y Tarifas —</option>` + options.join('');
+    }
+
+    function agregarProductoSeleccionadoSar() {
+      const sel = document.getElementById('sarCatalogSelect');
+      if (!sel || !sel.value) {
+        showToast('Selecciona primero un producto del catálogo.');
+        return;
+      }
+      const [key, tier] = sel.value.split('|');
+      const prod = printSizes.find((s) => s.key === key);
+      if (!prod) return;
+
+      const precioConIsv = tier === 'pro' ? Number(prod.proPrice || prod.price) : Number(prod.price);
+      const precioSinIsv = Number((precioConIsv / 1.15).toFixed(2));
+      const codigo = `IMP-${String(prod.key).toUpperCase()}`;
+
+      const existente = sarCarrito.find((it) => it.codigo === codigo && Math.abs(it.precio_unitario - precioSinIsv) < 0.01);
+      if (existente) {
+        existente.cantidad += 1;
+      } else {
+        sarCarrito.push({
+          producto_id: null,
+          codigo,
+          descripcion: `${prod.label}${tier === 'pro' ? ' (Tarifa Pro)' : ''}`,
+          cantidad: 1,
+          precio_unitario: precioSinIsv,
+          descuento: 0,
+          tipo_impuesto: 'ISV_15'
+        });
+      }
+      renderizarCarritoSar();
+    }
+
+    function cargarOrdenEnCarritoSar(orderId) {
+      if (!orderId) {
+        sarLinkedOrderId = '';
+        return;
+      }
+      const order = ordersStore.find((o) => o.id === orderId);
+      if (!order) {
+        showToast('No se encontró la orden seleccionada.');
+        return;
+      }
+      if (String(order.invoiceNumber || '').trim()) {
+        showToast(`La orden ${order.orderCode} ya fue facturada (${order.invoiceNumber}).`);
+        populateBillingOrdersDropdown();
+        return;
+      }
+
+      sarLinkedOrderId = order.id;
+      const nomEl = document.getElementById('cli-nombre');
+      const rtnEl = document.getElementById('cli-rtn');
+      const dirEl = document.getElementById('cli-direccion');
+      if (nomEl) nomEl.value = order.customerName || '';
+      if (rtnEl) rtnEl.value = '';
+      if (dirEl) dirEl.value = order.deliveryAddress || '';
+      syncConsumidorFinalBtnState();
+
+      sarCarrito = [];
+      (order.items || []).forEach((it) => {
+        const qty = Math.max(1, Number(it.quantity || 1));
+        const unitWithIsv = Number(it.unitPrice || (Number(it.subtotal || 0) / qty) || 0);
+        const unitSinIsv = Number((unitWithIsv / 1.15).toFixed(2));
+        sarCarrito.push({
+          producto_id: null,
+          codigo: `IMP-${String(it.sizeKey || 'FOTO').toUpperCase()}`,
+          descripcion: `Impresión ${it.sizeLabel || it.sizeKey || 'Foto'} (${it.paperType || 'Brillante'})`,
+          cantidad: qty,
+          precio_unitario: unitSinIsv,
+          descuento: 0,
+          tipo_impuesto: 'ISV_15'
+        });
+      });
+
+      if (Number(order.shippingCost || 0) > 0) {
+        const shipSinIsv = Number((Number(order.shippingCost) / 1.15).toFixed(2));
+        sarCarrito.push({
+          producto_id: null,
+          codigo: 'ENV-DOM',
+          descripcion: 'Servicio de Envío a Domicilio',
+          cantidad: 1,
+          precio_unitario: shipSinIsv,
+          descuento: 0,
+          tipo_impuesto: 'ISV_15'
+        });
+      }
+
+      renderizarCarritoSar();
+      showToast(`Orden ${order.orderCode} importada al detalle de facturación.`);
+    }
+
+    function toggleExoneracionSar() {
+      const checked = document.getElementById('chk-exonerada').checked;
+      document.getElementById('box-exoneracion-sar').classList.toggle('hidden', !checked);
+      recalcularTotalesSar();
+    }
+
+    function cambiarCantidadSar(idx, delta) {
+      sarCarrito[idx].cantidad += delta;
+      if (sarCarrito[idx].cantidad <= 0) sarCarrito.splice(idx, 1);
+      renderizarCarritoSar();
+    }
+
+    function actualizarPrecioSar(idx, nuevoPrecio) {
+      const val = parseFloat(nuevoPrecio);
+      sarCarrito[idx].precio_unitario = isNaN(val) || val < 0 ? 0 : Number(val.toFixed(2));
+      renderizarCarritoSar();
+    }
+
+    function eliminarItemSar(idx) {
+      sarCarrito.splice(idx, 1);
+      renderizarCarritoSar();
+    }
+
+    function limpiarCarritoSar() {
+      sarCarrito = [];
+      sarLinkedOrderId = '';
+      const sel = document.getElementById('billOrderSelect');
+      if (sel) sel.value = '';
+      renderizarCarritoSar();
+    }
+
+    function renderizarCarritoSar() {
+      const tbody = document.getElementById('tabla-carrito-sar');
+      if (!tbody) return;
+
+      if (sarCarrito.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Importa una orden pendiente o agrega productos del catálogo</td></tr>';
+        recalcularTotalesSar();
+        return;
+      }
+
+      tbody.innerHTML = sarCarrito.map((it, idx) => {
+        const sub = Number(((it.cantidad * it.precio_unitario) - (it.descuento || 0)).toFixed(2));
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="p-2.5">
+              <div class="font-bold text-slate-800">${escapeHtml(it.descripcion)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(it.codigo)} (${it.tipo_impuesto})</div>
+            </td>
+            <td class="p-2.5 text-center whitespace-nowrap">
+              <button type="button" onclick="cambiarCantidadSar(${idx}, -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold">-</button>
+              <span class="mx-2 font-extrabold">${it.cantidad}</span>
+              <button type="button" onclick="cambiarCantidadSar(${idx}, 1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+            </td>
+            <td class="p-2.5 text-right">
+              <input type="number" step="0.01" value="${Number(it.precio_unitario).toFixed(2)}" onchange="actualizarPrecioSar(${idx}, this.value)" class="w-24 text-right px-2 py-1 rounded-lg border border-slate-300 font-mono" />
+            </td>
+            <td class="p-2.5 text-right font-extrabold text-slate-900">L ${sub.toFixed(2)}</td>
+            <td class="p-2.5 text-center">
+              <button type="button" onclick="eliminarItemSar(${idx})" class="text-rose-600 hover:text-rose-800 font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      recalcularTotalesSar();
+    }
+
+    function recalcularTotalesSar() {
+      const esExonerada = document.getElementById('chk-exonerada')?.checked || false;
+      let descTotal = 0, exento = 0, exonerado = 0, grav15 = 0, grav18 = 0;
+
+      sarCarrito.forEach((it) => {
+        const sub = Number(((it.cantidad * it.precio_unitario) - (it.descuento || 0)).toFixed(2));
+        descTotal += Number(it.descuento || 0);
+        if (esExonerada) {
+          exonerado += sub;
+        } else if (it.tipo_impuesto === 'EXENTO') {
+          exento += sub;
+        } else if (it.tipo_impuesto === 'ISV_18') {
+          grav18 += sub;
+        } else {
+          grav15 += sub;
+        }
+      });
+
+      grav15 = Number(grav15.toFixed(2));
+      grav18 = Number(grav18.toFixed(2));
+      exento = Number(exento.toFixed(2));
+      exonerado = Number(exonerado.toFixed(2));
+      const isv15 = Number((grav15 * 0.15).toFixed(2));
+      const isv18 = Number((grav18 * 0.18).toFixed(2));
+      const total = Number((exento + exonerado + grav15 + grav18 + isv15 + isv18).toFixed(2));
+
+      document.getElementById('lbl-desc-sar').textContent = `L ${descTotal.toFixed(2)}`;
+      document.getElementById('lbl-exento-sar').textContent = `L ${exento.toFixed(2)}`;
+      document.getElementById('lbl-exonerado-sar').textContent = `L ${exonerado.toFixed(2)}`;
+      document.getElementById('lbl-grav15-sar').textContent = `L ${grav15.toFixed(2)}`;
+      document.getElementById('lbl-grav18-sar').textContent = `L ${grav18.toFixed(2)}`;
+      document.getElementById('lbl-isv15-sar').textContent = `L ${isv15.toFixed(2)}`;
+      document.getElementById('lbl-isv18-sar').textContent = `L ${isv18.toFixed(2)}`;
+      document.getElementById('lbl-total-sar').textContent = `L ${total.toFixed(2)}`;
+      document.getElementById('lbl-letras-sar').textContent = 'SON: ' + numeroALetrasLempirasSar(total);
+
+      return { descTotal, exento, exonerado, grav15, grav18, isv15, isv18, total };
+    }
+
+    async function emitirFacturaSarOficial() {
+      if (!sarEmpresaActual || !sarPuntoEmisionActual || !sarRangoCaiActual) {
+        showToast('Configura primero la Empresa SAR y el Rango CAI.');
+        return;
+      }
+      if (sarCarrito.length === 0) {
+        showToast('Agrega al menos un producto al detalle de la factura.');
+        return;
+      }
+
+      const rtn = document.getElementById('cli-rtn').value.trim();
+      const nombre = document.getElementById('cli-nombre').value.trim() || 'CONSUMIDOR FINAL';
+      const direccion = document.getElementById('cli-direccion').value.trim();
+      const metodoPago = document.getElementById('metodo-pago').value;
+      const esExonerada = document.getElementById('chk-exonerada').checked;
+      const ordenExenta = document.getElementById('exo-orden').value.trim();
+      const constanciaExo = document.getElementById('exo-constancia').value.trim();
+      const registroSag = document.getElementById('exo-sag').value.trim();
+
+      const totales = recalcularTotalesSar();
+
+      if (totales.total >= 10000 && (!rtn || rtn.length !== 14 || nombre.toUpperCase() === 'CONSUMIDOR FINAL')) {
+        showToast('Normativa SAR: Facturas ≥ L 10,000.00 requieren RTN de 14 dígitos y Nombre/Razón Social.');
+        return;
+      }
+
+      if (esExonerada && (!ordenExenta || !constanciaExo)) {
+        showToast('Ingresa Orden de Compra Exenta y Constancia de Registro Exonerados.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-emitir-sar');
+      btn.disabled = true;
+      btn.textContent = 'Emitiendo factura SAR...';
+
+      try {
+        const { data: rangoDb, error: errRango } = await sarDb
+          .from('rangos_cai')
+          .select('*')
+          .eq('id', sarRangoCaiActual.id)
+          .single();
+
+        if (errRango) throw errRango;
+
+        const siguienteNum = Number(rangoDb.correlativo_actual || 0) + 1;
+        if (siguienteNum < Number(rangoDb.correlativo_inicial) || siguienteNum > Number(rangoDb.correlativo_final)) {
+          throw new Error('El rango CAI autorizado se ha agotado. Actualiza el CAI.');
+        }
+
+        const prefijo = rangoDb.prefijo || '000-001-01';
+        const inicioNum = rangoDb.correlativo_inicial ?? rangoDb.rango_inicial ?? 1;
+        const finNum = rangoDb.correlativo_final ?? rangoDb.rango_final ?? 500;
+        const numeroFacturaCompleto = `${prefijo}-${String(siguienteNum).padStart(8, '0')}`;
+        const rangoTexto = `${prefijo}-${String(inicioNum).padStart(8, '0')} al ${prefijo}-${String(finNum).padStart(8, '0')}`;
+        const textoLetras = numeroALetrasLempirasSar(totales.total);
+
+        let sucursalId = sarPuntoEmisionActual.sucursal_id || sarPuntoEmisionActual.sucursales?.id || null;
+        if (!sucursalId) {
+          const { data: sucList } = await sarDb
+            .from('sucursales')
+            .select('id')
+            .eq('empresa_id', sarEmpresaActual.id)
+            .limit(1);
+          if (sucList && sucList.length > 0) sucursalId = sucList[0].id;
+        }
+
+        const facturaPayload = {
+          empresa_id: sarEmpresaActual.id,
+          sucursal_id: sucursalId,
+          punto_emision_id: sarPuntoEmisionActual.id,
+          rango_cai_id: rangoDb.id,
+          tipo_documento: '01',
+          numero_correlativo: siguienteNum,
+          numero_factura_completo: numeroFacturaCompleto,
+          cai_utilizado: rangoDb.cai,
+          rango_autorizado_texto: rangoTexto,
+          fecha_limite_emision: rangoDb.fecha_limite_emision,
+          cliente_nombre: nombre,
+          cliente_rtn: rtn || 'N/A',
+          cliente_direccion: direccion || null,
+          es_exonerada: esExonerada,
+          orden_compra_exenta: esExonerada ? ordenExenta : null,
+          constancia_registro_exonerados: esExonerada ? constanciaExo : null,
+          registro_sag: esExonerada ? (registroSag || null) : null,
+          condicion_pago: 'CONTADO',
+          metodo_pago: metodoPago,
+          descuentos_rebajas: totales.descTotal,
+          importe_exento: totales.exento,
+          importe_exonerado: totales.exonerado,
+          importe_gravado_15: totales.grav15,
+          importe_gravado_18: totales.grav18,
+          isv_15: totales.isv15,
+          isv_18: totales.isv18,
+          total_pagar: totales.total,
+          total_en_letras: textoLetras,
+          estado: 'EMITIDA'
+        };
+
+        const { data: facturaCreada, error: errFac } = await sarDb
+          .from('facturas')
+          .insert([facturaPayload])
+          .select()
+          .single();
+
+        if (errFac) throw errFac;
+
+        const detalleRows = sarCarrito.map((it) => {
+          const sub = Number(((it.cantidad * it.precio_unitario) - (it.descuento || 0)).toFixed(2));
+          return {
+            factura_id: facturaCreada.id,
+            producto_id: it.producto_id || null,
+            codigo: it.codigo,
+            descripcion: it.descripcion,
+            cantidad: it.cantidad,
+            precio_unitario: it.precio_unitario,
+            descuento: it.descuento || 0,
+            subtotal: sub
+          };
+        });
+        await sarDb.from('factura_detalle').insert(detalleRows);
+
+        await sarDb
+          .from('rangos_cai')
+          .update({ correlativo_actual: siguienteNum })
+          .eq('id', rangoDb.id);
+
+        sarRangoCaiActual.correlativo_actual = siguienteNum;
+
+        if (sarLinkedOrderId && activeStaffPin) {
+          const linkedOrder = ordersStore.find((o) => o.id === sarLinkedOrderId);
+          if (linkedOrder && linkedOrder.paymentStatus !== 'paid') {
+            await fotoDb.rpc('cashier_confirm_payment', {
+              p_staff_pin: activeStaffPin,
+              p_order_id: sarLinkedOrderId
+            });
+          }
+          await fotoDb.rpc('staff_link_invoice_to_order', {
+            p_staff_pin: activeStaffPin,
+            p_order_id: sarLinkedOrderId,
+            p_invoice_number: numeroFacturaCompleto
+          });
+          await syncOrdersFromCloud(false);
+        }
+
+        const itemsEmitidos = [...sarCarrito];
+        sarUltimaFacturaMostrada = facturaCreada;
+        sarUltimosItemsMostrados = itemsEmitidos;
+
+        limpiarCarritoSar();
+        await cargarHistorialFacturasSar();
+
+        if (metodoPago === 'EFECTIVO') {
+          dispararPulsoGavetaSar();
+        }
+
+        const formato = document.getElementById('formato-impresion-sar').value;
+        if (formato === 'CARTA') {
+          generarFacturaCartaSar(facturaCreada, itemsEmitidos);
+        } else {
+          generarTicket80mmSar(facturaCreada, itemsEmitidos);
+        }
+
+        showToast(`Factura SAR ${numeroFacturaCompleto} emitida correctamente.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al emitir factura SAR: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🧾 EMITIR FACTURA SAR';
+      }
+    }
+
+    async function cargarHistorialFacturasSar() {
+      const tbody = document.getElementById('tabla-historial-sar');
+      if (!tbody || !sarEmpresaActual) return;
+      try {
+        const { data, error } = await sarDb
+          .from('facturas')
+          .select('*')
+          .eq('empresa_id', sarEmpresaActual.id)
+          .order('fecha_emision', { ascending: false })
+          .limit(50);
+
+        if (error) throw error;
+        sarHistorialFacturas = data || [];
+        filtrarHistorialSar();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function filtrarHistorialSar() {
+      const tbody = document.getElementById('tabla-historial-sar');
+      if (!tbody) return;
+      const q = (document.getElementById('buscar-factura-sar')?.value || '').trim().toLowerCase();
+
+      const filtradas = sarHistorialFacturas.filter((f) => {
+        return !q ||
+          (f.numero_factura_completo || '').toLowerCase().includes(q) ||
+          (f.cliente_nombre || '').toLowerCase().includes(q) ||
+          (f.cliente_rtn || '').toLowerCase().includes(q);
+      });
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay facturas registradas.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtradas.map((f) => {
+        const fecha = f.fecha_emision ? new Date(f.fecha_emision).toLocaleString('es-HN') : '---';
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="p-2 font-bold">${escapeHtml(f.numero_factura_completo)}</td>
+            <td class="p-2 text-slate-500">${escapeHtml(fecha)}</td>
+            <td class="p-2">${escapeHtml(f.cliente_nombre)}</td>
+            <td class="p-2 font-mono">${escapeHtml(f.cliente_rtn || 'N/A')}</td>
+            <td class="p-2 text-right font-extrabold">L ${Number(f.total_pagar).toFixed(2)}</td>
+            <td class="p-2 text-right whitespace-nowrap">
+              <button type="button" onclick="reimprimirFacturaSar('${escapeHtml(f.id)}', 'ticket')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-800 font-bold">Ticket</button>
+              <button type="button" onclick="reimprimirFacturaSar('${escapeHtml(f.id)}', 'carta')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-800 font-bold ml-1">Carta</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function reimprimirFacturaSar(facturaId, formato) {
+      const fac = sarHistorialFacturas.find((f) => String(f.id) === String(facturaId));
+      if (!fac) return;
+
+      let items = [];
+      try {
+        const { data } = await sarDb.from('factura_detalle').select('*').eq('factura_id', fac.id);
+        items = (data || []).map((d) => ({
+          codigo: d.codigo || '',
+          descripcion: d.descripcion || 'Servicio Fotográfico',
+          cantidad: Number(d.cantidad || 1),
+          precio_unitario: Number(d.precio_unitario || 0),
+          descuento: Number(d.descuento || 0),
+          tipo_impuesto: 'ISV_15'
+        }));
+      } catch (_) {}
+
+      sarUltimaFacturaMostrada = fac;
+      sarUltimosItemsMostrados = items;
+
+      if (formato === 'carta') {
+        generarFacturaCartaSar(fac, items);
+      } else {
+        generarTicket80mmSar(fac, items);
+      }
+    }
+
+    function generarTicket80mmSar(fac, items) {
+      const emp = getDatosFiscalesEmpresaActual();
+      const fechaEmision = new Date(fac.fecha_emision || Date.now()).toLocaleString('es-HN');
+      const htmlItems = (items || []).map((it) => {
+        const sub = (it.cantidad * it.precio_unitario) - (it.descuento || 0);
+        const ind = it.tipo_impuesto === 'EXENTO' ? 'E' : 'G';
+        return `
+          <tr>
+            <td style="padding-top:3px;">
+              <div>${escapeHtml(it.descripcion)} (${ind})</div>
+              <div style="font-size:10px; color:#333;">${it.cantidad} x L ${Number(it.precio_unitario).toFixed(2)} c/u</div>
+            </td>
+            <td style="text-align:right; vertical-align:bottom; padding-top:3px;">L ${sub.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('ticket-80mm').innerHTML = `
+        <div class="center bold">${escapeHtml(emp.razonSocial)}</div>
+        <div class="center">${escapeHtml(emp.nombreComercial)}</div>
+        <div class="center">RTN: ${escapeHtml(emp.rtn)}</div>
+        <div class="center">${escapeHtml(emp.direccion)}</div>
+        ${emp.telefono ? `<div class="center">Tel: ${escapeHtml(emp.telefono)}</div>` : ''}
+        <div class="line"></div>
+        <div class="center bold">FACTURA</div>
+        <div>No.: <span class="bold">${escapeHtml(fac.numero_factura_completo)}</span></div>
+        <div>CAI: ${escapeHtml(fac.cai_utilizado)}</div>
+        <div>Rango Autorizado: ${escapeHtml(fac.rango_autorizado_texto)}</div>
+        <div>Fecha Límite Emisión: ${escapeHtml(fac.fecha_limite_emision)}</div>
+        <div>Fecha Emisión: ${escapeHtml(fechaEmision)}</div>
+        <div class="line"></div>
+        <div>Cliente: ${escapeHtml(fac.cliente_nombre)}</div>
+        <div>RTN Cliente: ${escapeHtml(fac.cliente_rtn)}</div>
+        ${fac.es_exonerada ? `<div>Orden Exenta: ${escapeHtml(fac.orden_compra_exenta)}</div><div>Constancia: ${escapeHtml(fac.constancia_registro_exonerados)}</div>` : ''}
+        ${htmlItems ? `<div class="line"></div><table><thead><tr><th>Descripción / P. Unit.</th><th style="text-align:right;">Total</th></tr></thead><tbody>${htmlItems}</tbody></table>` : ''}
+        <div class="line"></div>
+        <div class="center bold">FACTURA</div>
+        <div>No.: <span class="bold">${escapeHtml(fac.numero_factura_completo)}</span></div>
+        <div>CAI: ${escapeHtml(fac.cai_utilizado)}</div>
+        <div>Rango Autorizado: ${escapeHtml(fac.rango_autorizado_texto)}</div>
+        <div>Fecha Límite Emisión: ${escapeHtml(fac.fecha_limite_emision)}</div>
+        <div>Fecha Emisión: ${escapeHtml(fechaEmision)}</div>
+        <div class="line"></div>
+        <div>Cliente: ${escapeHtml(fac.cliente_nombre)}</div>
+        <div>RTN Cliente: ${escapeHtml(fac.cliente_rtn)}</div>
+        ${fac.es_exonerada ? `<div>Orden Exenta: ${escapeHtml(fac.orden_compra_exenta)}</div><div>Constancia: ${escapeHtml(fac.constancia_registro_exonerados)}</div>` : ''}
+        ${htmlItems ? `<div class="line"></div><table><thead><tr><th>Cant / Descripción</th><th style="text-align:right;">Total</th></tr></thead><tbody>${htmlItems}</tbody></table>` : ''}
+        <div class="line"></div>
+        <div style="display:flex; justify-content:space-between;"><span>Descuentos/Rebajas:</span><span>L ${Number(fac.descuentos_rebajas).toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Importe Exento:</span><span>L ${Number(fac.importe_exento).toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Importe Exonerado:</span><span>L ${Number(fac.importe_exonerado).toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Importe Gravado 15%:</span><span>L ${Number(fac.importe_gravado_15).toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Importe Gravado 18%:</span><span>L ${Number(fac.importe_gravado_18).toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>ISV 15%:</span><span>L ${Number(fac.isv_15).toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>ISV 18%:</span><span>L ${Number(fac.isv_18).toFixed(2)}</span></div>
+        <div class="line"></div>
+        <div class="bold" style="display:flex; justify-content:space-between; font-size:12px;">
+          <span>TOTAL A PAGAR:</span><span>L ${Number(fac.total_pagar).toFixed(2)}</span>
+        </div>
+        <div style="margin-top:4px; font-size:10px;">SON: ${escapeHtml(fac.total_en_letras)}</div>
+        <div class="line"></div>
+        <div id="qrcode"></div>
+        <div class="center" style="font-size:9.5px;">Original: Cliente / Copia: Obligado Tributario Emisor</div>
+        <div class="center bold" style="margin-top:4px;">¡Gracias por su preferencia!</div>
+      `;
+
+      document.getElementById('modal-ticket').classList.remove('hidden');
+      const qrData = `RTN:${emp.rtn}|FAC:${fac.numero_factura_completo}|CAI:${fac.cai_utilizado}|TOTAL:${fac.total_pagar}`;
+      new QRCode(document.getElementById('qrcode'), { text: qrData, width: 96, height: 96 });
+    }
+
+    function generarFacturaCartaSar(fac, items) {
+      const emp = getDatosFiscalesEmpresaActual();
+      const fechaEmision = new Date(fac.fecha_emision || Date.now()).toLocaleString('es-HN');
+      const filasHtml = (items || []).length > 0
+        ? items.map((it) => {
+            const sub = (it.cantidad * it.precio_unitario) - (it.descuento || 0);
+            const ind = it.tipo_impuesto === 'EXENTO' ? 'E (Exento)' : 'G (15% ISV)';
+            return `
+              <tr>
+                <td>${escapeHtml(it.codigo || '-')}</td>
+                <td>${escapeHtml(it.descripcion)}</td>
+                <td class="num">${it.cantidad}</td>
+                <td class="num">L ${Number(it.precio_unitario).toFixed(2)}</td>
+                <td class="num">L ${Number(it.descuento || 0).toFixed(2)}</td>
+                <td>${ind}</td>
+                <td class="num"><strong>L ${sub.toFixed(2)}</strong></td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="7" style="text-align:center; color:#64748b;">Totales fiscales consolidados abajo.</td></tr>';
+
+      document.getElementById('factura-carta').innerHTML = `
+        <div class="carta-top">
+          <div>
+            <div style="font-size:17px; font-weight:800;">${escapeHtml(emp.razonSocial)}</div>
+            <div style="font-size:13px; font-weight:600; color:#334155;">${escapeHtml(emp.nombreComercial)}</div>
+            <div style="margin-top:4px;"><strong>RTN:</strong> ${escapeHtml(emp.rtn)}</div>
+            <div><strong>Dirección:</strong> ${escapeHtml(emp.direccion)}</div>
+            ${emp.telefono ? `<div><strong>Teléfono:</strong> ${escapeHtml(emp.telefono)}</div>` : ''}
+          </div>
+          <div class="carta-doc-box">
+            <div style="font-weight:800; font-size:13px; text-align:center; border-bottom:1px solid #cbd5e1; padding-bottom:4px; margin-bottom:6px;">FACTURA</div>
+            <div><strong>No.:</strong> ${escapeHtml(fac.numero_factura_completo)}</div>
+            <div><strong>CAI:</strong> ${escapeHtml(fac.cai_utilizado)}</div>
+            <div><strong>Rango Autorizado:</strong> ${escapeHtml(fac.rango_autorizado_texto)}</div>
+            <div><strong>Fecha Límite Emisión:</strong> ${escapeHtml(fac.fecha_limite_emision)}</div>
+            <div><strong>Fecha Emisión:</strong> ${escapeHtml(fechaEmision)}</div>
+          </div>
+        </div>
+
+        <div class="carta-cliente-box">
+          <div>
+            <div><strong>Cliente / Razón Social:</strong> ${escapeHtml(fac.cliente_nombre)}</div>
+            <div><strong>RTN / DNI:</strong> ${escapeHtml(fac.cliente_rtn || 'N/A')}</div>
+            <div><strong>Dirección:</strong> ${escapeHtml(fac.cliente_direccion || 'N/A')}</div>
+          </div>
+          <div>
+            <div><strong>Condición de Pago:</strong> ${escapeHtml(fac.condicion_pago || 'CONTADO')}</div>
+            <div><strong>Método de Pago:</strong> ${escapeHtml(fac.metodo_pago || 'EFECTIVO')}</div>
+          </div>
+        </div>
+
+        <table class="carta-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descripción</th>
+              <th class="num">Cant.</th>
+              <th class="num">P. Unit.</th>
+              <th class="num">Desc.</th>
+              <th>Gravamen</th>
+              <th class="num">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>${filasHtml}</tbody>
+        </table>
+
+        <div class="carta-bottom">
+          <div>
+            <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;">Valor en Letras:</div>
+            <div style="font-size:11.5px; font-style:italic; background:#f8fafc; border:1px solid #e2e8f0; padding:8px; border-radius:6px;">
+              SON: ${escapeHtml(fac.total_en_letras)}
+            </div>
+            <div id="qrcode-carta">
+              <div id="qrcode-carta-box"></div>
+              <div style="font-size:10.5px; color:#475569;">
+                <div>Original: Cliente / Copia: Obligado Tributario Emisor</div>
+                <div style="font-weight:700; color:#0f172a; margin-top:4px;">¡Gracias por su preferencia!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carta-totales">
+            <div class="tot-row"><span>Descuentos y Rebajas:</span><span>L ${Number(fac.descuentos_rebajas).toFixed(2)}</span></div>
+            <div class="tot-row"><span>Importe Exento:</span><span>L ${Number(fac.importe_exento).toFixed(2)}</span></div>
+            <div class="tot-row"><span>Importe Exonerado:</span><span>L ${Number(fac.importe_exonerado).toFixed(2)}</span></div>
+            <div class="tot-row"><span>Importe Gravado 15%:</span><span>L ${Number(fac.importe_gravado_15).toFixed(2)}</span></div>
+            <div class="tot-row"><span>Importe Gravado 18%:</span><span>L ${Number(fac.importe_gravado_18).toFixed(2)}</span></div>
+            <div class="tot-row"><span>ISV 15%:</span><span>L ${Number(fac.isv_15).toFixed(2)}</span></div>
+            <div class="tot-row"><span>ISV 18%:</span><span>L ${Number(fac.isv_18).toFixed(2)}</span></div>
+            <div class="tot-row tot-final"><span>TOTAL A PAGAR:</span><span>L ${Number(fac.total_pagar).toFixed(2)}</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-carta').classList.remove('hidden');
+      const qrData = `RTN:${emp.rtn}|FAC:${fac.numero_factura_completo}|CAI:${fac.cai_utilizado}|TOTAL:${fac.total_pagar}`;
+      new QRCode(document.getElementById('qrcode-carta-box'), { text: qrData, width: 92, height: 92 });
+    }
+
+    function imprimirTicket80mmSar() {
+      document.body.classList.remove('print-carta');
+      window.print();
+    }
+
+    function imprimirFacturaCartaSar() {
+      document.body.classList.add('print-carta');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-carta'), 500);
+    }
+
+    function cerrarModalTicketSar() {
+      document.getElementById('modal-ticket').classList.add('hidden');
+    }
+
+    function cerrarModalCartaSar() {
+      document.getElementById('modal-carta').classList.add('hidden');
+    }
+
+    function abrirFacturaCartaActualSar() {
+      if (!sarUltimaFacturaMostrada) return;
+      cerrarModalTicketSar();
+      generarFacturaCartaSar(sarUltimaFacturaMostrada, sarUltimosItemsMostrados);
+    }
+
+    function abrirTicket80mmActualSar() {
+      if (!sarUltimaFacturaMostrada) return;
+      cerrarModalCartaSar();
+      generarTicket80mmSar(sarUltimaFacturaMostrada, sarUltimosItemsMostrados);
+    }
+
+    function guardarPreferenciaFormatoSar() {
+      const val = document.getElementById('formato-impresion-sar').value;
+      try { localStorage.setItem('pos_sar_formato_impresion', val); } catch (_) {}
+    }
+
+    function cargarPreferenciaFormatoSar() {
+      try {
+        const saved = localStorage.getItem('pos_sar_formato_impresion');
+        if (saved === 'CARTA' || saved === 'TICKET') {
+          document.getElementById('formato-impresion-sar').value = saved;
+        }
+      } catch (_) {}
+    }
+
+    function dispararPulsoGavetaSar() {
+      try {
+        const el = document.getElementById('kick-drawer');
+        if (el) el.textContent = '\x1Bp\x00\x19\xFA';
+      } catch (_) {}
+    }
+
+    function abrirGavetaManualSar() {
+      dispararPulsoGavetaSar();
+      showToast('Pulso de apertura enviado a la gaveta de dinero.');
+    }
+
+    function abrirModalEmpresaSar() {
+      if (sarEmpresaActual) {
+        document.getElementById('emp-sar-rtn').value = sarEmpresaActual.rtn || '';
+        document.getElementById('emp-sar-comercial').value = sarEmpresaActual.nombre_comercial || studioConfig.labName;
+        document.getElementById('emp-sar-razon').value = sarEmpresaActual.razon_social || studioConfig.labName;
+        document.getElementById('emp-sar-direccion').value = sarEmpresaActual.direccion_matriz || studioConfig.labInfo;
+        document.getElementById('emp-sar-telefono').value = sarEmpresaActual.telefono || '';
+        document.getElementById('emp-sar-correo').value = sarEmpresaActual.correo || '';
+      }
+      document.getElementById('modal-empresa-sar').classList.remove('hidden');
+    }
+
+    function cerrarModalEmpresaSar() {
+      document.getElementById('modal-empresa-sar').classList.add('hidden');
+    }
+
+    async function guardarEmpresaSar() {
+      if (!sarEmpresaActual) return;
+      const rtn = document.getElementById('emp-sar-rtn').value.trim();
+      const comercial = document.getElementById('emp-sar-comercial').value.trim();
+      const razon = document.getElementById('emp-sar-razon').value.trim();
+      const direccion = document.getElementById('emp-sar-direccion').value.trim();
+      const telefono = document.getElementById('emp-sar-telefono').value.trim();
+      const correo = document.getElementById('emp-sar-correo').value.trim();
+
+      if (!rtn || rtn.length !== 14 || !razon || !direccion) {
+        showToast('Ingresa RTN válido de 14 dígitos, Razón Social y Dirección.');
+        return;
+      }
+
+      try {
+        const { error } = await sarDb
+          .from('empresas')
+          .update({
+            rtn,
+            nombre_comercial: comercial || null,
+            razon_social: razon,
+            direccion_matriz: direccion,
+            telefono: telefono || null,
+            correo: correo || null
+          })
+          .eq('id', sarEmpresaActual.id);
+
+        if (error) throw error;
+        await inicializarPosSar();
+        cerrarModalEmpresaSar();
+        showToast('Empresa SAR actualizada.');
+      } catch (err) {
+        showToast('Error guardando empresa SAR: ' + err.message);
+      }
+    }
+
+    function abrirModalCaiSar() {
+      if (sarRangoCaiActual) {
+        document.getElementById('cai-sar-codigo').value = sarRangoCaiActual.cai || '';
+        document.getElementById('cai-sar-limite').value = sarRangoCaiActual.fecha_limite_emision || '';
+        document.getElementById('cai-sar-prefijo').value = sarRangoCaiActual.prefijo || '000-001-01';
+        document.getElementById('cai-sar-inicio').value = sarRangoCaiActual.correlativo_inicial || 1;
+        document.getElementById('cai-sar-fin').value = sarRangoCaiActual.correlativo_final || 500;
+        document.getElementById('cai-sar-actual').value = sarRangoCaiActual.correlativo_actual ?? 0;
+      }
+      document.getElementById('modal-cai-sar').classList.remove('hidden');
+    }
+
+    function cerrarModalCaiSar() {
+      document.getElementById('modal-cai-sar').classList.add('hidden');
+    }
+
+    async function guardarNuevoCaiSar() {
+      if (!sarPuntoEmisionActual) return;
+      const cai = document.getElementById('cai-sar-codigo').value.trim().toUpperCase();
+      const limite = document.getElementById('cai-sar-limite').value;
+      const prefijo = document.getElementById('cai-sar-prefijo').value.trim() || '000-001-01';
+      const inicio = parseInt(document.getElementById('cai-sar-inicio').value, 10);
+      const fin = parseInt(document.getElementById('cai-sar-fin').value, 10);
+      const actual = parseInt(document.getElementById('cai-sar-actual').value || '0', 10);
+
+      if (!cai || !limite || isNaN(inicio) || isNaN(fin) || fin < inicio) {
+        showToast('Completa el CAI, fecha límite y rango válido.');
+        return;
+      }
+
+      try {
+        await sarDb
+          .from('rangos_cai')
+          .update({ activo: false })
+          .eq('punto_emision_id', sarPuntoEmisionActual.id)
+          .eq('tipo_documento', '01');
+
+        const { error } = await sarDb
+          .from('rangos_cai')
+          .insert([{
+            punto_emision_id: sarPuntoEmisionActual.id,
+            tipo_documento: '01',
+            cai,
+            prefijo,
+            correlativo_inicial: inicio,
+            correlativo_final: fin,
+            correlativo_actual: isNaN(actual) ? inicio - 1 : actual,
+            fecha_limite_emision: limite,
+            activo: true
+          }]);
+
+        if (error) throw error;
+        await inicializarPosSar();
+        cerrarModalCaiSar();
+        showToast('Rango CAI actualizado y activado.');
+      } catch (err) {
+        showToast('Error al guardar CAI: ' + err.message);
+      }
+    }
+
+    function numeroALetrasLempirasSar(monto) {
+      const entero = Math.floor(Math.abs(Number(monto) || 0));
+      const centavos = Math.round(((Math.abs(Number(monto) || 0)) - entero) * 100);
+      const centavosStr = String(centavos).padStart(2, '0');
+
+      function convertirGrupo(n) {
+        const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+        const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISEIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
+        const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+        const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+        if (n === 0) return '';
+        if (n === 100) return 'CIEN';
+        let texto = '';
+        const c = Math.floor(n / 100);
+        const resto = n % 100;
+        if (c > 0) texto += centenas[c] + ' ';
+        if (resto >= 10 && resto <= 19) {
+          texto += especiales[resto - 10];
+        } else if (resto >= 21 && resto <= 29) {
+          texto += 'VEINTI' + unidades[resto - 20];
+        } else {
+          const d = Math.floor(resto / 10);
+          const u = resto % 10;
+          if (d > 0) texto += decenas[d] + (u > 0 ? ' Y ' : '');
+          if (u > 0) texto += unidades[u];
+        }
+        return texto.trim();
+      }
+
+      if (entero === 0) return `CERO LEMPIRAS CON ${centavosStr}/100`;
+      const millones = Math.floor(entero / 1000000);
+      const miles = Math.floor((entero % 1000000) / 1000);
+      const cientos = entero % 1000;
+      let res = '';
+      if (millones > 0) res += (millones === 1 ? 'UN MILLON ' : convertirGrupo(millones) + ' MILLONES ');
+      if (miles > 0) res += (miles === 1 ? 'MIL ' : convertirGrupo(miles) + ' MIL ');
+      if (cientos > 0) res += convertirGrupo(cientos);
+      return `${res.trim()} LEMPIRAS CON ${centavosStr}/100`;
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      cargarPreferenciaFormatoSar();
+      syncConsumidorFinalBtnState();
+      await loadPublicStudioConfig();
+      await loadPricingConfig();
+
+      const badge = document.getElementById('cloudStatusBadge');
+      if (badge) {
+        badge.textContent = '● Nube Activa (300 DPI)';
+      }
+    });
+  </script>
+</body>
+</html>
