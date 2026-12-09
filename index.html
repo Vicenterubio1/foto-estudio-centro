@@ -946,7 +946,7 @@
   </div>
 
   <!-- PULSO ESC/POS PARA GAVETA DE DINERO -->
-  <div id="kick-drawer" aria-hidden="true">p�ú</div>
+  <div id="kick-drawer" aria-hidden="true">&#27;p&#0;&#25;&#250;</div>
 
   <!-- MODAL TICKET 80MM -->
   <div id="modal-ticket" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -1045,11 +1045,11 @@
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     let toastTimer = null;
@@ -2215,7 +2215,8 @@
         document.getElementById('adminLabName').value = studioConfig.labName;
         document.getElementById('adminLabInfo').value = studioConfig.labInfo;
         document.getElementById('adminShippingCost').value = studioConfig.shippingCost;
-        document.getElementById('adminBankAccounts').value = studioConfig.bankAccounts.join('\n');
+        document.getElementById('adminBankAccounts').value = studioConfig.bankAccounts.join('
+');
       }
     }
 
@@ -2596,7 +2597,8 @@
       const labInfo = document.getElementById('adminLabInfo').value.trim() || studioConfig.labInfo;
       const shippingCost = parseFloat(document.getElementById('adminShippingCost').value || '0');
       const bankAccounts = document.getElementById('adminBankAccounts').value
-        .split('\n')
+        .split('
+')
         .map((l) => l.trim())
         .filter(Boolean);
       const newStaffPin = document.getElementById('adminNewStaffPin').value.trim() || null;
@@ -2647,7 +2649,11 @@
         return;
       }
       const subject = encodeURIComponent(`Solicitud Plataforma Fotográfica — ${lab}`);
-      const body = encodeURIComponent(`Hola ${DEVELOPER_BRAND_NAME},\n\nMe interesa implementar la app para mi laboratorio:\n- Estudio: ${lab}\n- Contacto: ${contact}`);
+      const body = encodeURIComponent(`Hola ${DEVELOPER_BRAND_NAME},
+
+Me interesa implementar la app para mi laboratorio:
+- Estudio: ${lab}
+- Contacto: ${contact}`);
       window.open(`mailto:${DEVELOPER_CONTACT_EMAIL}?subject=${subject}&body=${body}`, '_blank');
       closeLeadModal();
       showToast('¡Gracias! Abriendo correo para contactar a Vértice Apps.');
@@ -3457,7 +3463,7 @@
     function dispararPulsoGavetaSar() {
       try {
         const el = document.getElementById('kick-drawer');
-        if (el) el.textContent = '\x1Bp\x00\x19\xFA';
+        if (el) el.textContent = 'p ú';
       } catch (_) {}
     }
 
