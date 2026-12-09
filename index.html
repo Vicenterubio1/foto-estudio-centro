@@ -946,7 +946,7 @@
   </div>
 
   <!-- PULSO ESC/POS PARA GAVETA DE DINERO -->
-  <div id="kick-drawer" aria-hidden="true">&#27;p&#0;&#25;&#250;</div>
+  <div id="kick-drawer" aria-hidden="true">p�ú</div>
 
   <!-- MODAL TICKET 80MM -->
   <div id="modal-ticket" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -1045,11 +1045,11 @@
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     let toastTimer = null;
@@ -1908,7 +1908,7 @@
           }
 
           activeAdminPin = pass;
-          if (!activeStaffPin) activeStaffPin = 'Master_Color_Elvin';
+          if (!activeStaffPin) activeStaffPin = pass;
           isAdminUnlocked = true;
           closeLoginModal();
           await syncOrdersFromCloud(false);
@@ -3282,18 +3282,6 @@
         ${fac.es_exonerada ? `<div>Orden Exenta: ${escapeHtml(fac.orden_compra_exenta)}</div><div>Constancia: ${escapeHtml(fac.constancia_registro_exonerados)}</div>` : ''}
         ${htmlItems ? `<div class="line"></div><table><thead><tr><th>Descripción / P. Unit.</th><th style="text-align:right;">Total</th></tr></thead><tbody>${htmlItems}</tbody></table>` : ''}
         <div class="line"></div>
-        <div class="center bold">FACTURA</div>
-        <div>No.: <span class="bold">${escapeHtml(fac.numero_factura_completo)}</span></div>
-        <div>CAI: ${escapeHtml(fac.cai_utilizado)}</div>
-        <div>Rango Autorizado: ${escapeHtml(fac.rango_autorizado_texto)}</div>
-        <div>Fecha Límite Emisión: ${escapeHtml(fac.fecha_limite_emision)}</div>
-        <div>Fecha Emisión: ${escapeHtml(fechaEmision)}</div>
-        <div class="line"></div>
-        <div>Cliente: ${escapeHtml(fac.cliente_nombre)}</div>
-        <div>RTN Cliente: ${escapeHtml(fac.cliente_rtn)}</div>
-        ${fac.es_exonerada ? `<div>Orden Exenta: ${escapeHtml(fac.orden_compra_exenta)}</div><div>Constancia: ${escapeHtml(fac.constancia_registro_exonerados)}</div>` : ''}
-        ${htmlItems ? `<div class="line"></div><table><thead><tr><th>Cant / Descripción</th><th style="text-align:right;">Total</th></tr></thead><tbody>${htmlItems}</tbody></table>` : ''}
-        <div class="line"></div>
         <div style="display:flex; justify-content:space-between;"><span>Descuentos/Rebajas:</span><span>L ${Number(fac.descuentos_rebajas).toFixed(2)}</span></div>
         <div style="display:flex; justify-content:space-between;"><span>Importe Exento:</span><span>L ${Number(fac.importe_exento).toFixed(2)}</span></div>
         <div style="display:flex; justify-content:space-between;"><span>Importe Exonerado:</span><span>L ${Number(fac.importe_exonerado).toFixed(2)}</span></div>
@@ -3313,8 +3301,10 @@
       `;
 
       document.getElementById('modal-ticket').classList.remove('hidden');
+      const qrEl = document.getElementById('qrcode');
+      if (qrEl) qrEl.innerHTML = '';
       const qrData = `RTN:${emp.rtn}|FAC:${fac.numero_factura_completo}|CAI:${fac.cai_utilizado}|TOTAL:${fac.total_pagar}`;
-      new QRCode(document.getElementById('qrcode'), { text: qrData, width: 96, height: 96 });
+      new QRCode(qrEl, { text: qrData, width: 96, height: 96 });
     }
 
     function generarFacturaCartaSar(fac, items) {
@@ -3413,8 +3403,10 @@
       `;
 
       document.getElementById('modal-carta').classList.remove('hidden');
+      const qrBox = document.getElementById('qrcode-carta-box');
+      if (qrBox) qrBox.innerHTML = '';
       const qrData = `RTN:${emp.rtn}|FAC:${fac.numero_factura_completo}|CAI:${fac.cai_utilizado}|TOTAL:${fac.total_pagar}`;
-      new QRCode(document.getElementById('qrcode-carta-box'), { text: qrData, width: 92, height: 92 });
+      new QRCode(qrBox, { text: qrData, width: 92, height: 92 });
     }
 
     function imprimirTicket80mmSar() {
