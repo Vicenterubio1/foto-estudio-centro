@@ -243,6 +243,11 @@
           <input type="tel" id="custPhone" maxlength="9" oninput="formatHnPhoneInput(this)" placeholder="Ej. 9999-9999" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-600" />
         </div>
 
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico *</label>
+          <input type="email" id="custEmail" placeholder="Ej. cliente@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-600" />
+        </div>
+
         <div id="deliveryOptionsGroup">
           <label class="block text-xs font-bold text-slate-600 mb-1">Modalidad de entrega</label>
           <div class="grid grid-cols-2 gap-2">
@@ -1817,11 +1822,17 @@
       formatHnPhoneInput(phoneInput);
       const phone = phoneInput.value.trim();
       const phoneDigits = phone.replace(/\D/g, '');
+      const email = document.getElementById('custEmail').value.trim().toLowerCase();
       const address = document.getElementById('custAddress').value.trim();
       const notes = document.getElementById('custNotes').value.trim();
 
       if (!name || phoneDigits.length !== 8) {
         showToast('Ingresa tu nombre y un teléfono válido de 8 dígitos (ej. 9999-9999).');
+        return;
+      }
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Ingresa un correo electrónico válido.');
         return;
       }
 
@@ -1876,6 +1887,8 @@
           storage_cleaned: false
         };
 
+        await registerCustomerAutomatically({ name, phone, email });
+
         const { error } = await fotoDb.from('orders').insert([payload]);
         if (error) throw error;
 
@@ -1898,10 +1911,58 @@
       }
     }
 
+    async function registerCustomerAutomatically({ name, phone, email }) {
+      try {
+        const cleanEmail = (email || '').trim().toLowerCase();
+        const cleanPhone = (phone || '').trim();
+        const cleanName = (name || '').trim();
+        if (!cleanName || !cleanEmail) return;
+
+        const { data: existingByEmail, error: lookupErr } = await fotoDb
+          .from('customers')
+          .select('id, full_name, phone, email')
+          .ilike('email', cleanEmail)
+          .limit(1);
+
+        if (lookupErr) {
+          console.warn('No se pudo consultar cliente por correo:', lookupErr.message);
+          return;
+        }
+
+        if (existingByEmail && existingByEmail.length > 0) {
+          const current = existingByEmail[0];
+          const { error: updErr } = await fotoDb
+            .from('customers')
+            .update({
+              full_name: cleanName,
+              phone: cleanPhone || current.phone
+            })
+            .eq('id', current.id);
+          if (updErr) console.warn('No se pudo actualizar cliente:', updErr.message);
+          return;
+        }
+
+        const { error: insErr } = await fotoDb
+          .from('customers')
+          .insert([{
+            full_name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail
+          }]);
+
+        if (insErr) {
+          console.warn('No se pudo registrar cliente automáticamente:', insErr.message);
+        }
+      } catch (e) {
+        console.warn('Error en registro automático de cliente:', e);
+      }
+    }
+
     function resetCurrentOrder() {
       photoItems = [];
       document.getElementById('custName').value = '';
       document.getElementById('custPhone').value = '';
+      document.getElementById('custEmail').value = '';
       document.getElementById('custAddress').value = '';
       document.getElementById('custNotes').value = '';
       document.getElementById('orderSuccessBox').classList.add('hidden');
