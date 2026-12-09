@@ -326,50 +326,115 @@
     </div>
   </footer>
 
-  <!-- MODAL DE INICIO DE SESIÓN UNIFICADO -->
+  <!-- MODAL DE INICIO DE SESIÓN UNIFICADO + RECUPERACIÓN POR CORREO -->
   <div id="loginModal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
-          <p class="text-xs text-slate-500">Selecciona tu área o ingresa tu usuario asignado</p>
+          <h3 id="loginModalTitle" class="text-base font-extrabold text-slate-900">Acceso al Sistema</h3>
+          <p id="loginModalSubtitle" class="text-xs text-slate-500">Selecciona tu área o ingresa tu usuario / correo asignado</p>
         </div>
         <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
       </div>
 
-      <!-- Selector rápido de rol -->
-      <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-        <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
-          💵 Caja
-        </button>
-        <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
-          🖨️ Impresión
-        </button>
-        <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
-          🖥️ Kiosko
-        </button>
-        <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
-          ⚙️ Admin
-        </button>
-        <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
-          ⭐ Pro
+      <!-- VISTA 1: FORMULARIO DE INICIO DE SESIÓN -->
+      <div id="loginViewForm" class="space-y-4">
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+          <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
+            💵 Caja
+          </button>
+          <button type="button" id="roleBtn-laboratorio" onclick="selectLoginRole('laboratorio')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+            🖨️ Impresión
+          </button>
+          <button type="button" id="roleBtn-kiosko" onclick="selectLoginRole('kiosko')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+            🖥️ Kiosko
+          </button>
+          <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+            ⚙️ Admin
+          </button>
+          <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
+            ⭐ Pro
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Usuario o Correo Electrónico</label>
+            <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o correo Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-600">Contraseña</label>
+              <button type="button" onclick="switchLoginView('recover')" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 hover:underline">
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+            <div class="relative">
+              <input type="password" id="loginPasswordInput" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+              <button type="button" onclick="togglePasswordVisibility('loginPasswordInput', this)" title="Mostrar u ocultar contraseña" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-1">
+                👁️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="loginInlineAlert" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+
+        <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
+          Ingresar
         </button>
       </div>
 
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Usuario</label>
-          <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o usuario Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+      <!-- VISTA 2: RECUPERACIÓN DE CONTRASEÑA POR CORREO -->
+      <div id="loginViewRecover" class="hidden space-y-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900 space-y-1">
+          <div class="font-extrabold">🔐 Recuperación de Acceso por Correo</div>
+          <p class="text-[11px] text-sky-800">Ingresa el correo electrónico registrado para tu cuenta (Administración, Operativo o Fotógrafo Pro) para enviarte un enlace o código de restablecimiento.</p>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
-          <input type="password" id="loginPasswordInput" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tipo de cuenta</label>
+            <select id="recoverAccountType" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="pro">⭐ Fotógrafo Pro</option>
+              <option value="admin">⚙️ Administrador del Laboratorio</option>
+              <option value="staff">💵 Operativo (Caja / Laboratorio / Kiosko)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico registrado *</label>
+            <input type="email" id="recoverEmailInput" placeholder="ejemplo@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-600" onkeydown="if(event.key==='Enter') requestPasswordRecovery()" />
+          </div>
+        </div>
+
+        <div id="recoverStepCodeBox" class="hidden space-y-3 border-t border-slate-200 pt-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Código de verificación recibido en tu correo *</label>
+            <input type="text" id="recoverTokenInput" maxlength="8" placeholder="Ej. 482910" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nueva contraseña *</label>
+            <div class="relative">
+              <input type="password" id="recoverNewPassInput" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2 pr-11 rounded-xl border border-slate-300 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('recoverNewPassInput', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-1">👁️</button>
+            </div>
+          </div>
+          <button type="button" id="btnConfirmRecovery" onclick="confirmPasswordRecovery()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
+            ✅ Restablecer Contraseña Ahora
+          </button>
+        </div>
+
+        <div id="recoverStatusBox" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+
+        <div class="flex flex-col gap-2">
+          <button type="button" id="btnSendRecovery" onclick="requestPasswordRecovery()" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm transition">
+            📧 Enviar Código / Enlace de Recuperación
+          </button>
+          <button type="button" onclick="switchLoginView('login')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            ← Volver a Iniciar Sesión
+          </button>
         </div>
       </div>
-
-      <button type="button" id="btnSubmitUnifiedLogin" onclick="submitUnifiedLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition">
-        Ingresar
-      </button>
     </div>
   </div>
 
@@ -657,11 +722,15 @@
         <!-- PESTAÑA 3: FOTÓGRAFOS PRO -->
         <div id="tabContentPros" class="hidden space-y-4">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-            <h4 class="text-sm font-extrabold text-slate-900">Registrar Nuevo Fotógrafo Pro</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-              <input type="text" id="newProName" placeholder="Nombre del Fotógrafo" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
-              <input type="text" id="newProUser" placeholder="Usuario (ej. carlos.foto)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
-              <input type="password" id="newProPass" placeholder="Contraseña" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">Registrar Nuevo Fotógrafo Pro</h4>
+              <p class="text-[11px] text-slate-500">El correo electrónico permite iniciar sesión y recuperar la contraseña de forma autónoma.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+              <input type="text" id="newProName" placeholder="Nombre del Fotógrafo *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <input type="text" id="newProUser" placeholder="Usuario (ej. carlos.foto) *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <input type="email" id="newProEmail" placeholder="Correo recuperación *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <input type="password" id="newProPass" placeholder="Contraseña *" class="px-3 py-2 rounded-xl border border-slate-300 bg-white" />
               <button type="button" onclick="addProPhotographer()" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">+ Guardar Fotógrafo</button>
             </div>
           </div>
@@ -718,20 +787,38 @@
           </div>
         </div>
 
-        <!-- PESTAÑA 6: CLAVES DE SEGURIDAD -->
+        <!-- PESTAÑA 6: CLAVES DE SEGURIDAD Y CORREOS DE RECUPERACIÓN -->
         <div id="tabContentSecurity" class="hidden space-y-4">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 text-xs max-w-lg">
-            <h4 class="text-sm font-extrabold text-slate-900">Actualizar Contraseñas del Sistema</h4>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4 text-xs max-w-2xl">
             <div>
-              <label class="block font-bold text-slate-600 mb-1">Nueva Contraseña Operativa (Caja / Laboratorio / Kiosko)</label>
-              <input type="password" id="adminNewStaffPin" placeholder="Dejar vacío para mantener la actual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              <h4 class="text-sm font-extrabold text-slate-900">Correos de Recuperación y Contraseñas del Sistema</h4>
+              <p class="text-[11px] text-slate-500">Registra los correos oficiales para restablecer claves si algún operador o administrador olvida su contraseña.</p>
             </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Nueva Contraseña de Administración</label>
-              <input type="password" id="adminNewAdminPin" placeholder="Dejar vacío para mantener la actual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">📧 Correo Recuperación Operativo (Caja / Lab)</label>
+                <input type="email" id="adminStaffRecoveryEmail" placeholder="caja@tulaboratorio.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">📧 Correo Recuperación Administración</label>
+                <input type="email" id="adminRecoveryEmail" placeholder="admin@tulaboratorio.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+              </div>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Nueva Contraseña Operativa (Caja / Lab / Kiosko)</label>
+                <input type="password" id="adminNewStaffPin" placeholder="Dejar vacío para mantener la actual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Nueva Contraseña de Administración</label>
+                <input type="password" id="adminNewAdminPin" placeholder="Dejar vacío para mantener la actual" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
+              </div>
+            </div>
+
             <button type="button" onclick="saveStudioSettings()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
-              🔐 Actualizar Claves
+              🔐 Guardar Correos y Claves
             </button>
           </div>
         </div>
@@ -1003,7 +1090,9 @@
       labName: 'Master Color',
       labInfo: 'El Maestro del Color',
       shippingCost: 80,
-      bankAccounts: ['BAC Credomatic: 745896321 — Master Color', 'Ficohsa: 2000145896 — Master Color']
+      bankAccounts: ['BAC Credomatic: 745896321 — Master Color', 'Ficohsa: 2000145896 — Master Color'],
+      staffRecoveryEmail: 'infoventatech@gmail.com',
+      adminRecoveryEmail: 'infoventatech@gmail.com'
     };
 
     let printSizes = [
@@ -1093,6 +1182,8 @@
           if (Array.isArray(row.bank_accounts) && row.bank_accounts.length > 0) {
             studioConfig.bankAccounts = row.bank_accounts;
           }
+          studioConfig.staffRecoveryEmail = row.staff_recovery_email || '';
+          studioConfig.adminRecoveryEmail = row.admin_recovery_email || '';
         }
       } catch (err) {
         console.warn('Usando configuración local de estudio:', err);
@@ -1819,11 +1910,75 @@
     }
 
     // =========================================================================
-    // ACCESO UNIFICADO POR ROL (CAJA, LABORATORIO, ADMIN, KIOSKO, PRO)
+    // ACCESO UNIFICADO POR ROL + RECUPERACIÓN DE CONTRASEÑA POR CORREO
     // =========================================================================
+    function togglePasswordVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (btnEl) btnEl.textContent = '🙈';
+      } else {
+        inp.type = 'password';
+        if (btnEl) btnEl.textContent = '👁️';
+      }
+    }
+
+    function setLoginInlineAlert(message, type = 'error') {
+      const box = document.getElementById('loginInlineAlert');
+      if (!box) return;
+      if (!message) {
+        box.classList.add('hidden');
+        box.textContent = '';
+        return;
+      }
+      box.className = type === 'success'
+        ? 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900'
+        : 'rounded-xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function switchLoginView(view) {
+      const formView = document.getElementById('loginViewForm');
+      const recView = document.getElementById('loginViewRecover');
+      const titleEl = document.getElementById('loginModalTitle');
+      const subEl = document.getElementById('loginModalSubtitle');
+      setLoginInlineAlert('');
+
+      if (view === 'recover') {
+        formView.classList.add('hidden');
+        recView.classList.remove('hidden');
+        titleEl.textContent = 'Recuperar Contraseña';
+        subEl.textContent = 'Verificación por correo electrónico registrado';
+        document.getElementById('recoverStatusBox').classList.add('hidden');
+        document.getElementById('recoverStepCodeBox').classList.add('hidden');
+
+        const typedUser = document.getElementById('loginUsernameInput').value.trim().toLowerCase();
+        const typeSelect = document.getElementById('recoverAccountType');
+        if (typedUser === 'admin' || typedUser === 'administrador') {
+          typeSelect.value = 'admin';
+        } else if (typedUser === 'caja' || typedUser === 'laboratorio' || typedUser === 'kiosko') {
+          typeSelect.value = 'staff';
+        } else {
+          typeSelect.value = 'pro';
+          if (typedUser.includes('@')) {
+            document.getElementById('recoverEmailInput').value = typedUser;
+          }
+        }
+        setTimeout(() => document.getElementById('recoverEmailInput').focus(), 50);
+      } else {
+        recView.classList.add('hidden');
+        formView.classList.remove('hidden');
+        titleEl.textContent = 'Acceso al Sistema';
+        subEl.textContent = 'Selecciona tu área o ingresa tu usuario / correo asignado';
+      }
+    }
+
     function selectLoginRole(role) {
       const userInput = document.getElementById('loginUsernameInput');
       const passInput = document.getElementById('loginPasswordInput');
+      setLoginInlineAlert('');
 
       document.querySelectorAll('.role-chip').forEach((btn) => {
         btn.className = 'role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition';
@@ -1835,7 +1990,7 @@
 
       if (role === 'pro') {
         userInput.value = '';
-        userInput.placeholder = 'Escribe tu usuario Fotógrafo Pro';
+        userInput.placeholder = 'Usuario o correo de Fotógrafo Pro';
         userInput.focus();
       } else {
         userInput.value = role;
@@ -1848,6 +2003,7 @@
         setKioskMode(false);
         return;
       }
+      switchLoginView('login');
       selectLoginRole('caja');
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('loginModal').classList.remove('hidden');
@@ -1856,15 +2012,17 @@
 
     function closeLoginModal() {
       document.getElementById('loginModal').classList.add('hidden');
+      setLoginInlineAlert('');
     }
 
     async function submitUnifiedLogin() {
       const userRaw = document.getElementById('loginUsernameInput').value.trim();
       const user = userRaw.toLowerCase();
       const pass = document.getElementById('loginPasswordInput').value;
+      setLoginInlineAlert('');
 
       if (!user || !pass) {
-        showToast('Ingresa tu usuario y contraseña.');
+        setLoginInlineAlert('Ingresa tu usuario (o correo) y contraseña.');
         return;
       }
 
@@ -1877,7 +2035,7 @@
           const { data: staffOk, error: errStaff } = await fotoDb.rpc('verify_staff_pin', { p_pin: pass });
           if (errStaff) throw errStaff;
           if (!staffOk) {
-            showToast('Contraseña operativa incorrecta.');
+            setLoginInlineAlert('Contraseña operativa incorrecta. Si la olvidaste, haz clic en "¿Olvidaste tu contraseña?".');
             return;
           }
 
@@ -1903,7 +2061,7 @@
           const { data: adminOk, error: errAdmin } = await fotoDb.rpc('verify_admin_pin', { p_pin: pass });
           if (errAdmin) throw errAdmin;
           if (!adminOk) {
-            showToast('Contraseña de administración incorrecta.');
+            setLoginInlineAlert('Contraseña de administración incorrecta. Puedes recuperarla con tu correo registrado.');
             return;
           }
 
@@ -1917,6 +2075,7 @@
           return;
         }
 
+        // Intenta inicio de sesión Fotógrafo Pro por usuario o por correo electrónico registrado
         const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
           p_username: userRaw,
           p_password: pass
@@ -1934,13 +2093,119 @@
           return;
         }
 
-        showToast('Usuario o contraseña no válidos.');
+        setLoginInlineAlert('Usuario, correo o contraseña no válidos.');
       } catch (err) {
         console.error(err);
-        showToast(err.message || 'Error al iniciar sesión.');
+        setLoginInlineAlert(err.message || 'Error al iniciar sesión.');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Ingresar';
+      }
+    }
+
+    async function requestPasswordRecovery() {
+      const accountType = document.getElementById('recoverAccountType').value;
+      const email = document.getElementById('recoverEmailInput').value.trim().toLowerCase();
+      const statusBox = document.getElementById('recoverStatusBox');
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = 'Ingresa un correo electrónico válido.';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btnSendRecovery');
+      btn.disabled = true;
+      btn.textContent = 'Validando correo y generando código...';
+
+      try {
+        // 1. Intentar RPC en Supabase (request_password_reset)
+        const { data, error } = await fotoDb.rpc('request_password_reset', {
+          p_account_type: accountType,
+          p_email: email
+        });
+
+        if (error) throw error;
+
+        if (data && data.ok) {
+          // También dispara correo Supabase Auth OTP si está configurado como respaldo de envío
+          try {
+            await fotoDb.auth.signInWithOtp({
+              email,
+              options: { shouldCreateUser: false }
+            });
+          } catch (_) {}
+
+          document.getElementById('recoverStepCodeBox').classList.remove('hidden');
+          statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900';
+          statusBox.innerHTML = `✅ Correo verificado para <strong>${escapeHtml(data.account_label || email)}</strong>. Revisa tu bandeja de entrada e ingresa el código de verificación abajo para crear tu nueva contraseña.`;
+          statusBox.classList.remove('hidden');
+          document.getElementById('recoverTokenInput').focus();
+        } else {
+          statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+          statusBox.textContent = (data && data.message) || 'El correo ingresado no coincide con ninguna cuenta registrada.';
+          statusBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error(err);
+        statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-900';
+        statusBox.textContent = err.message || 'No se pudo procesar la solicitud. Verifica que el correo esté registrado en Administración.';
+        statusBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📧 Reenviar Código de Recuperación';
+      }
+    }
+
+    async function confirmPasswordRecovery() {
+      const accountType = document.getElementById('recoverAccountType').value;
+      const email = document.getElementById('recoverEmailInput').value.trim().toLowerCase();
+      const token = document.getElementById('recoverTokenInput').value.trim().toUpperCase();
+      const newPass = document.getElementById('recoverNewPassInput').value.trim();
+      const statusBox = document.getElementById('recoverStatusBox');
+
+      if (!token || newPass.length < 4) {
+        statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = 'Ingresa el código recibido y una nueva contraseña de al menos 4 caracteres.';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btnConfirmRecovery');
+      btn.disabled = true;
+      btn.textContent = 'Actualizando contraseña...';
+
+      try {
+        const { data, error } = await fotoDb.rpc('complete_password_reset', {
+          p_account_type: accountType,
+          p_email: email,
+          p_token: token,
+          p_new_password: newPass
+        });
+
+        if (error) throw error;
+        if (!data || !data.ok) {
+          throw new Error((data && data.message) || 'Código inválido o expirado.');
+        }
+
+        showToast('¡Contraseña restablecida con éxito! Ya puedes ingresar.');
+        switchLoginView('login');
+        if (accountType === 'admin') selectLoginRole('admin');
+        else if (accountType === 'staff') selectLoginRole('caja');
+        else {
+          selectLoginRole('pro');
+          document.getElementById('loginUsernameInput').value = email;
+        }
+        document.getElementById('loginPasswordInput').value = newPass;
+        setLoginInlineAlert('✅ Contraseña actualizada. Haz clic en Ingresar.', 'success');
+      } catch (err) {
+        statusBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+        statusBox.textContent = err.message || 'No se pudo restablecer la contraseña.';
+        statusBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Restablecer Contraseña Ahora';
       }
     }
 
@@ -2216,6 +2481,9 @@
         document.getElementById('adminLabInfo').value = studioConfig.labInfo;
         document.getElementById('adminShippingCost').value = studioConfig.shippingCost;
         document.getElementById('adminBankAccounts').value = studioConfig.bankAccounts.join('\n');
+      } else if (tab === 'security') {
+        document.getElementById('adminStaffRecoveryEmail').value = studioConfig.staffRecoveryEmail || '';
+        document.getElementById('adminRecoveryEmail').value = studioConfig.adminRecoveryEmail || '';
       }
     }
 
@@ -2435,8 +2703,11 @@
         const { data, error } = await fotoDb.rpc('admin_list_photographers', { p_admin_pin: activeAdminPin });
         if (error) throw error;
         container.innerHTML = (data || []).map((p) => `
-          <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
-            <div><strong>${escapeHtml(p.name)}</strong> • Usuario: <span class="font-mono">${escapeHtml(p.username)}</span></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2 text-xs">
+            <div>
+              <strong>${escapeHtml(p.name)}</strong> • Usuario: <span class="font-mono">${escapeHtml(p.username)}</span>
+              ${p.email ? ` • 📧 <span class="text-sky-700 font-medium">${escapeHtml(p.email)}</span>` : ' • <span class="text-amber-600">(Sin correo de recuperación)</span>'}
+            </div>
             <button type="button" onclick="deleteProPhotographer('${escapeHtml(p.username)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Eliminar</button>
           </div>
         `).join('') || '<p class="text-xs text-slate-400">No hay fotógrafos Pro registrados.</p>';
@@ -2448,9 +2719,14 @@
     async function addProPhotographer() {
       const name = document.getElementById('newProName').value.trim();
       const username = document.getElementById('newProUser').value.trim();
+      const email = document.getElementById('newProEmail').value.trim().toLowerCase();
       const password = document.getElementById('newProPass').value;
-      if (!name || !username || !password) {
-        showToast('Completa nombre, usuario y contraseña del fotógrafo.');
+      if (!name || !username || !email || !password) {
+        showToast('Completa nombre, usuario, correo electrónico y contraseña del fotógrafo.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Ingresa un correo electrónico válido.');
         return;
       }
       try {
@@ -2459,13 +2735,15 @@
           p_id: 'pro-' + Date.now(),
           p_name: name,
           p_username: username,
+          p_email: email,
           p_password: password
         });
         if (error) throw error;
         document.getElementById('newProName').value = '';
         document.getElementById('newProUser').value = '';
+        document.getElementById('newProEmail').value = '';
         document.getElementById('newProPass').value = '';
-        showToast('Fotógrafo Pro guardado.');
+        showToast('Fotógrafo Pro guardado con correo de recuperación.');
         loadAdminPhotographers();
       } catch (err) {
         showToast(err.message);
@@ -2599,6 +2877,8 @@
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean);
+      const staffRecoveryEmail = document.getElementById('adminStaffRecoveryEmail').value.trim().toLowerCase() || null;
+      const adminRecoveryEmail = document.getElementById('adminRecoveryEmail').value.trim().toLowerCase() || null;
       const newStaffPin = document.getElementById('adminNewStaffPin').value.trim() || null;
       const newAdminPin = document.getElementById('adminNewAdminPin').value.trim() || null;
 
@@ -2610,7 +2890,9 @@
           p_shipping_cost: shippingCost,
           p_bank_accounts: bankAccounts,
           p_new_staff_pin: newStaffPin,
-          p_new_admin_pin: newAdminPin
+          p_new_admin_pin: newAdminPin,
+          p_staff_recovery_email: staffRecoveryEmail,
+          p_admin_recovery_email: adminRecoveryEmail
         });
         if (error) throw error;
 
