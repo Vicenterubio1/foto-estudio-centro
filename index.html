@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://txmnqxxxulrowbpkkmmh.supabase.co wss://txmnqxxxulrowbpkkmmh.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Master Color — Impresión Fotográfica 300 DPI y ERP SAR</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -439,6 +441,32 @@
             ← Volver a Iniciar Sesión
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL SEGURO DE DESBLOQUEO DE ADMINISTRACIÓN (REEMPLAZA window.prompt) -->
+  <div id="adminUnlockModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Desbloquear Administración</h3>
+          <p class="text-[11px] text-slate-500">Ingresa la contraseña maestra del laboratorio</p>
+        </div>
+        <button type="button" onclick="closeAdminUnlockModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña de Administración</label>
+        <div class="relative">
+          <input type="password" id="adminUnlockPasswordInput" autocomplete="current-password" placeholder="••••••••••••" class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-600" onkeydown="if(event.key==='Enter') submitAdminUnlockModal()" />
+          <button type="button" onclick="togglePasswordVisibility('adminUnlockPasswordInput', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-1">👁️</button>
+        </div>
+      </div>
+      <div id="adminUnlockAlert" class="hidden rounded-xl p-2.5 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-800"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeAdminUnlockModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancelar</button>
+        <button type="button" id="btnConfirmAdminUnlock" onclick="submitAdminUnlockModal()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Desbloquear</button>
       </div>
     </div>
   </div>
@@ -1307,7 +1335,8 @@
         const sizeObj = printSizes.find((s) => s.key === item.sizeKey) || printSizes[0];
         const unitPrice = getUnitPriceForSize(sizeObj);
         const lineTotal = unitPrice * item.quantity;
-        const thumbSrc = item.previewDataUrl || item.dataUrl;
+        const rawThumb = item.previewDataUrl || item.dataUrl || '';
+        const thumbSrc = /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(rawThumb) ? rawThumb : '';
 
         const sizeOptions = printSizes.map((s) => {
           const p = getUnitPriceForSize(s);
@@ -2076,7 +2105,17 @@
       setLoginInlineAlert('');
     }
 
+    let loginFailedAttempts = 0;
+    let loginLockoutUntil = 0;
+
     async function submitUnifiedLogin() {
+      const now = Date.now();
+      if (now < loginLockoutUntil) {
+        const secs = Math.ceil((loginLockoutUntil - now) / 1000);
+        setLoginInlineAlert(`Demasiados intentos fallidos. Espera ${secs}s antes de volver a intentar.`);
+        return;
+      }
+
       const userRaw = document.getElementById('loginUsernameInput').value.trim();
       const user = userRaw.toLowerCase();
       const pass = document.getElementById('loginPasswordInput').value;
@@ -2100,7 +2139,10 @@
             return;
           }
 
+          loginFailedAttempts = 0;
           activeStaffPin = pass;
+          document.getElementById('loginPasswordInput').value = '';
+          resetStaffInactivityTimer();
           closeLoginModal();
 
           if (user === 'kiosko') {
@@ -2126,9 +2168,12 @@
             return;
           }
 
+          loginFailedAttempts = 0;
           activeAdminPin = pass;
           if (!activeStaffPin) activeStaffPin = pass;
           isAdminUnlocked = true;
+          document.getElementById('loginPasswordInput').value = '';
+          resetStaffInactivityTimer();
           closeLoginModal();
           await syncOrdersFromCloud(false);
           openLabPanelModal('production');
@@ -2154,7 +2199,14 @@
           return;
         }
 
-        setLoginInlineAlert('Usuario, correo o contraseña no válidos.');
+        loginFailedAttempts++;
+        if (loginFailedAttempts >= 5) {
+          loginLockoutUntil = Date.now() + 30000;
+          loginFailedAttempts = 0;
+          setLoginInlineAlert('Demasiados intentos fallidos. Bloqueado por 30 segundos.');
+        } else {
+          setLoginInlineAlert('Usuario, correo o contraseña no válidos.');
+        }
       } catch (err) {
         console.error(err);
         setLoginInlineAlert(err.message || 'Error al iniciar sesión.');
@@ -2548,7 +2600,23 @@
       }
     }
 
-    async function toggleAdminUnlock() {
+    let staffInactivityTimer = null;
+    const STAFF_INACTIVITY_MS = 15 * 60 * 1000; // 15 minutos de inactividad
+
+    function resetStaffInactivityTimer() {
+      clearTimeout(staffInactivityTimer);
+      if (!activeStaffPin && !activeAdminPin && !isAdminUnlocked) return;
+      staffInactivityTimer = setTimeout(() => {
+        logoutStaffSession();
+        showToast('Sesión cerrada automáticamente por inactividad (15 min).');
+      }, STAFF_INACTIVITY_MS);
+    }
+
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach((evtName) => {
+      window.addEventListener(evtName, resetStaffInactivityTimer, { passive: true });
+    });
+
+    function toggleAdminUnlock() {
       if (isAdminUnlocked) {
         isAdminUnlocked = false;
         activeAdminPin = '';
@@ -2558,22 +2626,58 @@
         return;
       }
 
-      const pin = prompt('Ingresa la contraseña de Administración:');
-      if (!pin) return;
+      const inp = document.getElementById('adminUnlockPasswordInput');
+      const alertBox = document.getElementById('adminUnlockAlert');
+      if (inp) inp.value = '';
+      if (alertBox) {
+        alertBox.textContent = '';
+        alertBox.classList.add('hidden');
+      }
+      document.getElementById('adminUnlockModal').classList.remove('hidden');
+      setTimeout(() => inp && inp.focus(), 50);
+    }
 
+    function closeAdminUnlockModal() {
+      const inp = document.getElementById('adminUnlockPasswordInput');
+      if (inp) inp.value = '';
+      document.getElementById('adminUnlockModal').classList.add('hidden');
+    }
+
+    async function submitAdminUnlockModal() {
+      const inp = document.getElementById('adminUnlockPasswordInput');
+      const alertBox = document.getElementById('adminUnlockAlert');
+      const btn = document.getElementById('btnConfirmAdminUnlock');
+      const pin = inp ? inp.value : '';
+
+      if (!pin) {
+        alertBox.textContent = 'Ingresa la contraseña de administración.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
       try {
         const { data: ok, error } = await fotoDb.rpc('verify_admin_pin', { p_pin: pin });
         if (error) throw error;
         if (!ok) {
-          showToast('Contraseña de administración incorrecta.');
+          alertBox.textContent = 'Contraseña de administración incorrecta.';
+          alertBox.classList.remove('hidden');
+          if (inp) inp.value = '';
           return;
         }
         activeAdminPin = pin;
         isAdminUnlocked = true;
+        closeAdminUnlockModal();
         applyAdminUnlockUI();
+        resetStaffInactivityTimer();
         showToast('Modo Administrar desbloqueado.');
       } catch (err) {
-        showToast(err.message || 'Error validando clave de administración.');
+        alertBox.textContent = err.message || 'Error validando clave de administración.';
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Desbloquear';
       }
     }
 
@@ -3346,7 +3450,8 @@
         return;
       }
 
-      const rtn = document.getElementById('cli-rtn').value.trim();
+      const rtnRaw = document.getElementById('cli-rtn').value.trim();
+      const rtn = rtnRaw.replace(/\D/g, '');
       const nombre = document.getElementById('cli-nombre').value.trim() || 'CONSUMIDOR FINAL';
       const direccion = document.getElementById('cli-direccion').value.trim();
       const metodoPago = document.getElementById('metodo-pago').value;
@@ -3355,9 +3460,14 @@
       const constanciaExo = document.getElementById('exo-constancia').value.trim();
       const registroSag = document.getElementById('exo-sag').value.trim();
 
+      if (rtnRaw && rtn.length !== 14) {
+        showToast('El RTN / DNI debe contener exactamente 14 dígitos numéricos.');
+        return;
+      }
+
       const totales = recalcularTotalesSar();
 
-      if (totales.total >= 10000 && (!rtn || rtn.length !== 14 || nombre.toUpperCase() === 'CONSUMIDOR FINAL')) {
+      if (totales.total >= 10000 && (rtn.length !== 14 || nombre.toUpperCase() === 'CONSUMIDOR FINAL')) {
         showToast('Normativa SAR: Facturas ≥ L 10,000.00 requieren RTN de 14 dígitos y Nombre/Razón Social.');
         return;
       }
@@ -3379,6 +3489,11 @@
           .single();
 
         if (errRango) throw errRango;
+
+        const hoyIso = new Date().toISOString().slice(0, 10);
+        if (rangoDb.fecha_limite_emision && hoyIso > String(rangoDb.fecha_limite_emision)) {
+          throw new Error(`El CAI (${rangoDb.cai}) venció el ${rangoDb.fecha_limite_emision}. Actualiza el rango CAI.`);
+        }
 
         const siguienteNum = Number(rangoDb.correlativo_actual || 0) + 1;
         if (siguienteNum < Number(rangoDb.correlativo_inicial) || siguienteNum > Number(rangoDb.correlativo_final)) {
