@@ -2344,8 +2344,9 @@
       const msgEl = document.getElementById('publicProLoginMsg');
       const btn = document.getElementById('btnPublicProLogin');
 
-      const identifier = ((idInput?.value || '') || (searchInput?.value || '')).trim();
-      const password = passInput?.value || '';
+      const rawSearch = (searchInput?.value || '').trim();
+      const identifier = (rawSearch || (idInput?.value || '')).trim();
+      const password = (passInput?.value || '').trim();
 
       if (msgEl) {
         msgEl.classList.add('hidden');
@@ -2354,7 +2355,7 @@
 
       if (!identifier || !password) {
         if (msgEl) {
-          msgEl.textContent = 'Ingresa tu contraseña para confirmar el perfil Pro.';
+          msgEl.textContent = 'Ingresa tu correo y contraseña para continuar.';
           msgEl.classList.remove('hidden');
         }
         return;
@@ -2368,7 +2369,18 @@
           (c.email || '').toLowerCase() === qLower
         )
       );
-      const loginKey = matchedPro ? (matchedPro.proUsername || matchedPro.email || matchedPro.name) : identifier;
+
+      // Probar primero el username registrado si existe, luego el correo/usuario exacto,
+      // y si escribió un correo (ej. juan@gmail.com), también probar el usuario antes de @ como respaldo
+      const candidates = [];
+      if (matchedPro?.proUsername) candidates.push(matchedPro.proUsername);
+      if (!candidates.includes(identifier)) candidates.push(identifier);
+      if (identifier.includes('@')) {
+        const localPart = identifier.split('@')[0].trim();
+        if (localPart && !candidates.some((x) => x.toLowerCase() === localPart.toLowerCase())) {
+          candidates.push(localPart);
+        }
+      }
 
       if (btn) {
         btn.disabled = true;
@@ -2376,28 +2388,56 @@
       }
 
       try {
-        const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
-          p_username: loginKey,
-          p_password: password
-        });
-        if (errPro) throw errPro;
+        let validProData = null;
+        let lastErrorMsg = '';
 
-        if (proData && proData.active) {
-          activateProSessionState(proData, identifier);
-        } else if (msgEl) {
-          msgEl.textContent = 'Contraseña no válida.';
+        for (const candidateKey of candidates) {
+          const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
+            p_username: candidateKey,
+            p_password: password
+          });
+
+          if (errPro) {
+            lastErrorMsg = errPro.message || '';
+            if (lastErrorMsg.toLowerCase().includes('intentos') || lastErrorMsg.toLowerCase().includes('minutos')) {
+              break;
+            }
+            continue;
+          }
+
+          if (proData && proData.active) {
+            validProData = proData;
+            break;
+          }
+        }
+
+        if (validProData) {
+          activateProSessionState(validProData, identifier);
+          const emailEl = document.getElementById('custEmail');
+          if (emailEl && identifier.includes('@')) {
+            emailEl.value = identifier.toLowerCase();
+          }
+          return;
+        }
+
+        if (msgEl) {
+          if (lastErrorMsg.toLowerCase().includes('intentos') || lastErrorMsg.toLowerCase().includes('minutos')) {
+            msgEl.textContent = lastErrorMsg;
+          } else {
+            msgEl.textContent = lastErrorMsg || 'Correo o contraseña incorrectos.';
+          }
           msgEl.classList.remove('hidden');
         }
       } catch (err) {
         console.error(err);
         if (msgEl) {
-          msgEl.textContent = err.message || 'Error al validar sesión Pro.';
+          msgEl.textContent = err.message || 'Error al validar acceso.';
           msgEl.classList.remove('hidden');
         }
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Confirmar';
+          btn.textContent = 'Ingresar / Validar';
         }
       }
     }
