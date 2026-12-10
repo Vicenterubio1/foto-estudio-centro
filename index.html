@@ -241,30 +241,29 @@
         </div>
 
         <div id="publicClientsDropdownPanel" class="hidden bg-slate-50 border border-sky-200 rounded-xl p-3 space-y-2.5 shadow-xs">
-          <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-amber-900">⭐ Acceso Fotógrafo Pro</span>
-              <span class="text-[10px] text-amber-800 font-semibold">Nombre, usuario o correo + contraseña</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" id="publicProIdentifierInput" placeholder="Nombre, usuario o correo" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-amber-600" />
-              <div class="relative flex items-center gap-1">
-                <input type="password" id="publicProPasswordInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-2.5 py-1.5 pr-7 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-amber-600" />
-                <button type="button" onclick="togglePasswordVisibility('publicProPasswordInput', this)" title="Mostrar u ocultar contraseña" class="absolute right-1.5 text-[11px] text-slate-500 hover:text-slate-800">👁️</button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <span id="publicProLoginMsg" class="text-[11px] font-semibold text-rose-700 hidden"></span>
-              <button type="button" id="btnPublicProLogin" onclick="submitInlineProLogin()" class="ml-auto px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] transition">
-                Ingresar Pro
-              </button>
-            </div>
-          </div>
-
           <div class="flex items-center justify-between gap-2">
-            <input type="text" id="publicClientsSearchInput" oninput="filterSavedClientsList('public')" placeholder="Buscar registrado por nombre, usuario o correo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
+            <input type="text" id="publicClientsSearchInput" oninput="handlePublicRegisteredSearch()" onkeydown="if(event.key==='Enter') resolveTypedRegisteredUser()" placeholder="Buscar registrado por nombre, usuario o correo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
             <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
           </div>
+
+          <div id="publicProAuthBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="publicDetectedRoleBadge" class="text-[11px] font-extrabold text-amber-900">Identificado: Fotógrafo Pro</span>
+              <span id="publicDetectedUserLabel" class="text-[10px] text-amber-800 font-semibold truncate"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="hidden" id="publicProIdentifierInput" />
+              <div class="relative flex-1 flex items-center gap-1">
+                <input type="password" id="publicProPasswordInput" placeholder="Ingresa contraseña" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-2.5 py-1.5 pr-7 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-amber-600" />
+                <button type="button" onclick="togglePasswordVisibility('publicProPasswordInput', this)" title="Mostrar u ocultar contraseña" class="absolute right-1.5 text-[11px] text-slate-500 hover:text-slate-800">👁️</button>
+              </div>
+              <button type="button" id="btnPublicProLogin" onclick="submitInlineProLogin()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] transition shrink-0">
+                Confirmar
+              </button>
+            </div>
+            <span id="publicProLoginMsg" class="block text-[11px] font-semibold text-rose-700 hidden"></span>
+          </div>
+
           <div id="publicClientsDropdownList" class="max-h-44 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
             <div class="p-3 text-center text-slate-400">Cargando usuarios registrados...</div>
           </div>
@@ -647,7 +646,7 @@
 
               <div id="sarClientsDropdownPanel" class="hidden bg-white border border-indigo-200 rounded-xl p-3 space-y-2 shadow-xs">
                 <div class="flex items-center justify-between gap-2">
-                  <input type="text" id="sarClientsSearchInput" oninput="filterSavedClientsList('sar')" placeholder="Buscar cliente Pro o normal por nombre, teléfono, correo o RTN..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:border-indigo-600" />
+                  <input type="text" id="sarClientsSearchInput" oninput="filterSavedClientsList('sar')" placeholder="Buscar cliente o fotógrafo por nombre, teléfono, correo o RTN..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:border-indigo-600" />
                   <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
                 </div>
                 <div id="sarClientsDropdownList" class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
@@ -1114,7 +1113,7 @@
   </div>
 
   <!-- PULSO ESC/POS PARA GAVETA DE DINERO -->
-  <div id="kick-drawer" aria-hidden="true">&#27;p&#0;&#25;&#250;</div>
+  <div id="kick-drawer" aria-hidden="true">p�ú</div>
 
   <!-- MODAL TICKET 80MM -->
   <div id="modal-ticket" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -1215,11 +1214,11 @@
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     let toastTimer = null;
@@ -1990,15 +1989,140 @@
 
 
     // =========================================================================
-    // DIRECTORIO DESPLEGABLE DE CLIENTES REGISTRADOS (PRO Y NO PRO)
+    // DIRECTORIO DESPLEGABLE DE CLIENTES REGISTRADOS (DETECCIÓN PRO VS NORMAL)
     // =========================================================================
     let registeredClientsCache = [];
+
+    function activateProSessionState(proData, fallbackIdentifier = '') {
+      activeProUser = proData;
+      const displayName = proData.name || proData.username || fallbackIdentifier;
+      document.getElementById('proUserNameDisplay').textContent = displayName;
+      document.getElementById('proSessionBanner').classList.remove('hidden');
+      document.getElementById('proSessionBanner').classList.add('flex');
+
+      const nameField = document.getElementById('custName');
+      if (nameField) nameField.value = displayName;
+
+      const passInput = document.getElementById('publicProPasswordInput');
+      if (passInput) passInput.value = '';
+      document.getElementById('publicProAuthBox')?.classList.add('hidden');
+      document.getElementById('publicClientsDropdownPanel')?.classList.add('hidden');
+
+      renderPhotoItems();
+      recalculateSummary();
+      loadRegisteredClientsDirectory(false);
+      showToast(`Identificado como Fotógrafo Pro: ${displayName}. Tarifas Pro activadas.`);
+    }
+
+    function applyRegularRegisteredClient(client) {
+      if (activeProUser) {
+        activeProUser = null;
+        document.getElementById('proSessionBanner')?.classList.add('hidden');
+        document.getElementById('proSessionBanner')?.classList.remove('flex');
+      }
+      document.getElementById('publicProAuthBox')?.classList.add('hidden');
+      const nameEl = document.getElementById('custName');
+      const phoneEl = document.getElementById('custPhone');
+      const emailEl = document.getElementById('custEmail');
+      const addrEl = document.getElementById('custAddress');
+      if (nameEl) nameEl.value = client.name;
+      if (phoneEl && client.phone) {
+        phoneEl.value = client.phone;
+        formatHnPhoneInput(phoneEl);
+      }
+      if (emailEl && client.email) emailEl.value = client.email;
+      if (addrEl && client.address) addrEl.value = client.address;
+      document.getElementById('publicClientsDropdownPanel')?.classList.add('hidden');
+      renderPhotoItems();
+      recalculateSummary();
+      showToast(`Cliente registrado identificado: ${client.name}`);
+    }
+
+    function promptProPasswordForClient(client) {
+      const authBox = document.getElementById('publicProAuthBox');
+      const roleBadge = document.getElementById('publicDetectedRoleBadge');
+      const userLbl = document.getElementById('publicDetectedUserLabel');
+      const proIdEl = document.getElementById('publicProIdentifierInput');
+      const proPassEl = document.getElementById('publicProPasswordInput');
+      const msgEl = document.getElementById('publicProLoginMsg');
+
+      if (msgEl) {
+        msgEl.classList.add('hidden');
+        msgEl.textContent = '';
+      }
+      if (roleBadge) roleBadge.textContent = 'Identificado: Fotógrafo Pro';
+      if (userLbl) userLbl.textContent = client.name + (client.proUsername ? ` (@${client.proUsername})` : '');
+      if (proIdEl) proIdEl.value = client.proUsername || client.email || client.name;
+      if (authBox) authBox.classList.remove('hidden');
+      if (proPassEl) {
+        proPassEl.value = '';
+        proPassEl.focus();
+      }
+      showToast(`Usuario identificado como Fotógrafo Pro (${client.name}). Ingresa su contraseña.`);
+    }
+
+    async function handlePublicRegisteredSearch() {
+      filterSavedClientsList('public');
+      const q = (document.getElementById('publicClientsSearchInput')?.value || '').trim().toLowerCase();
+      const authBox = document.getElementById('publicProAuthBox');
+      const msgEl = document.getElementById('publicProLoginMsg');
+      if (msgEl) msgEl.classList.add('hidden');
+
+      if (!q) {
+        if (authBox) authBox.classList.add('hidden');
+        return;
+      }
+
+      const exactMatch = registeredClientsCache.find((c) =>
+        c.name.toLowerCase() === q ||
+        (c.proUsername || '').toLowerCase() === q ||
+        (c.email || '').toLowerCase() === q
+      );
+
+      if (!exactMatch) return;
+
+      if (exactMatch.isPro) {
+        const proIdEl = document.getElementById('publicProIdentifierInput');
+        if (proIdEl) proIdEl.value = exactMatch.proUsername || exactMatch.email || exactMatch.name;
+        if (document.getElementById('publicDetectedRoleBadge')) {
+          document.getElementById('publicDetectedRoleBadge').textContent = 'Identificado: Fotógrafo Pro';
+        }
+        if (document.getElementById('publicDetectedUserLabel')) {
+          document.getElementById('publicDetectedUserLabel').textContent = exactMatch.name;
+        }
+        authBox?.classList.remove('hidden');
+      } else {
+        applyRegularRegisteredClient(exactMatch);
+      }
+    }
+
+    async function resolveTypedRegisteredUser() {
+      const q = (document.getElementById('publicClientsSearchInput')?.value || '').trim();
+      if (!q) return;
+      const qLower = q.toLowerCase();
+
+      const matched = registeredClientsCache.find((c) =>
+        c.name.toLowerCase() === qLower ||
+        (c.proUsername || '').toLowerCase() === qLower ||
+        (c.email || '').toLowerCase() === qLower ||
+        c.name.toLowerCase().includes(qLower) ||
+        (c.proUsername || '').toLowerCase().includes(qLower) ||
+        (c.email || '').toLowerCase().includes(qLower)
+      );
+
+      if (matched) {
+        if (matched.isPro) {
+          promptProPasswordForClient(matched);
+        } else {
+          applyRegularRegisteredClient(matched);
+        }
+      }
+    }
 
     async function loadRegisteredClientsDirectory(notify = false) {
       try {
         const combinedMap = new Map();
 
-        // 1. Incluir al Fotógrafo Pro activo en sesión si existe
         if (activeProUser && (activeProUser.name || activeProUser.username)) {
           const proName = (activeProUser.name || activeProUser.username).trim();
           const proEmail = (activeProUser.email || '').trim().toLowerCase();
@@ -2014,7 +2138,6 @@
           });
         }
 
-        // 2. Obtener Fotógrafos Pro registrados (vía RPC admin si hay PIN, o tabla pública si aplica)
         try {
           let proList = [];
           if (activeAdminPin) {
@@ -2047,7 +2170,6 @@
           });
         } catch (_) {}
 
-        // 3. Obtener clientes normales desde foto_estudio.customers (sin borrar/pisar al Fotógrafo Pro)
         try {
           const { data: custData, error: custErr } = await fotoDb
             .from('customers')
@@ -2077,7 +2199,6 @@
           }
         } catch (_) {}
 
-        // 4. Enriquecer con clientes de órdenes recientes (ordersStore)
         (ordersStore || []).forEach((o) => {
           const name = (o.customerName || '').trim();
           if (!name) return;
@@ -2133,6 +2254,7 @@
         const inp = document.getElementById(searchId);
         if (inp) {
           inp.value = '';
+          if (target === 'public') document.getElementById('publicProAuthBox')?.classList.add('hidden');
           filterSavedClientsList(target);
           inp.focus();
         }
@@ -2190,7 +2312,7 @@
           <button type="button" onclick="selectSavedClient('${target}', ${idx}, '${encodeURIComponent(q)}')" class="w-full text-left px-3 py-2 hover:bg-sky-50 transition flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-bold text-slate-800 truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${metaParts.join(' • ') || 'Cliente'}</div>
+              <div class="text-[11px] text-slate-500 truncate">${metaParts.join(' • ') || 'Cliente registrado'}</div>
             </div>
             <span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[10px]">Cliente</span>
           </button>
@@ -2200,11 +2322,12 @@
 
     async function submitInlineProLogin() {
       const idInput = document.getElementById('publicProIdentifierInput');
+      const searchInput = document.getElementById('publicClientsSearchInput');
       const passInput = document.getElementById('publicProPasswordInput');
       const msgEl = document.getElementById('publicProLoginMsg');
       const btn = document.getElementById('btnPublicProLogin');
 
-      const identifier = (idInput?.value || '').trim();
+      const identifier = ((idInput?.value || '') || (searchInput?.value || '')).trim();
       const password = passInput?.value || '';
 
       if (msgEl) {
@@ -2214,13 +2337,12 @@
 
       if (!identifier || !password) {
         if (msgEl) {
-          msgEl.textContent = 'Ingresa tu nombre, usuario o correo y contraseña.';
+          msgEl.textContent = 'Ingresa tu contraseña para confirmar el perfil Pro.';
           msgEl.classList.remove('hidden');
         }
         return;
       }
 
-      // Si el usuario escribió el nombre exacto de un Fotógrafo Pro en caché, resolver también su username/email
       const qLower = identifier.toLowerCase();
       const matchedPro = registeredClientsCache.find((c) =>
         c.isPro && (
@@ -2233,7 +2355,7 @@
 
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Entrando...';
+        btn.textContent = 'Validando...';
       }
 
       try {
@@ -2244,37 +2366,21 @@
         if (errPro) throw errPro;
 
         if (proData && proData.active) {
-          activeProUser = proData;
-          const displayName = proData.name || proData.username || identifier;
-          document.getElementById('proUserNameDisplay').textContent = displayName;
-          document.getElementById('proSessionBanner').classList.remove('hidden');
-          document.getElementById('proSessionBanner').classList.add('flex');
-
-          const nameField = document.getElementById('custName');
-          if (nameField && !nameField.value.trim()) {
-            nameField.value = displayName;
-          }
-          if (passInput) passInput.value = '';
-          document.getElementById('publicClientsDropdownPanel')?.classList.add('hidden');
-
-          renderPhotoItems();
-          recalculateSummary();
-          loadRegisteredClientsDirectory(false);
-          showToast(`Bienvenido ${displayName}. Tarifas Fotógrafo Pro activadas.`);
+          activateProSessionState(proData, identifier);
         } else if (msgEl) {
-          msgEl.textContent = 'Datos o contraseña no válidos.';
+          msgEl.textContent = 'Contraseña no válida.';
           msgEl.classList.remove('hidden');
         }
       } catch (err) {
         console.error(err);
         if (msgEl) {
-          msgEl.textContent = err.message || 'Error al iniciar sesión Pro.';
+          msgEl.textContent = err.message || 'Error al validar sesión Pro.';
           msgEl.classList.remove('hidden');
         }
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Ingresar Pro';
+          btn.textContent = 'Confirmar';
         }
       }
     }
@@ -2296,25 +2402,11 @@
         document.getElementById('sarClientsDropdownPanel')?.classList.add('hidden');
         showToast(`Cliente seleccionado: ${client.name}${client.isPro ? ' (⭐ Pro)' : ''}`);
       } else {
-        const nameEl = document.getElementById('custName');
-        const phoneEl = document.getElementById('custPhone');
-        const emailEl = document.getElementById('custEmail');
-        const addrEl = document.getElementById('custAddress');
-        if (nameEl) nameEl.value = client.name;
         if (client.isPro) {
-          const proIdEl = document.getElementById('publicProIdentifierInput');
-          const proPassEl = document.getElementById('publicProPasswordInput');
-          if (proIdEl) proIdEl.value = client.proUsername || client.email || client.name;
-          if (proPassEl) proPassEl.focus();
+          promptProPasswordForClient(client);
+        } else {
+          applyRegularRegisteredClient(client);
         }
-        if (phoneEl && client.phone) {
-          phoneEl.value = client.phone;
-          formatHnPhoneInput(phoneEl);
-        }
-        if (emailEl && client.email) emailEl.value = client.email;
-        if (addrEl && client.address) addrEl.value = client.address;
-        document.getElementById('publicClientsDropdownPanel')?.classList.add('hidden');
-        showToast(`Datos cargados para ${client.name}${client.isPro ? ' (⭐ Pro)' : ''}.`);
       }
     }
 
@@ -2589,7 +2681,6 @@
       btn.textContent = 'Validando correo y generando código...';
 
       try {
-        // 1. Intentar RPC en Supabase (request_password_reset)
         const { data, error } = await fotoDb.rpc('request_password_reset', {
           p_account_type: accountType,
           p_email: email
@@ -2598,7 +2689,6 @@
         if (error) throw error;
 
         if (data && data.ok) {
-          // También dispara correo Supabase Auth OTP si está configurado como respaldo de envío
           try {
             await fotoDb.auth.signInWithOtp({
               email,
@@ -2705,7 +2795,7 @@
       document.getElementById('proSessionBanner').classList.remove('flex');
       renderPhotoItems();
       recalculateSummary();
-      showToast('Sesión Fotógrafo Pro cerrada.');
+      showToast('Sesión Pro cerrada.');
     }
 
     function logoutStaffSession() {
@@ -2957,7 +3047,7 @@
     }
 
     let staffInactivityTimer = null;
-    const STAFF_INACTIVITY_MS = 15 * 60 * 1000; // 15 minutos de inactividad
+    const STAFF_INACTIVITY_MS = 15 * 60 * 1000;
 
     function resetStaffInactivityTimer() {
       clearTimeout(staffInactivityTimer);
