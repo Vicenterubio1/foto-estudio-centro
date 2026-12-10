@@ -381,7 +381,7 @@
 
       <!-- VISTA 1: FORMULARIO DE INICIO DE SESIÓN -->
       <div id="loginViewForm" class="space-y-4">
-        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" id="roleBtn-caja" onclick="selectLoginRole('caja')" class="role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition">
             💵 Caja
           </button>
@@ -394,15 +394,12 @@
           <button type="button" id="roleBtn-admin" onclick="selectLoginRole('admin')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
             ⚙️ Admin
           </button>
-          <button type="button" id="roleBtn-pro" onclick="selectLoginRole('pro')" class="role-chip py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-[11px] text-center transition">
-            ⭐ Pro
-          </button>
         </div>
 
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Usuario o Correo Electrónico</label>
-            <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, admin, kiosko o correo Pro" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
+            <input type="text" id="loginUsernameInput" value="caja" placeholder="caja, laboratorio, kiosko o admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-slate-900" onkeydown="if(event.key==='Enter') submitUnifiedLogin()" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -2460,14 +2457,9 @@
         activeBtn.className = 'role-chip py-2 px-2 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-[11px] text-center transition';
       }
 
-      if (role === 'pro') {
-        userInput.value = '';
-        userInput.placeholder = 'Usuario o correo de Fotógrafo Pro';
-        userInput.focus();
-      } else {
-        userInput.value = role;
-        passInput.focus();
-      }
+      userInput.value = role;
+      userInput.placeholder = 'caja, laboratorio, kiosko o admin';
+      passInput.focus();
     }
 
     function handleUnifiedAccessClick() {
@@ -2560,24 +2552,6 @@
           await syncOrdersFromCloud(false);
           openLabPanelModal('production');
           applyAdminUnlockUI();
-          return;
-        }
-
-        // Intenta inicio de sesión Fotógrafo Pro por usuario o por correo electrónico registrado
-        const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
-          p_username: userRaw,
-          p_password: pass
-        });
-        if (errPro) throw errPro;
-        if (proData && proData.active) {
-          activeProUser = proData;
-          document.getElementById('proUserNameDisplay').textContent = proData.name;
-          document.getElementById('proSessionBanner').classList.remove('hidden');
-          document.getElementById('proSessionBanner').classList.add('flex');
-          closeLoginModal();
-          renderPhotoItems();
-          recalculateSummary();
-          showToast(`Bienvenido ${proData.name}. Tarifas Pro activadas.`);
           return;
         }
 
