@@ -233,7 +233,22 @@
     <!-- COLUMNA DERECHA: DATOS DEL CLIENTE Y RESUMEN -->
     <aside class="lg:col-span-4 space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-        <h2 class="text-base font-extrabold text-slate-900">2. Datos del Cliente y Entrega</h2>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-base font-extrabold text-slate-900">2. Datos del Cliente y Entrega</h2>
+          <button type="button" id="btnTogglePublicClients" onclick="toggleSavedClientsDropdown('public')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs transition">
+            👥 Clientes registrados ▾
+          </button>
+        </div>
+
+        <div id="publicClientsDropdownPanel" class="hidden bg-slate-50 border border-sky-200 rounded-xl p-3 space-y-2 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" id="publicClientsSearchInput" oninput="filterSavedClientsList('public')" placeholder="Buscar cliente Pro o normal por nombre, tel o correo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
+            <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
+          </div>
+          <div id="publicClientsDropdownList" class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
+            <div class="p-3 text-center text-slate-400">Cargando clientes registrados...</div>
+          </div>
+        </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Nombre completo *</label>
@@ -597,13 +612,29 @@
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <h4 class="text-sm font-extrabold text-slate-900">1. Cliente y Orden de Laboratorio</h4>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" id="btnToggleSarClients" onclick="toggleSavedClientsDropdown('sar')" class="text-xs px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 font-bold text-indigo-800 transition">
+                    👥 Clientes ▾
+                  </button>
                   <select id="billOrderSelect" onchange="cargarOrdenEnCarritoSar(this.value)" class="text-xs px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50 font-bold text-sky-900">
                     <option value="">Importar orden (0 pendientes)</option>
                   </select>
                   <button type="button" onclick="syncOrdersFromCloud(true)" title="Actualizar lista de órdenes" class="px-2.5 py-1.5 rounded-xl border border-sky-300 bg-white hover:bg-sky-50 text-sky-900 text-xs font-bold">
                     🔄
                   </button>
+                  <button type="button" onclick="eliminarOrdenPendienteSar()" title="Eliminar orden pendiente seleccionada" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                    🗑️ Eliminar orden
+                  </button>
+                </div>
+              </div>
+
+              <div id="sarClientsDropdownPanel" class="hidden bg-white border border-indigo-200 rounded-xl p-3 space-y-2 shadow-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <input type="text" id="sarClientsSearchInput" oninput="filterSavedClientsList('sar')" placeholder="Buscar cliente Pro o normal por nombre, teléfono, correo o RTN..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:border-indigo-600" />
+                  <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
+                </div>
+                <div id="sarClientsDropdownList" class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
+                  <div class="p-3 text-center text-slate-400">Cargando clientes registrados...</div>
                 </div>
               </div>
 
@@ -1940,6 +1971,236 @@
       }
     }
 
+
+    // =========================================================================
+    // DIRECTORIO DESPLEGABLE DE CLIENTES REGISTRADOS (PRO Y NO PRO)
+    // =========================================================================
+    let registeredClientsCache = [];
+
+    async function loadRegisteredClientsDirectory(notify = false) {
+      try {
+        const combinedMap = new Map();
+
+        // 1. Obtener clientes normales desde foto_estudio.customers
+        try {
+          const { data: custData, error: custErr } = await fotoDb
+            .from('customers')
+            .select('id, full_name, phone, email')
+            .order('full_name', { ascending: true })
+            .limit(300);
+
+          if (!custErr && Array.isArray(custData)) {
+            custData.forEach((c) => {
+              const name = (c.full_name || '').trim();
+              if (!name) return;
+              const email = (c.email || '').trim().toLowerCase();
+              const phone = (c.phone || '').trim();
+              const key = email || `${name.toLowerCase()}|${phone}`;
+              combinedMap.set(key, {
+                name,
+                phone,
+                email,
+                rtn: '',
+                address: '',
+                isPro: false,
+                proUsername: ''
+              });
+            });
+          }
+        } catch (_) {}
+
+        // 2. Obtener Fotógrafos Pro (si hay sesión admin o mediante RPC/consulta pública si está permitida)
+        try {
+          let proList = [];
+          if (activeAdminPin) {
+            const { data: rpcPros } = await fotoDb.rpc('admin_list_photographers', { p_admin_pin: activeAdminPin });
+            if (Array.isArray(rpcPros)) proList = rpcPros;
+          } else {
+            const { data: pubPros } = await fotoDb
+              .from('photographers')
+              .select('id, name, username, email, active')
+              .eq('active', true);
+            if (Array.isArray(pubPros)) proList = pubPros;
+          }
+
+          proList.forEach((p) => {
+            if (p.active === false) return;
+            const name = (p.name || p.username || '').trim();
+            if (!name) return;
+            const email = (p.email || '').trim().toLowerCase();
+            const key = email || `pro|${(p.username || name).toLowerCase()}`;
+            const existing = combinedMap.get(key);
+            combinedMap.set(key, {
+              name,
+              phone: existing?.phone || '',
+              email: email || existing?.email || '',
+              rtn: existing?.rtn || '',
+              address: existing?.address || '',
+              isPro: true,
+              proUsername: p.username || ''
+            });
+          });
+        } catch (_) {}
+
+        // 3. Enriquecer con clientes de órdenes recientes (ordersStore)
+        (ordersStore || []).forEach((o) => {
+          const name = (o.customerName || '').trim();
+          if (!name) return;
+          const phone = (o.customerPhone || '').trim();
+          let matchedKey = null;
+          for (const [k, val] of combinedMap.entries()) {
+            if (val.name.toLowerCase() === name.toLowerCase() || (phone && val.phone === phone)) {
+              matchedKey = k;
+              break;
+            }
+          }
+          if (matchedKey) {
+            const prev = combinedMap.get(matchedKey);
+            if (!prev.phone && phone) prev.phone = phone;
+            if (!prev.address && o.deliveryAddress) prev.address = o.deliveryAddress;
+          } else {
+            combinedMap.set(`${name.toLowerCase()}|${phone}`, {
+              name,
+              phone,
+              email: '',
+              rtn: '',
+              address: o.deliveryAddress || '',
+              isPro: false,
+              proUsername: ''
+            });
+          }
+        });
+
+        // 4. Enriquecer RTN / dirección desde facturas SAR recientes (si está cargado)
+        (sarHistorialFacturas || []).forEach((f) => {
+          const name = (f.cliente_nombre || '').trim();
+          if (!name || name.toUpperCase() === 'CONSUMIDOR FINAL') return;
+          const rtn = (f.cliente_rtn && f.cliente_rtn !== 'N/A') ? f.cliente_rtn.trim() : '';
+          for (const [, val] of combinedMap.entries()) {
+            if (val.name.toLowerCase() === name.toLowerCase()) {
+              if (rtn && !val.rtn) val.rtn = rtn;
+              if (f.cliente_direccion && !val.address) val.address = f.cliente_direccion;
+            }
+          }
+        });
+
+        registeredClientsCache = Array.from(combinedMap.values()).sort((a, b) => {
+          if (a.isPro !== b.isPro) return a.isPro ? -1 : 1;
+          return a.name.localeCompare(b.name, 'es');
+        });
+
+        filterSavedClientsList('public');
+        filterSavedClientsList('sar');
+        if (notify) showToast(`Lista actualizada (${registeredClientsCache.length} clientes).`);
+      } catch (err) {
+        console.warn('Error cargando directorio de clientes:', err);
+      }
+    }
+
+    async function toggleSavedClientsDropdown(target) {
+      const panelId = target === 'sar' ? 'sarClientsDropdownPanel' : 'publicClientsDropdownPanel';
+      const searchId = target === 'sar' ? 'sarClientsSearchInput' : 'publicClientsSearchInput';
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      if (willOpen) {
+        await loadRegisteredClientsDirectory(false);
+        const inp = document.getElementById(searchId);
+        if (inp) {
+          inp.value = '';
+          filterSavedClientsList(target);
+          inp.focus();
+        }
+      }
+    }
+
+    function filterSavedClientsList(target) {
+      const searchId = target === 'sar' ? 'sarClientsSearchInput' : 'publicClientsSearchInput';
+      const listId = target === 'sar' ? 'sarClientsDropdownList' : 'publicClientsDropdownList';
+      const listEl = document.getElementById(listId);
+      if (!listEl) return;
+
+      const q = (document.getElementById(searchId)?.value || '').trim().toLowerCase();
+      const filtered = registeredClientsCache.filter((c) => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          (c.rtn || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-center text-slate-400">No se encontraron clientes registrados${q ? ' con ese filtro' : ''}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((c, idx) => {
+        const badge = c.isPro
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[10px]">⭐ PRO</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[10px]">Cliente</span>`;
+
+        const metaParts = [];
+        if (c.phone) metaParts.push(`📞 ${escapeHtml(c.phone)}`);
+        if (c.email) metaParts.push(`📧 ${escapeHtml(c.email)}`);
+        if (c.rtn) metaParts.push(`RTN: ${escapeHtml(c.rtn)}`);
+
+        return `
+          <button type="button" onclick="selectSavedClient('${target}', ${idx}, '${encodeURIComponent(q)}')" class="w-full text-left px-3 py-2 hover:bg-sky-50 transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${metaParts.join(' • ') || 'Sin datos adicionales'}</div>
+            </div>
+            <div class="shrink-0">${badge}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSavedClient(target, filteredIndex, encodedQuery) {
+      const q = decodeURIComponent(encodedQuery || '').toLowerCase();
+      const filtered = registeredClientsCache.filter((c) => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          (c.rtn || '').toLowerCase().includes(q)
+        );
+      });
+      const client = filtered[filteredIndex];
+      if (!client) return;
+
+      if (target === 'sar') {
+        const nomEl = document.getElementById('cli-nombre');
+        const rtnEl = document.getElementById('cli-rtn');
+        const dirEl = document.getElementById('cli-direccion');
+        if (nomEl) nomEl.value = client.name;
+        if (rtnEl) rtnEl.value = client.rtn || '';
+        if (dirEl && client.address) dirEl.value = client.address;
+        syncConsumidorFinalBtnState();
+        document.getElementById('sarClientsDropdownPanel')?.classList.add('hidden');
+        showToast(`Cliente seleccionado: ${client.name}${client.isPro ? ' (⭐ Pro)' : ''}`);
+      } else {
+        const nameEl = document.getElementById('custName');
+        const phoneEl = document.getElementById('custPhone');
+        const emailEl = document.getElementById('custEmail');
+        const addrEl = document.getElementById('custAddress');
+        if (nameEl) nameEl.value = client.name;
+        if (phoneEl && client.phone) {
+          phoneEl.value = client.phone;
+          formatHnPhoneInput(phoneEl);
+        }
+        if (emailEl && client.email) emailEl.value = client.email;
+        if (addrEl && client.address) addrEl.value = client.address;
+        document.getElementById('publicClientsDropdownPanel')?.classList.add('hidden');
+        showToast(`Datos cargados para ${client.name}${client.isPro ? ' (⭐ Pro)' : ''}.`);
+      }
+    }
+
     async function registerCustomerAutomatically({ name, phone, email }) {
       try {
         const cleanEmail = (email || '').trim().toLowerCase();
@@ -1982,6 +2243,7 @@
         if (insErr) {
           console.warn('No se pudo registrar cliente automáticamente:', insErr.message);
         }
+        loadRegisteredClientsDirectory(false);
       } catch (e) {
         console.warn('Error en registro automático de cliente:', e);
       }
@@ -3273,6 +3535,46 @@
         });
       }
       renderizarCarritoSar();
+    }
+
+    async function eliminarOrdenPendienteSar() {
+      const sel = document.getElementById('billOrderSelect');
+      const orderId = (sel && sel.value) || sarLinkedOrderId;
+      if (!orderId) {
+        showToast('Selecciona primero una orden pendiente del menú desplegable.');
+        return;
+      }
+
+      const order = ordersStore.find((o) => o.id === orderId);
+      const orderLabel = order ? `${order.orderCode} (${order.customerName})` : orderId;
+
+      if (!activeStaffPin) {
+        showToast('Se requiere sesión operativa activa para eliminar la orden.');
+        return;
+      }
+
+      try {
+        const { error } = await fotoDb.rpc('cashier_cancel_order', {
+          p_staff_pin: activeStaffPin,
+          p_order_id: orderId
+        });
+        if (error) throw error;
+
+        if (sarLinkedOrderId === orderId) {
+          limpiarCarritoSar();
+        }
+        if (sel) sel.value = '';
+        const nomEl = document.getElementById('cli-nombre');
+        if (nomEl) {
+          nomEl.value = '';
+          syncConsumidorFinalBtnState();
+        }
+        showToast(`Orden ${orderLabel} eliminada correctamente.`);
+        await syncOrdersFromCloud(false);
+      } catch (err) {
+        console.error(err);
+        showToast('Error al eliminar orden pendiente: ' + err.message);
+      }
     }
 
     function cargarOrdenEnCarritoSar(orderId) {
