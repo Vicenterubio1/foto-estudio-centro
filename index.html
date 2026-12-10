@@ -241,30 +241,34 @@
         </div>
 
         <div id="publicClientsDropdownPanel" class="hidden bg-slate-50 border border-sky-200 rounded-xl p-3 space-y-2.5 shadow-xs">
-          <div class="flex items-center justify-between gap-2">
-            <input type="text" id="publicClientsSearchInput" oninput="handlePublicRegisteredSearch()" onkeydown="if(event.key==='Enter') resolveTypedRegisteredUser()" placeholder="Buscar registrado por nombre, usuario o correo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
-            <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
-          </div>
-
-          <div id="publicProAuthBox" class="hidden bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span id="publicDetectedRoleBadge" class="text-[11px] font-extrabold text-amber-900">Identificado: Fotógrafo Pro</span>
-              <span id="publicDetectedUserLabel" class="text-[10px] text-amber-800 font-semibold truncate"></span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Correo electrónico</label>
+              <input type="email" id="publicClientsSearchInput" oninput="handlePublicRegisteredSearch()" onkeydown="if(event.key==='Enter') submitInlineProLogin()" placeholder="correo@ejemplo.com" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
             </div>
-            <div class="flex items-center gap-2">
-              <input type="hidden" id="publicProIdentifierInput" />
-              <div class="relative flex-1 flex items-center gap-1">
-                <input type="password" id="publicProPasswordInput" placeholder="Ingresa contraseña" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-2.5 py-1.5 pr-7 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-amber-600" />
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Contraseña</label>
+              <div class="relative flex items-center gap-1">
+                <input type="password" id="publicProPasswordInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-3 py-1.5 pr-7 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
                 <button type="button" onclick="togglePasswordVisibility('publicProPasswordInput', this)" title="Mostrar u ocultar contraseña" class="absolute right-1.5 text-[11px] text-slate-500 hover:text-slate-800">👁️</button>
               </div>
-              <button type="button" id="btnPublicProLogin" onclick="submitInlineProLogin()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] transition shrink-0">
-                Confirmar
-              </button>
             </div>
-            <span id="publicProLoginMsg" class="block text-[11px] font-semibold text-rose-700 hidden"></span>
           </div>
 
-          <div id="publicClientsDropdownList" class="max-h-44 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span id="publicProLoginMsg" class="text-[11px] font-semibold text-rose-700 hidden"></span>
+            <div class="ml-auto flex items-center gap-1.5">
+              <button type="button" id="btnPublicProLogin" onclick="submitInlineProLogin()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] transition">
+                Ingresar / Validar
+              </button>
+              <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
+            </div>
+          </div>
+
+          <input type="hidden" id="publicProIdentifierInput" />
+          <div id="publicProAuthBox" class="hidden"></div>
+
+          <div id="publicClientsDropdownList" class="max-h-36 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
             <div class="p-3 text-center text-slate-400">Cargando usuarios registrados...</div>
           </div>
         </div>
