@@ -3162,14 +3162,9 @@
           p_id: 'pro-' + Date.now(),
           p_name: name,
           p_username: username,
-          p_password: password
+          p_password: password,
+          p_email: email
         });
-        if (!error) {
-          await fotoDb
-            .from('photographers')
-            .update({ email })
-            .ilike('username', username);
-        }
         if (error) throw error;
         document.getElementById('newProName').value = '';
         document.getElementById('newProUser').value = '';
