@@ -236,17 +236,37 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h2 class="text-base font-extrabold text-slate-900">2. Datos del Cliente y Entrega</h2>
           <button type="button" id="btnTogglePublicClients" onclick="toggleSavedClientsDropdown('public')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs transition">
-            👥 Clientes registrados ▾
+            👥 Usuarios registrados ▾
           </button>
         </div>
 
-        <div id="publicClientsDropdownPanel" class="hidden bg-slate-50 border border-sky-200 rounded-xl p-3 space-y-2 shadow-xs">
+        <div id="publicClientsDropdownPanel" class="hidden bg-slate-50 border border-sky-200 rounded-xl p-3 space-y-2.5 shadow-xs">
+          <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-amber-900">⭐ Acceso Fotógrafo Pro</span>
+              <span class="text-[10px] text-amber-800 font-semibold">Nombre, usuario o correo + contraseña</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="publicProIdentifierInput" placeholder="Nombre, usuario o correo" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-amber-600" />
+              <div class="relative flex items-center gap-1">
+                <input type="password" id="publicProPasswordInput" placeholder="Contraseña" onkeydown="if(event.key==='Enter') submitInlineProLogin()" class="w-full px-2.5 py-1.5 pr-7 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-amber-600" />
+                <button type="button" onclick="togglePasswordVisibility('publicProPasswordInput', this)" title="Mostrar u ocultar contraseña" class="absolute right-1.5 text-[11px] text-slate-500 hover:text-slate-800">👁️</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span id="publicProLoginMsg" class="text-[11px] font-semibold text-rose-700 hidden"></span>
+              <button type="button" id="btnPublicProLogin" onclick="submitInlineProLogin()" class="ml-auto px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] transition">
+                Ingresar Pro
+              </button>
+            </div>
+          </div>
+
           <div class="flex items-center justify-between gap-2">
-            <input type="text" id="publicClientsSearchInput" oninput="filterSavedClientsList('public')" placeholder="Buscar cliente Pro o normal por nombre, tel o correo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
+            <input type="text" id="publicClientsSearchInput" oninput="filterSavedClientsList('public')" placeholder="Buscar registrado por nombre, usuario o correo..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:border-sky-600" />
             <button type="button" onclick="loadRegisteredClientsDirectory(true)" title="Actualizar lista" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold">🔄</button>
           </div>
-          <div id="publicClientsDropdownList" class="max-h-48 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
-            <div class="p-3 text-center text-slate-400">Cargando clientes registrados...</div>
+          <div id="publicClientsDropdownList" class="max-h-44 overflow-y-auto custom-scroll divide-y divide-slate-200 bg-white rounded-lg border border-slate-200 text-xs">
+            <div class="p-3 text-center text-slate-400">Cargando usuarios registrados...</div>
           </div>
         </div>
 
@@ -341,8 +361,8 @@
       </div>
 
       <div>
-        <button type="button" id="btnUnifiedAccess" onclick="handleUnifiedAccessClick()" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs shadow-2xs transition">
-          🔑 Acceso
+        <button type="button" id="btnUnifiedAccess" onclick="handleUnifiedAccessClick()" class="px-2.5 py-1 rounded-lg bg-transparent hover:bg-slate-100 text-slate-400 hover:text-slate-600 border border-transparent hover:border-slate-200 font-medium text-[11px] transition">
+          Acceso
         </button>
       </div>
     </div>
@@ -1981,35 +2001,23 @@
       try {
         const combinedMap = new Map();
 
-        // 1. Obtener clientes normales desde foto_estudio.customers
-        try {
-          const { data: custData, error: custErr } = await fotoDb
-            .from('customers')
-            .select('id, full_name, phone, email')
-            .order('full_name', { ascending: true })
-            .limit(300);
+        // 1. Incluir al Fotógrafo Pro activo en sesión si existe
+        if (activeProUser && (activeProUser.name || activeProUser.username)) {
+          const proName = (activeProUser.name || activeProUser.username).trim();
+          const proEmail = (activeProUser.email || '').trim().toLowerCase();
+          const proKey = proEmail || `pro_active|${(activeProUser.username || proName).toLowerCase()}`;
+          combinedMap.set(proKey, {
+            name: proName,
+            phone: '',
+            email: proEmail,
+            rtn: '',
+            address: '',
+            isPro: true,
+            proUsername: activeProUser.username || ''
+          });
+        }
 
-          if (!custErr && Array.isArray(custData)) {
-            custData.forEach((c) => {
-              const name = (c.full_name || '').trim();
-              if (!name) return;
-              const email = (c.email || '').trim().toLowerCase();
-              const phone = (c.phone || '').trim();
-              const key = email || `${name.toLowerCase()}|${phone}`;
-              combinedMap.set(key, {
-                name,
-                phone,
-                email,
-                rtn: '',
-                address: '',
-                isPro: false,
-                proUsername: ''
-              });
-            });
-          }
-        } catch (_) {}
-
-        // 2. Obtener Fotógrafos Pro (si hay sesión admin o mediante RPC/consulta pública si está permitida)
+        // 2. Obtener Fotógrafos Pro registrados (vía RPC admin si hay PIN, o tabla pública si aplica)
         try {
           let proList = [];
           if (activeAdminPin) {
@@ -2042,7 +2050,37 @@
           });
         } catch (_) {}
 
-        // 3. Enriquecer con clientes de órdenes recientes (ordersStore)
+        // 3. Obtener clientes normales desde foto_estudio.customers (sin borrar/pisar al Fotógrafo Pro)
+        try {
+          const { data: custData, error: custErr } = await fotoDb
+            .from('customers')
+            .select('id, full_name, phone, email')
+            .order('full_name', { ascending: true })
+            .limit(300);
+
+          if (!custErr && Array.isArray(custData)) {
+            custData.forEach((c) => {
+              const name = (c.full_name || '').trim();
+              if (!name) return;
+              const email = (c.email || '').trim().toLowerCase();
+              const phone = (c.phone || '').trim();
+              const key = email || `${name.toLowerCase()}|${phone}`;
+              if (!combinedMap.has(key)) {
+                combinedMap.set(key, {
+                  name,
+                  phone,
+                  email,
+                  rtn: '',
+                  address: '',
+                  isPro: false,
+                  proUsername: ''
+                });
+              }
+            });
+          }
+        } catch (_) {}
+
+        // 4. Enriquecer con clientes de órdenes recientes (ordersStore)
         (ordersStore || []).forEach((o) => {
           const name = (o.customerName || '').trim();
           if (!name) return;
@@ -2059,7 +2097,8 @@
             if (!prev.phone && phone) prev.phone = phone;
             if (!prev.address && o.deliveryAddress) prev.address = o.deliveryAddress;
           } else {
-            combinedMap.set(`${name.toLowerCase()}|${phone}`, {
+            const newKey = `order|${name.toLowerCase()}|${phone}`;
+            combinedMap.set(newKey, {
               name,
               phone,
               email: '',
@@ -2071,19 +2110,6 @@
           }
         });
 
-        // 4. Enriquecer RTN / dirección desde facturas SAR recientes (si está cargado)
-        (sarHistorialFacturas || []).forEach((f) => {
-          const name = (f.cliente_nombre || '').trim();
-          if (!name || name.toUpperCase() === 'CONSUMIDOR FINAL') return;
-          const rtn = (f.cliente_rtn && f.cliente_rtn !== 'N/A') ? f.cliente_rtn.trim() : '';
-          for (const [, val] of combinedMap.entries()) {
-            if (val.name.toLowerCase() === name.toLowerCase()) {
-              if (rtn && !val.rtn) val.rtn = rtn;
-              if (f.cliente_direccion && !val.address) val.address = f.cliente_direccion;
-            }
-          }
-        });
-
         registeredClientsCache = Array.from(combinedMap.values()).sort((a, b) => {
           if (a.isPro !== b.isPro) return a.isPro ? -1 : 1;
           return a.name.localeCompare(b.name, 'es');
@@ -2091,7 +2117,7 @@
 
         filterSavedClientsList('public');
         filterSavedClientsList('sar');
-        if (notify) showToast(`Lista actualizada (${registeredClientsCache.length} clientes).`);
+        if (notify) showToast(`Lista actualizada (${registeredClientsCache.length} registrados).`);
       } catch (err) {
         console.warn('Error cargando directorio de clientes:', err);
       }
@@ -2116,6 +2142,20 @@
       }
     }
 
+    function getFilteredRegisteredClients(queryText) {
+      const q = (queryText || '').trim().toLowerCase();
+      return registeredClientsCache.filter((c) => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          (c.proUsername || '').toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          (c.rtn || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
     function filterSavedClientsList(target) {
       const searchId = target === 'sar' ? 'sarClientsSearchInput' : 'publicClientsSearchInput';
       const listId = target === 'sar' ? 'sarClientsDropdownList' : 'publicClientsDropdownList';
@@ -2123,25 +2163,26 @@
       if (!listEl) return;
 
       const q = (document.getElementById(searchId)?.value || '').trim().toLowerCase();
-      const filtered = registeredClientsCache.filter((c) => {
-        if (!q) return true;
-        return (
-          c.name.toLowerCase().includes(q) ||
-          (c.phone || '').toLowerCase().includes(q) ||
-          (c.email || '').toLowerCase().includes(q) ||
-          (c.rtn || '').toLowerCase().includes(q)
-        );
-      });
+      const filtered = getFilteredRegisteredClients(q);
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-3 text-center text-slate-400">No se encontraron clientes registrados${q ? ' con ese filtro' : ''}.</div>`;
+        listEl.innerHTML = `<div class="p-3 text-center text-slate-400">No se encontraron usuarios registrados${q ? ' con ese filtro' : ''}.</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map((c, idx) => {
-        const badge = c.isPro
-          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[10px]">⭐ PRO</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[10px]">Cliente</span>`;
+        if (c.isPro) {
+          const sub = [c.proUsername ? `@${escapeHtml(c.proUsername)}` : '', c.email ? `📧 ${escapeHtml(c.email)}` : ''].filter(Boolean).join(' • ');
+          return `
+            <button type="button" onclick="selectSavedClient('${target}', ${idx}, '${encodeURIComponent(q)}')" class="w-full text-left px-3 py-2 hover:bg-amber-50/70 transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">${escapeHtml(c.name)}</div>
+                ${sub ? `<div class="text-[11px] text-slate-500 truncate">${sub}</div>` : ''}
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[10px]">⭐ PRO</span>
+            </button>
+          `;
+        }
 
         const metaParts = [];
         if (c.phone) metaParts.push(`📞 ${escapeHtml(c.phone)}`);
@@ -2152,25 +2193,98 @@
           <button type="button" onclick="selectSavedClient('${target}', ${idx}, '${encodeURIComponent(q)}')" class="w-full text-left px-3 py-2 hover:bg-sky-50 transition flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-bold text-slate-800 truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${metaParts.join(' • ') || 'Sin datos adicionales'}</div>
+              <div class="text-[11px] text-slate-500 truncate">${metaParts.join(' • ') || 'Cliente'}</div>
             </div>
-            <div class="shrink-0">${badge}</div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[10px]">Cliente</span>
           </button>
         `;
       }).join('');
     }
 
+    async function submitInlineProLogin() {
+      const idInput = document.getElementById('publicProIdentifierInput');
+      const passInput = document.getElementById('publicProPasswordInput');
+      const msgEl = document.getElementById('publicProLoginMsg');
+      const btn = document.getElementById('btnPublicProLogin');
+
+      const identifier = (idInput?.value || '').trim();
+      const password = passInput?.value || '';
+
+      if (msgEl) {
+        msgEl.classList.add('hidden');
+        msgEl.textContent = '';
+      }
+
+      if (!identifier || !password) {
+        if (msgEl) {
+          msgEl.textContent = 'Ingresa tu nombre, usuario o correo y contraseña.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // Si el usuario escribió el nombre exacto de un Fotógrafo Pro en caché, resolver también su username/email
+      const qLower = identifier.toLowerCase();
+      const matchedPro = registeredClientsCache.find((c) =>
+        c.isPro && (
+          c.name.toLowerCase() === qLower ||
+          (c.proUsername || '').toLowerCase() === qLower ||
+          (c.email || '').toLowerCase() === qLower
+        )
+      );
+      const loginKey = matchedPro ? (matchedPro.proUsername || matchedPro.email || matchedPro.name) : identifier;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Entrando...';
+      }
+
+      try {
+        const { data: proData, error: errPro } = await fotoDb.rpc('verify_pro_login', {
+          p_username: loginKey,
+          p_password: password
+        });
+        if (errPro) throw errPro;
+
+        if (proData && proData.active) {
+          activeProUser = proData;
+          const displayName = proData.name || proData.username || identifier;
+          document.getElementById('proUserNameDisplay').textContent = displayName;
+          document.getElementById('proSessionBanner').classList.remove('hidden');
+          document.getElementById('proSessionBanner').classList.add('flex');
+
+          const nameField = document.getElementById('custName');
+          if (nameField && !nameField.value.trim()) {
+            nameField.value = displayName;
+          }
+          if (passInput) passInput.value = '';
+          document.getElementById('publicClientsDropdownPanel')?.classList.add('hidden');
+
+          renderPhotoItems();
+          recalculateSummary();
+          loadRegisteredClientsDirectory(false);
+          showToast(`Bienvenido ${displayName}. Tarifas Fotógrafo Pro activadas.`);
+        } else if (msgEl) {
+          msgEl.textContent = 'Datos o contraseña no válidos.';
+          msgEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error(err);
+        if (msgEl) {
+          msgEl.textContent = err.message || 'Error al iniciar sesión Pro.';
+          msgEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Ingresar Pro';
+        }
+      }
+    }
+
     function selectSavedClient(target, filteredIndex, encodedQuery) {
-      const q = decodeURIComponent(encodedQuery || '').toLowerCase();
-      const filtered = registeredClientsCache.filter((c) => {
-        if (!q) return true;
-        return (
-          c.name.toLowerCase().includes(q) ||
-          (c.phone || '').toLowerCase().includes(q) ||
-          (c.email || '').toLowerCase().includes(q) ||
-          (c.rtn || '').toLowerCase().includes(q)
-        );
-      });
+      const q = decodeURIComponent(encodedQuery || '');
+      const filtered = getFilteredRegisteredClients(q);
       const client = filtered[filteredIndex];
       if (!client) return;
 
@@ -2190,6 +2304,12 @@
         const emailEl = document.getElementById('custEmail');
         const addrEl = document.getElementById('custAddress');
         if (nameEl) nameEl.value = client.name;
+        if (client.isPro) {
+          const proIdEl = document.getElementById('publicProIdentifierInput');
+          const proPassEl = document.getElementById('publicProPasswordInput');
+          if (proIdEl) proIdEl.value = client.proUsername || client.email || client.name;
+          if (proPassEl) proPassEl.focus();
+        }
         if (phoneEl && client.phone) {
           phoneEl.value = client.phone;
           formatHnPhoneInput(phoneEl);
